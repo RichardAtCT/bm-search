@@ -1,0 +1,129 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+import common as C
+from select_candidates import apply_cuts
+import truth as T
+
+CFG = C.load_pipeline_config()
+
+
+def base_row(**kw):
+    r = {"source_id": "s", "ra_deg": 10.0, "dec_deg": 10.0, "w1mpro": 15.0, "w2mpro": 14.0,
+         "w1sigmpro": 0.03, "w2sigmpro": 0.03, "w2snr": 30.0,
+         "pmra_arcsec_yr": 0.3, "pmdec_arcsec_yr": 0.0, "sig_pmra_arcsec_yr": 0.02, "sig_pmdec_arcsec_yr": 0.02,
+         "ab_flags": "00", "cc_flags": "0000", "nb": 1, "na": 0,
+         "gaia_match": False, "gaia_pm_mismatch": False, "gaia_g": np.nan, "gaia_rp": np.nan,
+         "gaia_plx_mas": np.nan, "gaia_plx_err_mas": np.nan}
+    r.update(kw)
+    return r
+
+
+@pytest.mark.parametrize("kw,cut", [
+    ({}, ""),
+    ({"ab_flags": "d0"}, "flags"),
+    ({"cc_flags": "H000"}, "flags"),
+    ({"nb": 2}, "blend"),
+    ({"w2mpro": 17.0, "w1mpro": 18.0}, "w2_limit"),
+    ({"w2snr": 5.0}, "w2_snr"),
+    ({"pmra_arcsec_yr": 0.05}, "pm_min"),
+    ({"sig_pmra_arcsec_yr": 0.2, "sig_pmdec_arcsec_yr": 0.2}, "pm_snr"),
+    ({"w1mpro": 14.2}, "colour"),
+    ({"w1mpro": np.nan}, ""),  # W1 dropout counts as red
+    ({"gaia_match": True, "gaia_g": 12.0, "gaia_rp": 11.5, "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1}, "gaia_star"),
+    # bright L dwarf in Gaia: red G-RP, faint M_G -> kept
+    ({"gaia_match": True, "gaia_g": 19.0, "gaia_rp": 17.4, "gaia_plx_mas": 50.0, "gaia_plx_err_mas": 0.5}, ""),
+    # Gaia match with inconsistent motion is not used to reject
+    ({"gaia_match": True, "gaia_pm_mismatch": True, "gaia_g": 12.0, "gaia_rp": 11.5,
+      "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1}, ""),
+])
+def test_each_cut(kw, cut):
+    out = apply_cuts(pd.DataFrame([base_row(**kw)]), CFG["cuts"])
+    assert out["first_failed_cut"].iat[0] == cut
+    assert out["survivor"].iat[0] == (cut == "")
+
+
+def test_sys_floor_lowers_snr():
+    out = apply_cuts(pd.DataFrame([base_row(sig_pmra_arcsec_yr=0.0, sig_pmdec_arcsec_yr=0.0)]), CFG["cuts"])
+    assert out["sig_pm_arcsec_yr"].iat[0] == pytest.approx(CFG["cuts"]["pm_sys_floor_arcsec_yr"])
+
+
+def test_designation_parse():
+    ra, dec = T.designation_to_radec("CWISE J104131.85+465448.4")
+    assert ra == pytest.approx(15 * (10 + 41 / 60 + 31.85 / 3600))
+    assert dec == pytest.approx(46 + 54 / 60 + 48.4 / 3600)
+    ra, dec = T.designation_to_radec("CWISE J000001.00-000030.0")
+    assert dec == pytest.approx(-30 / 3600)
+
+
+@pytest.mark.parametrize("s,c", [("L3.5", "L"), ("sdT2", "T"), ("T7 pec", "T"), ("Y0", "Y"),
+                                 ("M9", ""), (None, ""), ("L", ""), ("d/sdL7", "L")])
+def test_spt_class(s, c):
+    assert T.spt_class(s) == c
+
+
+def make_refs(rows):
+    df = pd.DataFrame(rows, columns=["ref_name", "ref_list", "ra_deg", "dec_deg", "epoch_jyear",
+                                     "pmra_arcsec_yr", "pmdec_arcsec_yr", "spt", "spt_class", "ref_w2_mag"])
+    df["in_ucs"], df["in_byw"] = True, False
+    return df
+
+
+def test_scoring_counts_and_epoch_gap():
+    field = {"name": "t", "ra_deg": 10.0, "dec_deg": 10.0, "radius_deg": 1.0}
+    jy = float(C.mjd_to_jyear(CFG["epochs"]["catwise_mjd"]))
+    # three known objects; A recovered, B fails pm_snr, C missing from CatWISE, D outside field
+    # A moves 1"/yr: its 2000 position is ~15" from CatWISE's; matching must propagate
+    a_ra2000, a_dec2000 = C.propagate([10.0], [10.0], [0.0], [-1.0], 2000.0 - jy)
+    refs = make_refs([
+        ["A", "UCS", a_ra2000[0], a_dec2000[0], 2000.0, 0.0, -1.0, "T5", "T", 14.0],
+        ["B", "UCS", 10.2, 10.0, jy, 0.3, 0.0, "L5", "L", 14.0],
+        ["C", "UCS", 10.4, 10.0, jy, 0.3, 0.0, "L5", "L", 18.0],
+        ["D", "UCS", 30.0, 10.0, jy, 0.3, 0.0, "L5", "L", 14.0],
+    ])
+    cw = pd.DataFrame([
+        base_row(source_id="a", ra_deg=10.0, dec_deg=10.0, pmra_arcsec_yr=0.0, pmdec_arcsec_yr=-1.0, w1mpro=16.0),
+        base_row(source_id="b", ra_deg=10.2, dec_deg=10.0, sig_pmra_arcsec_yr=0.3, sig_pmdec_arcsec_yr=0.3),
+        base_row(source_id="x", ra_deg=9.8, dec_deg=10.0, w1mpro=16.0),  # unlisted survivor
+    ])
+    cuts_df = apply_cuts(cw, CFG["cuts"])
+    known, surv = T.score(field, CFG, refs, cuts_df)
+    k = known.set_index("ref_name")
+    assert set(k.index) == {"A", "B", "C"}
+    assert k.at["A", "catwise_source_id"] == "a" and k.at["A", "recovered"]
+    assert not k.at["B", "recovered"] and k.at["B", "miss_reason"] == T.REASON_TEXT["pm_snr"]
+    assert pd.isna(k.at["C", "catwise_source_id"]) and k.at["C", "miss_reason"] == T.PREFILTER_REASON
+    assert bool(k.at["A", "inside_limits"]) and bool(k.at["B", "inside_limits"]) and not bool(k.at["C", "inside_limits"])
+    s = surv.set_index("source_id")
+    assert s.at["a", "label"] == "known" and s.at["x", "label"] == "unknown"
+    assert "b" not in s.index
+
+
+def test_merge_refs_dedupes_across_lists():
+    jy = float(C.mjd_to_jyear(CFG["epochs"]["catwise_mjd"]))
+    ucs = make_refs([["U1", "UltracoolSheet", 50.0, 20.0, jy, 0.1, 0.0, "L1", "L", 13.0]]).drop(columns=["in_ucs", "in_byw"])
+    byw = make_refs([["B1", "BYW", 50.0 + 0.5 / 3600, 20.0, jy, 0.1, 0.0, "L", "L", 13.0],
+                     ["B2", "BYW", 51.0, 20.0, jy, 0.1, 0.0, "T", "T", 15.0]]).drop(columns=["in_ucs", "in_byw"])
+    m = T.merge_refs(ucs, byw, jy, 3.0)
+    assert len(m) == 2
+    assert bool(m.loc[m.ref_name == "U1", "in_byw"].iat[0])
+
+
+def test_test_field_guard_refuses_when_not_frozen(monkeypatch):
+    monkeypatch.setattr(C, "prereg_is_frozen", lambda: (False, "not frozen"))
+    with pytest.raises(SystemExit):
+        C.guard_test_field({"name": "test", "role": "test"})
+    C.guard_test_field({"name": "dev", "role": "dev"})  # dev always allowed
+
+
+def test_cache_never_requeries(tmp_path, monkeypatch):
+    monkeypatch.setenv("BM_DATA", str(tmp_path))
+    calls = []
+    df = pd.DataFrame({"a": [1, 2]})
+    run = lambda: (calls.append(1), df)[1]
+    C.cached_query("k", "SELECT 1", run, name="n")
+    out = C.cached_query("k", "SELECT 1", run, name="n")
+    assert len(calls) == 1 and list(out["a"]) == [1, 2]
+    with pytest.raises(RuntimeError):
+        C.cached_query("k", "SELECT 2", run, name="n")

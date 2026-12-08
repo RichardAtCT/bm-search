@@ -1,0 +1,107 @@
+"""Step 4-5: apply candidate cuts and rank survivors by reduced proper motion.
+
+(SPEC calls this select.py; it is named select_candidates.py because a module
+called `select` in src/ would shadow Python's standard-library `select`, which
+subprocess needs.)
+
+Every source gets a boolean column per cut (cut_*) and `first_failed_cut`, so
+misses can be explained later. Output:
+  data/derived/<field>/cuts.parquet   all pre-filtered sources + cut columns
+  data/derived/<field>/survivors.parquet
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+import common as C
+
+# order matters: first_failed_cut reports the first in this list
+CUT_ORDER = ["flags", "blend", "w2_limit", "w2_snr", "pm_min", "pm_snr", "colour", "gaia_star"]
+
+
+def add_derived(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
+    df = df.copy()
+    floor = cuts["pm_sys_floor_arcsec_yr"]
+    s_ra = np.hypot(df["sig_pmra_arcsec_yr"], floor)
+    s_dec = np.hypot(df["sig_pmdec_arcsec_yr"], floor)
+    df["pm_arcsec_yr"] = C.total_pm(df["pmra_arcsec_yr"], df["pmdec_arcsec_yr"])
+    df["sig_pm_arcsec_yr"] = C.total_pm_error(df["pmra_arcsec_yr"], df["pmdec_arcsec_yr"], s_ra, s_dec)
+    df["pm_snr"] = df["pm_arcsec_yr"] / df["sig_pm_arcsec_yr"]
+    df["w1w2"] = df["w1mpro"] - df["w2mpro"]
+    df["h_w2"] = C.reduced_pm_w2(df["w2mpro"], df["pm_arcsec_yr"])
+    if "gaia_plx_mas" in df:
+        df["gaia_abs_g"] = C.abs_mag_from_parallax(df["gaia_g"].astype(float), df["gaia_plx_mas"].astype(float))
+        df["gaia_g_rp"] = df["gaia_g"].astype(float) - df["gaia_rp"].astype(float)
+        df["gaia_plx_snr"] = df["gaia_plx_mas"].astype(float) / df["gaia_plx_err_mas"].astype(float)
+    return df
+
+
+def gaia_star_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
+    """True where a Gaia match says 'clearly an ordinary star'.
+
+    Only used when the match is trustworthy (no motion mismatch). Bright UCDs in
+    Gaia have red G-RP and faint M_G, so they are kept.
+    """
+    if "gaia_match" not in df:
+        return np.zeros(len(df), bool)
+    good = df["gaia_match"].astype(bool) & ~df["gaia_pm_mismatch"].astype(bool)
+    abs_g = df["gaia_abs_g"].to_numpy(float)
+    plx_snr = df["gaia_plx_snr"].to_numpy(float)
+    g_rp = df["gaia_g_rp"].to_numpy(float)
+    bright = (plx_snr >= cuts["gaia_plx_snr_min"]) & (abs_g < cuts["gaia_abs_g_star_max"])
+    blue = np.isfinite(g_rp) & (g_rp < cuts["gaia_g_rp_star_max"])
+    return (good & (bright | blue)).to_numpy()
+
+
+def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
+    df = add_derived(df, cuts)
+    w1w2 = df["w1w2"].to_numpy(float)
+    passes = {
+        "flags": (df["ab_flags"].astype(str) == cuts["ab_flags_clean"])
+                 & (df["cc_flags"].astype(str) == cuts["cc_flags_clean"]),
+        "blend": (df["nb"] <= cuts["max_nb"]) & (df["na"] <= cuts["max_na"]),
+        "w2_limit": df["w2mpro"] <= cuts["w2_max"],
+        "w2_snr": df["w2snr"] >= cuts["w2snr_min"],
+        "pm_min": df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"],
+        "pm_snr": df["pm_snr"] >= cuts["pm_snr_min"],
+        # W1 non-detections (NaN W1) count as red: they are the coldest objects
+        "colour": pd.Series(np.where(np.isfinite(w1w2), w1w2 >= cuts["w1w2_min"], True), index=df.index),
+        "gaia_star": pd.Series(~gaia_star_mask(df, cuts), index=df.index),
+    }
+    first = np.full(len(df), "", dtype=object)
+    allpass = np.ones(len(df), bool)
+    for name in CUT_ORDER:
+        ok = passes[name].fillna(False).to_numpy(bool)
+        df[f"cut_{name}"] = ok
+        first[(first == "") & ~ok] = name
+        allpass &= ok
+    df["first_failed_cut"] = first
+    df["failed_cuts"] = [";".join(n for n in CUT_ORDER if not df[f"cut_{n}"].iat[i]) for i in range(len(df))]
+    df["survivor"] = allpass
+    return df
+
+
+def rank(surv: pd.DataFrame) -> pd.DataFrame:
+    # high H_W2 at red colour = intrinsically faint and nearby; sort by H_W2 then colour
+    surv = surv.sort_values(["h_w2", "w1w2"], ascending=[False, False]).reset_index(drop=True)
+    surv["rank"] = np.arange(1, len(surv) + 1)
+    return surv
+
+
+def main() -> None:
+    args = C.field_arg_parser(__doc__.splitlines()[0]).parse_args()
+    cfg = C.load_pipeline_config()
+    field = C.get_field(args.field)
+    C.guard_test_field(field)
+    d = C.derived_dir(field["name"])
+    df = apply_cuts(pd.read_parquet(d / "xmatch.parquet"), cfg["cuts"])
+    df.to_parquet(d / "cuts.parquet", index=False)
+    surv = rank(df[df["survivor"]])
+    surv.to_parquet(d / "survivors.parquet", index=False)
+    counts = {n: int((~df[f"cut_{n}"]).sum()) for n in CUT_ORDER}
+    print(f"{len(df)} pre-filtered -> {len(surv)} survivors; failures per cut: {counts}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,70 @@
+# Pipeline settings and candidate cuts. Starting proposals from SPEC.md;
+# tune on the dev field only, then copy into prereg/thresholds.md and freeze.
+
+archives:
+  irsa_tap: https://irsa.ipac.caltech.edu/TAP
+  catwise_table: catwise_2020
+  gaia_tap: https://gea.esac.esa.int/tap-server/tap
+  gaia_table: gaiadr3.gaia_source
+  simbad_tap: https://simbad.cds.unistra.fr/simbad/sim-tap
+  unwise_cutout: https://unwise.me/cutout_fits
+  ultracoolsheet_url: "https://zenodo.org/records/15802304/files/UltracoolSheet%20-%20Main.csv?download=1"
+  # Schneider et al. 2026 Table: only published as the AJ machine-readable table.
+  # Download it by hand from the article page and save it to this path
+  # (CDS/MRT format or CSV with the same column names).
+  byw_table_path: data/external/schneider2026_table1.txt
+
+query:
+  tile_deg: 2.0              # queries split into tiles of this size, each cached
+  prefilter_pm_snr: 3.0      # loose pre-filter, SPEC step 2
+  prefilter_w1w2: 0.2
+  keep_w1_dropouts: true     # keep W1-null sources (Y dwarfs) through the pre-filter
+
+epochs:
+  catwise_mjd: 57170.0       # ra_pm/dec_pm epoch (CatWISE2020 SIS)
+  gaia_jyear: 2016.0         # Gaia DR3 ref_epoch
+  ultracoolsheet_jyear: 2000.0  # ASSUMED epoch of ra_j2000_formula; verify (see CHANGELOG)
+
+crossmatch:
+  gaia_radius_arcsec: 3.0
+  # Gaia/CatWISE motions disagreeing by more than this are flagged pm_mismatch
+  pm_mismatch_arcsec_yr: 0.1
+  pm_mismatch_nsigma: 5.0
+  ref_radius_arcsec: 3.0     # base radius for reference-list matching, plus motion term
+
+cuts:
+  pm_min_arcsec_yr: 0.1
+  pm_snr_min: 5.0
+  # added in quadrature to each CatWISE motion component before computing S/N,
+  # for the uncorrected per-tile systematic (Marocco+2021: typically <=40 mas/yr)
+  pm_sys_floor_arcsec_yr: 0.02
+  w1w2_min: 0.4
+  w2_max: 16.5               # stated W2 limit
+  w2snr_min: 10.0
+  ab_flags_clean: "00"
+  cc_flags_clean: "0000"
+  max_nb: 1                  # nb>1 means a blended fit
+  max_na: 0
+  # Gaia "ordinary star" rejection (only for matches without pm_mismatch)
+  gaia_plx_snr_min: 5.0
+  gaia_abs_g_star_max: 13.0  # M_G brighter than this with a good parallax -> star
+  gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
+
+score:
+  # recovery is measured on known L/T/Y dwarfs inside these limits
+  limits_from: reference     # reference list W2 and motion, CatWISE as fallback
+
+vet:
+  simbad_radius_arcsec: 5.0
+  unwise_versions: [allwise, neo2, neo4, neo6]
+  cutout_size_pix: 64
+
+success:
+  recovery_min: 0.8          # SPEC: >=80% of known L/T/Y inside the limits
+
+inject:
+  n_per_cell: 200
+  w2_edges: [12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5]
+  pm_edges_arcsec_yr: [0.03, 0.05, 0.08, 0.1, 0.15, 0.25, 0.4, 0.7, 1.2, 2.0, 3.0]
+  w1w2_range: [0.6, 2.5]     # true colours drawn uniformly (L/T range)
+  seed: 20261208

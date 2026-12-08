@@ -1,0 +1,24 @@
+# Development and held-out test field definitions.
+#
+# STATUS: PROPOSED, NOT CHOSEN. CLAUDE.md says Richard chooses the fields.
+# Run `make propose-fields` (needs the reference lists) to count known L/T
+# dwarfs in candidate fields, then replace these and set status: chosen.
+#
+# Each field is a circle; radius 5.642 deg gives ~100 deg^2.
+# role: dev  -> tuning allowed
+# role: test -> pipeline refuses to run it until prereg/thresholds.md is frozen
+#               and committed (see src/common.py: guard_test_field).
+status: proposed
+fields:
+  dev:
+    role: dev
+    ra_deg: 160.0
+    dec_deg: 45.0
+    radius_deg: 5.642
+    note: "placeholder: b=+58.3, ecliptic lat +33.5"
+  test:
+    role: test
+    ra_deg: 215.0
+    dec_deg: 35.0
+    radius_deg: 5.642
+    note: "placeholder: b=+69.5, ecliptic lat +45.5"

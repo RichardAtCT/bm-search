@@ -1,0 +1,42 @@
+# make all FIELD=dev   -> full pipeline on one field (default dev)
+# make demo            -> whole pipeline offline on synthetic data
+PY ?= .venv/bin/python
+FIELD ?= dev
+export BM_DATA ?= data
+export BM_OUT ?= out
+export BM_FIELDS ?= config/fields.yaml
+
+.PHONY: all venv query crossmatch select truth vet report inject test demo propose-fields clean-derived
+
+all: query crossmatch select truth vet report
+
+venv:
+	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+query:
+	$(PY) src/query_catwise.py --field $(FIELD)
+crossmatch:
+	$(PY) src/crossmatch_gaia.py --field $(FIELD)
+select:
+	$(PY) src/select_candidates.py --field $(FIELD)
+truth:
+	$(PY) src/truth.py --field $(FIELD)
+vet:
+	$(PY) src/vet.py --field $(FIELD) $(VETFLAGS)
+report:
+	$(PY) src/report.py --field $(FIELD)
+inject:
+	$(PY) src/inject.py --field $(FIELD)
+propose-fields:
+	$(PY) src/propose_fields.py
+
+test:
+	$(PY) -m pytest -q tests
+
+demo:
+	rm -rf demo
+	$(PY) src/synth.py --out demo
+	$(MAKE) all inject BM_DATA=demo/data BM_OUT=demo/out BM_FIELDS=demo/fields.yaml VETFLAGS=--offline BM_OFFLINE=1 FIELD=dev
+
+clean-derived:
+	rm -rf $(BM_DATA)/derived $(BM_OUT)/*
