@@ -17,7 +17,7 @@ import pandas as pd
 import common as C
 
 # order matters: first_failed_cut reports the first in this list
-CUT_ORDER = ["flags", "blend", "w2_limit", "w2_snr", "pm_min", "pm_snr", "colour", "gaia_star", "chain"]
+CUT_ORDER = ["flags", "blend", "w2_limit", "w2_snr", "pm_min", "pm_snr", "colour", "gaia_star", "bright_nb", "chain"]
 
 
 def add_derived(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
@@ -89,7 +89,14 @@ def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
     import astropy.units as u
     c = SkyCoord(df["ra_deg"].to_numpy(float)[s] * u.deg, df["dec_deg"].to_numpy(float)[s] * u.deg)
     i, j, _, _ = c.search_around_sky(c, r * u.arcsec)
-    n = np.bincount(i[i != j], minlength=len(s))
+    keep = i != j
+    # trail members share a colour; a real dwarf that happens to lie on a trail does not
+    tol = cuts.get("chain_colour_tol_mag")
+    if tol is not None:
+        col = df["w1w2"].to_numpy(float)[s]
+        dc = np.abs(col[i] - col[j])
+        keep &= np.where(np.isfinite(dc), dc <= tol, True)
+    n = np.bincount(i[keep], minlength=len(s))
     out[s[n >= cuts["chain_min_neighbours"]]] = True
     return out
 
@@ -113,6 +120,9 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
         # W1 non-detections (NaN W1) count as red: they are the coldest objects
         "colour": pd.Series(np.where(np.isfinite(w1w2), w1w2 >= cuts["w1w2_min"], True), index=df.index),
         "gaia_star": pd.Series(~gaia_star_mask(df, cuts), index=df.index),
+        # inside a bright Gaia star's halo (crossmatch_gaia.bright_neighbour); NaN = none
+        "bright_nb": pd.Series(~(df.get("bright_nb_ratio", pd.Series(np.nan, index=df.index)).to_numpy(float)
+                                 < cuts.get("bright_nb_min_ratio", 0.0)), index=df.index),
     }
     passes["chain"] = pd.Series(~chain_mask(df, passes, cuts), index=df.index)
     first = np.full(len(df), "", dtype=object)

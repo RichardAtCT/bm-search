@@ -19,11 +19,12 @@ from select_candidates import apply_cuts
 import truth as T
 
 GRID = {
-    "w2_max": [15.5, 16.0, 16.5],
-    "pm_snr_min": [5.0, 6.0, 8.0],
-    "w1w2_min": [0.2, 0.3, 0.4],
-    "max_nb": [1, 2, 3],
-    "pm_sys_floor_arcsec_yr": [0.0, 0.02],
+    "w2_max": [15.0, 15.5],
+    "pm_snr_min": [6.0, 8.0, 10.0],
+    "w1w2_min": [0.1, 0.15, 0.2],
+    "max_nb": [2],
+    "pm_sys_floor_arcsec_yr": [0.0],
+    "bright_nb_min_ratio": [0.0, 1.0],
 }
 
 

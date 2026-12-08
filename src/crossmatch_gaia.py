@@ -89,7 +89,48 @@ def crossmatch(cw: pd.DataFrame, gaia: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     out["gaia_pm_mismatch"] = has & np.isfinite(dpm_arcsec_yr) & \
         (dpm_arcsec_yr > np.maximum(xm["pm_mismatch_arcsec_yr"], xm["pm_mismatch_nsigma"] * sig))
     out["gaia_pm_total_arcsec_yr"] = np.hypot(g_pmra, g_pmdec)
+    out["bright_nb_g"], out["bright_nb_sep_arcsec"], out["bright_nb_ratio"] = bright_neighbour(out, gaia, cfg)
     return out
+
+
+def halo_radius_arcsec(g_mag, cfg: dict):
+    """Radius within which a Gaia star of magnitude G can corrupt WISE photometry and
+    motions of a faint neighbour: r0 at G = g_ref, growing x10 per 5 mag brighter."""
+    bn = cfg["crossmatch"]
+    return bn["halo_r0_arcsec"] * 10 ** (0.2 * (bn["halo_g_ref"] - np.asarray(g_mag, float)))
+
+
+def bright_neighbour(out: pd.DataFrame, gaia: pd.DataFrame, cfg: dict):
+    """For each source: G, separation and sep/halo_radius of the worst bright Gaia
+    neighbour (G <= halo_g_max), not counting the source's own Gaia match.
+    ratio < 1 means the source sits inside that star's halo. NaN = none nearby."""
+    n = len(out)
+    g_out = np.full(n, np.nan)
+    sep_out = np.full(n, np.nan)
+    ratio = np.full(n, np.nan)
+    bn = cfg["crossmatch"]
+    b = gaia[gaia["gaia_g"].astype(float) <= bn["halo_g_max"]].reset_index(drop=True)
+    if not len(b) or not n:
+        return g_out, sep_out, ratio
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    rmax = float(np.max(halo_radius_arcsec(b["gaia_g"], cfg)))
+    cs = SkyCoord(out["ra_j2016_deg"].to_numpy(float) * u.deg, out["dec_j2016_deg"].to_numpy(float) * u.deg)
+    cb = SkyCoord(b["gaia_ra_deg"].to_numpy(float) * u.deg, b["gaia_dec_deg"].to_numpy(float) * u.deg)
+    # coord.search_around_sky(other) returns (idx into other, idx into coord, ...)
+    i_b, i_s, sep, _ = cs.search_around_sky(cb, rmax * u.arcsec)
+    sep = sep.to(u.arcsec).value
+    own = out["gaia_source_id"].to_numpy()
+    bid = b["gaia_source_id"].astype("int64").to_numpy()
+    not_own = np.array([pd.isna(own[s]) or int(own[s]) != bid[k] for k, s in zip(i_b, i_s)], bool)
+    i_b, i_s, sep = i_b[not_own], i_s[not_own], sep[not_own]
+    g = b["gaia_g"].to_numpy(float)[i_b]
+    r = sep / halo_radius_arcsec(g, cfg)
+    order = np.argsort(r)[::-1]  # write worst (smallest ratio) last
+    ratio[i_s[order]] = r[order]
+    g_out[i_s[order]] = g[order]
+    sep_out[i_s[order]] = sep[order]
+    return g_out, sep_out, ratio
 
 
 def main() -> None:

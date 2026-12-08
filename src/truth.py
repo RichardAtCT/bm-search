@@ -273,6 +273,7 @@ REASON_TEXT = {
     "pm_snr": "CatWISE motion S/N below the cut",
     "colour": "W1-W2 bluer than the cut",
     "gaia_star": "Gaia match looks like an ordinary star",
+    "bright_nb": "inside the halo of a bright Gaia star",
     "chain": "one of a chain of nearby movers (solar-system trail or streak)",
 }
 

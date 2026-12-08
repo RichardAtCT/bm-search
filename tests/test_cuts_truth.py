@@ -229,3 +229,28 @@ def test_chain_cut_removes_strings_of_movers_but_not_isolated_ones():
     assert not out.loc[["c0", "c1", "c2", "c3"], "survivor"].any()
     assert set(out.loc[["c0", "c3"], "first_failed_cut"]) == {"chain"}
     assert out.at["iso", "survivor"]
+
+
+def test_chain_cut_spares_a_differently_coloured_source_on_a_trail():
+    rows = [base_row(source_id=f"c{i}", ra_deg=10.0 + 0.02 * i, dec_deg=10.0, w1mpro=16.0) for i in range(4)]  # W1-W2=2
+    rows.append(base_row(source_id="L0", ra_deg=10.03, dec_deg=10.001, w1mpro=14.2))  # W1-W2=0.2
+    out = apply_cuts(pd.DataFrame(rows), CFG["cuts"]).set_index("source_id")
+    assert out.at["L0", "survivor"] and not out.at["c1", "survivor"]
+
+
+def test_image_metrics_flag_gradient_and_empty_position():
+    import vet as V
+    rng = np.random.default_rng(1)
+    yy, xx = np.mgrid[:64, :64]
+    star = 200 * np.exp(-((yy - 31.5) ** 2 + (xx - 31.5) ** 2) / (2 * 1.2 ** 2))
+    clean = {"neo6": {"w2": rng.normal(0, 1, (64, 64)) + star}}
+    halo = {"neo6": {"w2": rng.normal(0, 1, (64, 64)) + star + 0.5 * xx}}
+    empty = {"neo6": {"w2": rng.normal(0, 1, (64, 64))}}
+    assert V.image_label(V.image_metrics(clean), CFG) == ""
+    assert "gradient" in V.image_label(V.image_metrics(halo), CFG)
+    assert "no clear" in V.image_label(V.image_metrics(empty), CFG)
+    gal = 40 * np.exp(-((yy - 31.5) ** 2 / (2 * 5.0 ** 2) + (xx - 31.5) ** 2 / (2 * 2.5 ** 2)))
+    galaxy = {"neo6": {"w1": rng.normal(0, 1, (64, 64)) + gal, "w2": rng.normal(0, 1, (64, 64)) + gal}}
+    point = {"neo6": {"w1": rng.normal(0, 1, (64, 64)) + star, "w2": rng.normal(0, 1, (64, 64)) + star}}
+    assert "extended" in V.image_label(V.image_metrics(galaxy), CFG)
+    assert V.image_label(V.image_metrics(point), CFG) == ""

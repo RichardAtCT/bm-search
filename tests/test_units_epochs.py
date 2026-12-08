@@ -95,3 +95,28 @@ def test_tiles_partition_field(field):
             (ra >= t["ra_min"]) | (ra < t["ra_max"])
         hits += rin & (dec >= t["dec_min"]) & (dec < t["dec_max"])
     assert (hits == 1).all()
+
+
+def test_bright_neighbour_halo_excludes_own_match():
+    """A faint source 6" from a G=12 star is inside its halo; a source whose only bright
+    neighbour is its own Gaia counterpart is not."""
+    import pandas as pd
+    from crossmatch_gaia import crossmatch, halo_radius_arcsec
+    cfg = C.load_pipeline_config()
+    assert halo_radius_arcsec(cfg["crossmatch"]["halo_g_ref"], cfg) == pytest.approx(cfg["crossmatch"]["halo_r0_arcsec"])
+    dt = 2016.0 - C.mjd_to_jyear(57170.0)
+    cw = pd.DataFrame({"ra_deg": [10.0, 20.0], "dec_deg": [0.0, 0.0], "pmra_arcsec_yr": [0.3, 0.0],
+                       "pmdec_arcsec_yr": [0.0, 0.0], "sig_pmra_arcsec_yr": [0.01, 0.01],
+                       "sig_pmdec_arcsec_yr": [0.01, 0.01]})
+    ra16, _ = C.propagate([10.0], [0.0], [0.3], [0.0], dt)
+    gaia = pd.DataFrame({"gaia_source_id": [1, 2], "gaia_ra_deg": [ra16[0] + 6.0 / 3600, 20.0],
+                         "gaia_dec_deg": [0.0, 0.0], "gaia_ref_epoch_jyear": [2016.0, 2016.0],
+                         "gaia_plx_mas": [5.0, 5.0], "gaia_plx_err_mas": [0.1, 0.1],
+                         "gaia_pmra_mas_yr": [0.0, 0.0], "gaia_pmdec_mas_yr": [0.0, 0.0],
+                         "gaia_pmra_err_mas_yr": [0.1, 0.1], "gaia_pmdec_err_mas_yr": [0.1, 0.1],
+                         "gaia_g": [12.0, 12.0], "gaia_bp": [12.5, 12.5], "gaia_rp": [11.5, 11.5],
+                         "gaia_ruwe": [1.0, 1.0]})
+    out = crossmatch(cw, gaia, cfg)
+    assert out["bright_nb_sep_arcsec"].iat[0] == pytest.approx(6.0, abs=0.05)
+    assert out["bright_nb_ratio"].iat[0] < 1.0
+    assert out["gaia_match"].iat[1] and np.isnan(out["bright_nb_ratio"].iat[1])

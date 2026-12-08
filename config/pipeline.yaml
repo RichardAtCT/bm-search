@@ -17,7 +17,7 @@ archives:
 query:
   tile_deg: 2.0              # queries split into tiles of this size, each cached
   prefilter_pm_snr: 3.0      # loose pre-filter, SPEC step 2
-  prefilter_w1w2: 0.2
+  prefilter_w1w2: 0.1        # loose pre-filter (was 0.2: lost early L dwarfs at W1-W2 0.18 on dev)
   keep_w1_dropouts: true     # keep W1-null sources (Y dwarfs) through the pre-filter
 
 epochs:
@@ -30,6 +30,10 @@ crossmatch:
   # Gaia/CatWISE motions disagreeing by more than this are flagged pm_mismatch
   pm_mismatch_arcsec_yr: 0.1
   pm_mismatch_nsigma: 5.0
+  # bright-neighbour halo: radius = halo_r0_arcsec * 10^(0.2 (halo_g_ref - G)) for Gaia G <= halo_g_max
+  halo_r0_arcsec: 12.0
+  halo_g_ref: 14.0
+  halo_g_max: 15.0
   ref_radius_arcsec: 3.0     # base radius for reference-list matching, plus motion term
 
 cuts:
@@ -38,7 +42,7 @@ cuts:
   # added in quadrature to each CatWISE motion component before computing S/N,
   # for the uncorrected per-tile systematic (Marocco+2021: typically <=40 mas/yr)
   pm_sys_floor_arcsec_yr: 0.0   # dev tuning (was 0.02): S/N>=8 and pm>=0.1 already guard; see CHANGELOG
-  w1w2_min: 0.2              # dev tuning (was 0.4): early L dwarfs have W1-W2 0.2-0.4
+  w1w2_min: 0.15             # dev tuning (was 0.4, then 0.2): early L dwarfs have W1-W2 0.15-0.4; see CHANGELOG
   w2_max: 15.5               # stated W2 limit; dev tuning (was 16.5)
   w2_min: 8.0                # saturation: brighter sources have bad astrometry
   w2snr_min: 10.0
@@ -52,8 +56,10 @@ cuts:
   gaia_close_sep_arcsec: 2.5     # star even if motions disagree, when this close (dev: 1.0 -> 2.5 removed 10 bright M dwarfs, no known lost)
   gaia_close_plx_snr_min: 10.0
   # chain cut: survivors with >= N other survivors within the radius are trail/streak artefacts
+  bright_nb_min_ratio: 1.0   # reject sources inside a bright star's halo (dev tuning; see CHANGELOG)
   chain_radius_arcsec: 600.0
   chain_min_neighbours: 2
+  chain_colour_tol_mag: 0.5  # neighbours count only if W1-W2 within this of the source's
   gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
 
 score:
@@ -64,6 +70,10 @@ vet:
   simbad_radius_arcsec: 5.0
   unwise_versions: [allwise, neo2, neo4, neo6]
   cutout_size_pix: 64
+  # image-based artefact proposals (dev: all 18 known dwarfs have grad S/N < 1 and peak S/N > 17)
+  artefact_grad_snr: 10.0
+  min_peak_snr: 8.0
+  min_concentration: 0.3     # dev: known dwarfs 0.56-0.97, the two galaxy leads 0.18
 
 success:
   recovery_min: 0.8          # SPEC: >=80% of known L/T/Y inside the limits

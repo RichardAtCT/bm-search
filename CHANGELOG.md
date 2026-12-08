@@ -145,3 +145,25 @@ Other fixes:
 - SIMBAD's Strasbourg TAP service returned 404 (site down); switched to the CfA mirror
   `simbad.cfa.harvard.edu/simbad/sim-tap`.
 - `report.py`: error bars crashed when recovery was exactly 0 or 1 (Wilson bound rounding); clipped.
+
+## 2026-12-08 (night) — second dev tuning pass (dev only; test field untouched; NOT frozen)
+
+Aim: a safer margin above 80% and fewer unknowns without fitting the 18 dev objects.
+
+| change | was | now | evidence |
+|---|---|---|---|
+| `query.prefilter_w1w2` | 0.2 | 0.1 | 3 dev misses were early L dwarfs at W1−W2 = 0.18. Dev re-downloaded (193,042 sources); old tiles kept in `data/raw/archive_prefilter02/` |
+| `w1w2_min` | 0.2 | 0.15 | **Independent of dev:** UltracoolSheet L/T/Y at \|b\| > 30°, W2 ≤ 15.5, μ ≥ 0.1″/yr, outside both fields (1,131 objects): 98.7% have W1−W2 ≥ 0.15 vs 93.5% ≥ 0.2. Backyard Worlds, same selection (788): 96.8% vs 87.8% |
+| bright-neighbour halo cut (new) | none | reject if within 12″ × 10^(0.2 (14 − G)) of a Gaia star with G ≤ 15 (own counterpart excluded) | 11 of the top-ranked unknowns sat 5–12″ from G = 11–15 stars; the closest known dwarf is 3.6 halo radii away. Computed in `crossmatch_gaia.py` (`bright_nb_*` columns); test added |
+| chain cut | any neighbour | neighbours count only if W1−W2 within 0.5 mag | the colour-blind chain cut removed a real L0.5 (J101715.05+295158.0) lying on the asteroid trail (trail members have W1−W2 ≈ 1.9); test added |
+| `vet.py` image flags (new) | none | auto label `image artefact` when the W2 background gradient S/N > 10, peak S/N < 8 at the position, or W1 concentration < 0.3 | on dev all 18 known dwarfs have gradient S/N < 1, peak S/N > 17 and concentration 0.56–0.97; flagged: 4 bright-star halos/empty positions, 3 resolved galaxies. Proposals only; Richard confirms by eye. Test added |
+
+**Dev result:** 18 of 18 recovered inside limits (100%); 77 unknown survivors (0.77 per deg²):
+27 leads, 22 ultracool dwarfs in SIMBAD but not in the reference lists, 18 to check,
+7 image artefacts, 2 bad astrometry, 1 ordinary star.
+
+**Overfitting caveat:** 100% on the field the cuts were tuned on is optimistic by construction.
+The colour cut is supported by the all-sky lists above; the fake-object test gives ~97–100%
+completeness for W2 ≤ 15, μ ≥ 0.15″/yr, falling to ~65% at W2 14.5–15 with μ 0.10–0.15″/yr and ~7–80%
+at W2 15–15.5 with μ 0.10–0.25″/yr. A test-field recovery in the high 80s to low 90s would
+be consistent with this.

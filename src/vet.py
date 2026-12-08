@@ -16,6 +16,9 @@ Automatic labels:
   known in SIMBAD  SIMBAD calls it a brown dwarf / L/T/Y / >=M7 but it isn't in our lists
   check            something ambiguous (a high-motion star with no type, a wide Gaia
                    neighbour with a different motion, a non-stellar SIMBAD type)
+  image artefact   (proposal from the cutouts) strong W2 background gradient (bright-star
+                   halo), no clear W2 source at the position, or extended in W1 (galaxy);
+                   thresholds in config vet:
   lead             nothing found: an unlisted candidate (a lead, not a discovery)
 Only 'bad astrometry' and 'ordinary star' (plus eye labels 'image artefact' and
 'blend') count as false positives.
@@ -91,6 +94,67 @@ def fetch_cutouts(row, cfg) -> dict:
                         bands[band] = np.asarray(h[0].data, float)
         out[ver] = bands
     return out
+
+
+def image_metrics(cut: dict) -> dict:
+    """Robust numbers from the W2 cutouts (median over versions), in units of the pixel noise.
+
+    grad_snr   spread of the four quadrant medians: a smooth gradient means the
+               source sits in a bright star's halo or scattered light.
+    peak_snr   peak within 2 px of the position above the local annulus: low means
+               no real source is there.
+    Noise comes from pixel-to-pixel differences, so smooth gradients don't inflate it.
+    """
+    imgs = [v["w2"] for v in cut.values() if v.get("w2") is not None]
+    imgs = [i for i in imgs if i.shape == imgs[0].shape] if imgs else []
+    if not imgs:
+        return {"grad_snr": np.nan, "peak_snr": np.nan, "concentration": np.nan}
+    img = np.nanmedian(np.stack(imgs), axis=0)
+    h, w = img.shape
+    cy, cx = (h - 1) / 2, (w - 1) / 2
+    quads = [img[:h // 2, :w // 2], img[:h // 2, w // 2:], img[h // 2:, :w // 2], img[h // 2:, w // 2:]]
+    qmed = np.array([np.nanmedian(q) for q in quads])
+    d = np.diff(img, axis=1).ravel()
+    noise = 1.4826 * np.nanmedian(np.abs(d - np.nanmedian(d))) / np.sqrt(2)
+    if not np.isfinite(noise) or noise <= 0:
+        return {"grad_snr": np.nan, "peak_snr": np.nan, "concentration": np.nan}
+    yy, xx = np.mgrid[:h, :w]
+    r = np.hypot(yy - cy, xx - cx)
+    local_bg = np.nanmedian(img[(r > 6) & (r < 10)])
+    return {"grad_snr": float((qmed.max() - qmed.min()) / noise),
+            "peak_snr": float((np.nanmax(img[r <= 2]) - local_bg) / noise),
+            "concentration": concentration(cut)}
+
+
+def concentration(cut: dict, band: str = "w1") -> float:
+    """Background-subtracted flux within 2 px over flux within 6 px of the peak nearest
+    the position (W1: sharper and deeper than W2). Point sources ~0.55-1.0 on the dev
+    field; resolved galaxies ~0.2."""
+    imgs = [v[band] for v in cut.values() if v.get(band) is not None]
+    imgs = [i for i in imgs if i.shape == imgs[0].shape] if imgs else []
+    if not imgs:
+        return np.nan
+    img = np.nanmedian(np.stack(imgs), axis=0)
+    h, w = img.shape
+    yy, xx = np.mgrid[:h, :w]
+    r0 = np.hypot(yy - (h - 1) / 2, xx - (w - 1) / 2)
+    py, px = np.unravel_index(np.nanargmax(np.where(r0 <= 3, img, -np.inf)), img.shape)
+    r = np.hypot(yy - py, xx - px)
+    f = img - np.nanmedian(img[(r > 12) & (r < 20)])
+    tot = np.nansum(f[r <= 6])
+    return float(np.nansum(f[r <= 2]) / tot) if tot > 0 else np.nan
+
+
+def image_label(m: dict, cfg: dict) -> str:
+    """'' or a short reason when the cutout says image artefact."""
+    v = cfg["vet"]
+    if np.isfinite(m.get("grad_snr", np.nan)) and m["grad_snr"] > v["artefact_grad_snr"]:
+        return f"strong background gradient in W2 (grad S/N {m['grad_snr']:.0f}): bright-star halo or scattered light"
+    if np.isfinite(m.get("peak_snr", np.nan)) and m["peak_snr"] < v["min_peak_snr"]:
+        return f"no clear W2 source at the position (peak S/N {m['peak_snr']:.1f})"
+    if np.isfinite(m.get("concentration", np.nan)) and m["concentration"] < v["min_concentration"]:
+        return f"extended in W1 (concentration {m['concentration']:.2f}): likely a galaxy"
+    return ""
 
 
 def cutout_png(row, cut: dict, path: Path) -> None:
@@ -189,20 +253,30 @@ def main() -> None:
                 simbad_note = f"SIMBAD query failed: {e}"
         label, note = auto_label(r, simbad)
         png = ""
+        m = {"grad_snr": np.nan, "peak_snr": np.nan, "concentration": np.nan}
         if not args.offline and n < args.max_cutouts:
             try:
                 cut_dir.mkdir(exist_ok=True)
                 p = cut_dir / f"{r['rank']:04d}_{re.sub(r'[^A-Za-z0-9+.-]', '_', r['source_name'])}.png"
-                cutout_png(r, fetch_cutouts(r, cfg), p)
+                cut = fetch_cutouts(r, cfg)
+                cutout_png(r, cut, p)
                 png = str(p.relative_to(o))
+                m = image_metrics(cut)
+                why = image_label(m, cfg)
+                if why and label in ("lead", "check"):
+                    label, note = "image artefact", why + "; was " + label + ": " + note
             except Exception as e:
                 note += f"; cutouts failed: {e}"
         rows.append({"rank": r["rank"], "source_name": r["source_name"], "source_id": r["source_id"],
                      "ra_deg": r["ra_deg"], "dec_deg": r["dec_deg"], "w2mpro": r["w2mpro"], "w1w2": r["w1w2"],
                      "pm_arcsec_yr": r["pm_arcsec_yr"], "h_w2": r["h_w2"], "auto_label": label,
-                     "simbad": simbad_note, "note": note, "cutout_png": png, "eye_label": "", "eye_note": ""})
+                     "simbad": simbad_note, "note": note, "cutout_png": png,
+                     "grad_snr": round(m["grad_snr"], 1), "peak_snr": round(m["peak_snr"], 1),
+                     "concentration": round(m["concentration"], 2),
+                     "eye_label": "", "eye_note": ""})
     notes = pd.DataFrame(rows, columns=["rank", "source_name", "source_id", "ra_deg", "dec_deg", "w2mpro", "w1w2",
                                         "pm_arcsec_yr", "h_w2", "auto_label", "simbad", "note", "cutout_png",
+                                        "grad_snr", "peak_snr", "concentration",
                                         "eye_label", "eye_note"])
     # keep any eye labels Richard already entered
     prev = o / "vet_notes.csv"
