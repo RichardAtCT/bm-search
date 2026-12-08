@@ -5,3 +5,4 @@ __pycache__/
 data/
 demo/
 out/*.png
+prefetch_*/

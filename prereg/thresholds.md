@@ -1,8 +1,14 @@
 # Pre-registered thresholds — DRAFT, NOT FROZEN
 
-This file is a draft. The pipeline refuses to run the test field until this file
-contains the freeze line (see `src/common.py`) and is committed. Richard approves the
-fields and the numbers before that line is added.
+This file is a draft. The pipeline refuses to run the test field (or any field that
+overlaps it) until all of these hold (`src/common.py: prereg_is_frozen`):
+
+1. a line reading exactly `STATUS` + `: FROZEN` (written here split so this draft doesn't count);
+2. one line per frozen config file, `config/pipeline.yaml sha256: <hex>` and
+   `config/fields.yaml sha256: <hex>`, matching the files (`make freeze-hashes` prints them);
+3. `config/`, `src/` and `prereg/` have no uncommitted changes.
+
+Richard approves the fields and the numbers before the freeze line is added.
 
 ## Fields (to be chosen by Richard)
 

@@ -136,7 +136,8 @@ def main() -> None:
     plot_rpm(cuts_df, surv, cfg, o / "rpm_diagram.png")
 
     misses_in = known[inl & ~known["recovered"]]
-    leads = notes[final_label == "lead"] if len(notes) else notes
+    leads = notes[np.isin(final_label, ["lead", "check"])].assign(final=final_label[np.isin(final_label, ["lead", "check"])]) \
+        if len(notes) else notes
     lines = [
         f"# Field `{field['name']}` ({field['role']})", "",
         f"Centre RA {field['ra_deg']}, Dec {field['dec_deg']}, radius {field['radius_deg']} deg "
@@ -167,9 +168,11 @@ def main() -> None:
     lines += ["", "Full list including objects outside the limits: `misses.csv`.", "",
               "## Unlisted candidates (leads, not discoveries)", ""]
     if len(leads):
-        lines += ["| rank | CatWISE name | W2 | W1−W2 | μ (″/yr) | H_W2 | note |", "|---|---|---|---|---|---|---|"]
+        lines += ["Label `lead`: nothing in the reference lists, SIMBAD or Gaia. Label `check`: ambiguous "
+                  "(for example a SIMBAD high-motion star with no spectral type). Both need the eye check.", "",
+                  "| rank | label | CatWISE name | W2 | W1−W2 | μ (″/yr) | H_W2 | note |", "|---|---|---|---|---|---|---|---|"]
         for _, r in leads.iterrows():
-            lines.append(f"| {r['rank']} | {r['source_name']} | {float(r['w2mpro']):.2f} | {float(r['w1w2']):.2f} | "
+            lines.append(f"| {r['rank']} | {r['final']} | {r['source_name']} | {float(r['w2mpro']):.2f} | {float(r['w1w2']):.2f} | "
                          f"{float(r['pm_arcsec_yr']):.3f} | {float(r['h_w2']):.2f} | {r['note']} |")
     else:
         lines.append("None passed every cut without a reference-list or SIMBAD counterpart. "

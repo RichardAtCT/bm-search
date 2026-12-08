@@ -41,8 +41,8 @@ cuts:
   w1w2_min: 0.4
   w2_max: 16.5               # stated W2 limit
   w2snr_min: 10.0
-  ab_flags_clean: "00"
-  cc_flags_clean: "0000"
+  ab_flags_clean: "0+"       # regex, full match: every character "0"
+  cc_flags_clean: "0+"
   max_nb: 1                  # nb>1 means a blended fit
   max_na: 0
   # Gaia "ordinary star" rejection (only for matches without pm_mismatch)

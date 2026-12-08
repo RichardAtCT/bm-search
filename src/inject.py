@@ -51,7 +51,7 @@ def make_fakes(cfg: dict, model: pd.DataFrame, rng) -> pd.DataFrame:
                 "pmdec_arcsec_yr": mu * np.cos(pa) + rng.normal(0, s_pm, n),
                 "sig_pmra_arcsec_yr": s_pm, "sig_pmdec_arcsec_yr": s_pm,
                 "w1sigmpro": s1, "w2sigmpro": s2, "w2snr": 1.0857 / s2,
-                "ab_flags": cfg["cuts"]["ab_flags_clean"], "cc_flags": cfg["cuts"]["cc_flags_clean"],
+                "ab_flags": "00", "cc_flags": "0000",  # clean flags
                 "nb": 1, "na": 0, "gaia_match": False, "gaia_pm_mismatch": False,
                 "gaia_g": np.nan, "gaia_rp": np.nan, "gaia_plx_mas": np.nan, "gaia_plx_err_mas": np.nan,
                 "w2_bin": i, "pm_bin": j,

@@ -119,7 +119,8 @@ def main() -> None:
 
     import query_catwise as Q
     import crossmatch_gaia as G
-    tiles = C.field_tiles(field, cfg["query"]["tile_deg"])
+    qf = C.query_field(field)
+    tiles = C.field_tiles(qf, cfg["query"]["tile_deg"])
 
     def write_cache(kind, name, q, df):
         d = C.raw_dir(kind)
@@ -133,7 +134,7 @@ def main() -> None:
     cwp = cw[pre]
     for i, t in enumerate(tiles):
         sel = tile_of(cwp["ra"], cwp["dec"], t)
-        write_cache("catwise", f"dev_{i:03d}", Q.build_query(cfg, field, t), cwp[sel])
+        write_cache("catwise", f"dev_{i:03d}", Q.build_query(cfg, qf, t), cwp[sel])
 
     # ---- Gaia at J2016: stars, bad-astrometry sources (static), bright L dwarfs
     dt = cfg["epochs"]["gaia_jyear"] - jy_cw
@@ -154,7 +155,7 @@ def main() -> None:
     })
     for i, t in enumerate(tiles):
         sel = tile_of(gaia["ra"], gaia["dec"], t)
-        write_cache("gaia", f"dev_{i:03d}", G.build_query(cfg, field, t), gaia[sel])
+        write_cache("gaia", f"dev_{i:03d}", G.build_query(cfg, qf, t), gaia[sel])
 
     # ---- reference lists
     u = ucd[ucd["in_ucs"]]

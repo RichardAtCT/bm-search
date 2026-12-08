@@ -40,12 +40,16 @@ def add_derived(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
 def gaia_star_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
     """True where a Gaia match says 'clearly an ordinary star'.
 
-    Only used when the match is trustworthy (no motion mismatch). Bright UCDs in
-    Gaia have red G-RP and faint M_G, so they are kept.
+    Only used when the match is trustworthy: Gaia has a 5-parameter motion and it
+    agrees with CatWISE. A 2-parameter Gaia source (no motion) within the radius may
+    be an unrelated neighbour, so it never rejects. Bright UCDs in Gaia have red
+    G-RP and faint M_G, so they are kept.
     """
     if "gaia_match" not in df:
         return np.zeros(len(df), bool)
-    good = df["gaia_match"].astype(bool) & ~df["gaia_pm_mismatch"].astype(bool)
+    has_pm = np.isfinite(df["gaia_pmra_mas_yr"].astype(float)) & np.isfinite(df["gaia_pmdec_mas_yr"].astype(float)) \
+        if "gaia_pmra_mas_yr" in df else pd.Series(False, index=df.index)
+    good = df["gaia_match"].astype(bool) & ~df["gaia_pm_mismatch"].astype(bool) & has_pm
     abs_g = df["gaia_abs_g"].to_numpy(float)
     plx_snr = df["gaia_plx_snr"].to_numpy(float)
     g_rp = df["gaia_g_rp"].to_numpy(float)
@@ -58,11 +62,12 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
     df = add_derived(df, cuts)
     w1w2 = df["w1w2"].to_numpy(float)
     passes = {
+        # clean = flag string matches the pattern (all zeros), whatever its length.
         # cc_flags is copied from AllWISE and is blank when CatWISE has no AllWISE
         # counterpart (common for fast movers): blank means "not flagged", not dirty.
-        "flags": (df["ab_flags"].astype(str) == cuts["ab_flags_clean"])
-                 & df["cc_flags"].fillna("").astype(str).str.strip()
-                   .isin([cuts["cc_flags_clean"], "", "None", "nan"]),
+        "flags": df["ab_flags"].astype(str).str.strip().str.fullmatch(cuts["ab_flags_clean"]).fillna(False)
+                 & (df["cc_flags"].astype(str).str.strip().str.fullmatch(cuts["cc_flags_clean"]).fillna(False)
+                    | df["cc_flags"].fillna("").astype(str).str.strip().isin(["", "None", "nan", "<NA>"])),
         "blend": (df["nb"] <= cuts["max_nb"]) & (df["na"] <= cuts["max_na"]),
         "w2_limit": df["w2mpro"] <= cuts["w2_max"],
         "w2_snr": df["w2snr"] >= cuts["w2snr_min"],

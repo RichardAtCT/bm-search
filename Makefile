@@ -6,7 +6,7 @@ export BM_DATA ?= data
 export BM_OUT ?= out
 export BM_FIELDS ?= config/fields.yaml
 
-.PHONY: all venv query crossmatch select truth vet report inject test demo propose-fields clean-derived
+.PHONY: all venv query crossmatch select truth vet report inject test demo propose-fields freeze-hashes
 
 all: query crossmatch select truth vet report
 
@@ -30,13 +30,14 @@ inject:
 propose-fields:
 	$(PY) src/propose_fields.py
 
+# lines to paste into prereg/thresholds.md when freezing
+freeze-hashes:
+	@$(PY) -c "import hashlib; [print(f, 'sha256:', hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in ('config/pipeline.yaml', 'config/fields.yaml')]"
+
 test:
 	$(PY) -m pytest -q tests
 
 demo:
-	rm -rf demo
+	rm -rf ./demo
 	$(PY) src/synth.py --out demo
 	$(MAKE) all inject BM_DATA=demo/data BM_OUT=demo/out BM_FIELDS=demo/fields.yaml VETFLAGS=--offline BM_OFFLINE=1 FIELD=dev
-
-clean-derived:
-	rm -rf $(BM_DATA)/derived $(BM_OUT)/*

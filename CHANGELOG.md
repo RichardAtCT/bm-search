@@ -51,6 +51,29 @@ affects the test run, with the reason.
 - Epoch of UltracoolSheet `ra_j2000_formula`; units of its `pm*_formula` (assumed mas/yr).
 - Whether to apply the CatWISE2020 per-tile motion correction (Marocco et al. 2021 Table 1).
 
+## 2026-12-08: fixes from the independent review (still before any real data)
+
+A fresh reviewer session read the repo and `prereg/` (SPEC's "separate reviewer"). Findings and fixes:
+
+| # | finding | fix |
+|---|---|---|
+| 1 | A 2-parameter Gaia neighbour (no motion) within 3″ could reject a real brown dwarf as an "ordinary star" | Gaia rejection now needs a 5-parameter Gaia motion that agrees with CatWISE; test added |
+| 2 | Test-field guard could be bypassed (new field name, `role: dev` over test sky, other `BM_FIELDS`); freeze checked only the marker text | Guard refuses any field overlapping a `role: test` field in the committed `config/fields.yaml`; freeze needs the exact marker line, sha256 of `pipeline.yaml` and `fields.yaml` in `thresholds.md`, and clean `config/ src/ prereg/`; tests added |
+| 3 | Gaia `source_id` lost precision through float64 | nullable Int64; test added |
+| 4 | Backyard Worlds table could drop out silently on unexpected column names | required columns and MRT motion units checked, row counts printed |
+| 5 | Duplicate reference rows (cross-list or binary components) counted twice | known rows sharing one CatWISE counterpart collapsed (`also_matched` keeps the names); test added |
+| 6 | Reference objects without a motion matched only at 3″ | third pass moves CatWISE sources back to the reference epoch with CatWISE motions; test added |
+| 7 | SIMBAD PM*/HPM*/LM* with no spectral type labelled "ordinary star"; first row not nearest | sorted by separation; "ordinary star" only for SpT earlier than M5; other stars labelled `check` (not a false positive) |
+| 8 | TAP results could be truncated and then cached | OVERFLOW raises before caching; Gaia queries always async with explicit `maxrec` |
+| 9 | Flag cut assumed 4-character `cc_flags` | clean = full match of `0+`, any length |
+| 10 | bytes columns decoded only if the first row was bytes | decoded element-wise; test added |
+| 11 | Wide or much brighter Gaia neighbour with different motion became an automatic false positive | labelled `check` unless sep ≤ 1″ and Gaia not much brighter |
+| 12 | Cumulative unWISE coadds barely show motion | docstring corrected; notes carry a WiseView link for time-resolved epochs |
+| 13 | Field edge: query used the stationary position, membership the motion-fit one | queries cover field + 0.02°, membership decided on `ra_pm, dec_pm` for every list |
+| 14 | pm = 0 passes the pre-filter | harmless (later cuts remove it); left as is |
+
+Also removed the `clean-derived` make target, whose `rm -rf $(BM_OUT)/*` was unsafe if the variable were empty.
+
 ## 2026-12-08 — first contact with real data (no field chosen, nothing frozen)
 
 Checks run on a 0.05° scratch area round 2MASS J0415−0935 (T8), which is in
@@ -76,3 +99,12 @@ neither candidate field, plus the reference lists. No dev or test field data tou
   and `n_catwise_rows` is recorded. Test added.
 - **For dev-field tuning (not changed):** all four rows of that T8 fail `max_nb: 1`.
   The blend cut may cost the fastest, nearest objects; check on the dev field.
+
+## 2026-12-08 — fields chosen
+
+Richard chose pair 1 from `make propose-fields` (unchanged after merging the review fixes):
+dev at RA 159.2308°, Dec +30° and test at RA 6.3158°, Dec −18°, both radius 5.642° (~100 deg²).
+Dev: b = +60.4°, ecliptic latitude +19.7°, 23 known L/T inside limits. Test: b = −79.1°,
+ecliptic latitude −19.0°, 24 inside limits. The review-fix merge kept both the reviewer's
+flag pattern (`0+`) and blank `cc_flags` counting as clean, and the reviewer's pass-3
+matching and duplicate collapse alongside the split-row scoring.

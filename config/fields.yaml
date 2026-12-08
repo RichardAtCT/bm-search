@@ -1,24 +1,24 @@
 # Development and held-out test field definitions.
 #
-# STATUS: PROPOSED, NOT CHOSEN. CLAUDE.md says Richard chooses the fields.
-# Run `make propose-fields` (needs the reference lists) to count known L/T
-# dwarfs in candidate fields, then replace these and set status: chosen.
+# STATUS: CHOSEN by Richard on 2026-12-08 (pair 1 of out/fields/field_pairs.csv from
+# `make propose-fields`): dev 23 / test 24 known L/T inside limits, |ecliptic latitude|
+# within 0.7 deg of each other.
 #
 # Each field is a circle; radius 5.642 deg gives ~100 deg^2.
 # role: dev  -> tuning allowed
 # role: test -> pipeline refuses to run it until prereg/thresholds.md is frozen
 #               and committed (see src/common.py: guard_test_field).
-status: proposed
+status: chosen
 fields:
   dev:
     role: dev
-    ra_deg: 160.0
-    dec_deg: 45.0
+    ra_deg: 159.230769
+    dec_deg: 30.0
     radius_deg: 5.642
-    note: "placeholder: b=+58.3, ecliptic lat +33.5"
+    note: "b=+60.4, ecliptic lat +19.7; 32 known L/T/Y, 23 inside limits"
   test:
     role: test
-    ra_deg: 215.0
-    dec_deg: 35.0
+    ra_deg: 6.315789
+    dec_deg: -18.0
     radius_deg: 5.642
-    note: "placeholder: b=+69.5, ecliptic lat +45.5"
+    note: "b=-79.1, ecliptic lat -19.0; 30 known L/T/Y, 24 inside limits"

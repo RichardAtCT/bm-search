@@ -10,6 +10,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -76,34 +77,73 @@ def field_arg_parser(desc: str) -> argparse.ArgumentParser:
 # ---------------------------------------------------------------- leakage guard
 
 FREEZE_MARKER = "STATUS: FROZEN"
+FROZEN_FILES = ["config/pipeline.yaml", "config/fields.yaml"]
+
+
+def file_sha256(rel: str) -> str:
+    return hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
+
+
+def _git(*args) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True)
 
 
 def prereg_is_frozen() -> tuple[bool, str]:
-    """Frozen = prereg/thresholds.md contains the marker AND is committed unchanged."""
+    """Frozen means all of:
+    * prereg/thresholds.md has the line 'STATUS: FROZEN' on its own;
+    * it records '<file> sha256: <hex>' for each of FROZEN_FILES, matching the files now;
+    * config/, src/ and prereg/ have no uncommitted changes and thresholds.md is tracked.
+    """
     path = REPO / "prereg" / "thresholds.md"
     if not path.exists():
         return False, "prereg/thresholds.md does not exist"
-    if FREEZE_MARKER not in path.read_text():
-        return False, f"prereg/thresholds.md lacks the line '{FREEZE_MARKER}'"
+    text = path.read_text()
+    if not re.search(rf"^{re.escape(FREEZE_MARKER)}\s*$", text, flags=re.M):
+        return False, f"prereg/thresholds.md lacks a line reading exactly '{FREEZE_MARKER}'"
+    for rel in FROZEN_FILES:
+        m = re.search(rf"^{re.escape(rel)} sha256: ([0-9a-f]{{64}})\s*$", text, flags=re.M)
+        if not m:
+            return False, f"prereg/thresholds.md does not record '{rel} sha256: <hash>'"
+        if m.group(1) != file_sha256(rel):
+            return False, f"{rel} has changed since the freeze (sha256 differs)"
     try:
-        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", str(path)],
-                                 cwd=REPO, capture_output=True).returncode == 0
-        dirty = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", str(path)],
-                               cwd=REPO).returncode != 0
+        tracked = _git("ls-files", "--error-unmatch", str(path)).returncode == 0
+        dirty = _git("diff", "--quiet", "HEAD", "--", "config", "src", "prereg").returncode != 0
     except FileNotFoundError:
         return False, "git not available to verify the freeze"
     if not tracked or dirty:
-        return False, "prereg/thresholds.md is not committed, or has uncommitted changes"
+        return False, "prereg/thresholds.md is not committed, or config/, src/ or prereg/ have uncommitted changes"
     return True, "frozen"
 
 
+def committed_test_fields() -> list[dict]:
+    """role: test fields from the committed config/fields.yaml (and the active fields file)."""
+    out = []
+    try:
+        r = _git("show", "HEAD:config/fields.yaml")
+        if r.returncode == 0:
+            out += [f for f in (yaml.safe_load(r.stdout) or {}).get("fields", {}).values() if f.get("role") == "test"]
+    except FileNotFoundError:
+        pass
+    out += [f for f in load_fields().get("fields", {}).values() if f.get("role") == "test"]
+    return out
+
+
 def guard_test_field(field: dict) -> None:
-    """Refuse to touch a test field (archive data, reference lists, results) before the freeze."""
-    if field.get("role") != "test":
+    """Refuse to touch test-field sky (archive data, reference lists, results) before the freeze.
+
+    A field counts as test sky if it is marked role: test OR overlaps any role: test
+    field in the committed config/fields.yaml or the active fields file, whatever
+    name or role it is given now.
+    """
+    overlaps = [t for t in committed_test_fields()
+                if angsep_deg(field["ra_deg"], field["dec_deg"], t["ra_deg"], t["dec_deg"])
+                < field["radius_deg"] + t["radius_deg"]]
+    if field.get("role") != "test" and not overlaps:
         return
     ok, why = prereg_is_frozen()
     if not ok:
-        sys.exit(f"Refusing to run test field {field['name']!r}: {why}. "
+        sys.exit(f"Refusing to run field {field.get('name')!r} (test sky): {why}. "
                  "Freeze thresholds first (CLAUDE.md: rules that protect the result).")
 
 
@@ -149,19 +189,30 @@ def cached_query(kind: str, query_text: str, runner, *, name: str | None = None)
     return df
 
 
-def tap_query(url: str, adql: str, *, sync_ok: bool = True) -> pd.DataFrame:
+def tap_query(url: str, adql: str, *, sync_ok: bool = True, maxrec: int = 2_000_000) -> pd.DataFrame:
+    """Run ADQL on a TAP service. sync_ok=False forces async (the Gaia archive caps
+    anonymous synchronous results at a few thousand rows)."""
     import pyvo
 
     svc = pyvo.dal.TAPService(url)
-    try:
-        res = svc.run_sync(adql) if sync_ok else svc.run_async(adql)
-    except Exception:
-        res = svc.run_async(adql)
-    df = res.to_table().to_pandas()
+    if sync_ok:
+        try:
+            res = svc.run_sync(adql, maxrec=maxrec)
+        except Exception:
+            res = svc.run_async(adql, maxrec=maxrec)
+    else:
+        res = svc.run_async(adql, maxrec=maxrec)
+    # a truncated result must never be cached as if complete
+    if str(getattr(res, "query_status", "")).upper() == "OVERFLOW":
+        raise RuntimeError(f"TAP result truncated (OVERFLOW) for: {adql[:200]}... Use smaller tiles.")
+    return tidy_tap_frame(res.to_table().to_pandas())
+
+
+def tidy_tap_frame(df: pd.DataFrame) -> pd.DataFrame:
     df.columns = [c.lower() for c in df.columns]
-    for c in df.columns:  # bytes -> str for flag columns
-        if df[c].dtype == object and len(df) and isinstance(df[c].iloc[0], bytes):
-            df[c] = df[c].str.decode("utf-8")
+    for c in df.columns:  # bytes -> str wherever any element is bytes
+        if df[c].dtype == object and df[c].map(lambda v: isinstance(v, bytes)).any():
+            df[c] = df[c].map(lambda v: v.decode("utf-8") if isinstance(v, bytes) else v)
     return df
 
 
@@ -250,6 +301,15 @@ def cap_area_deg2(radius_deg: float) -> float:
     """Area of a spherical cap, deg^2."""
     sr = 2 * np.pi * (1 - np.cos(np.radians(radius_deg)))
     return float(sr * (180 / np.pi) ** 2)
+
+
+QUERY_PAD_DEG = 0.02  # queries cover a slightly larger circle; membership is then decided on ra_pm/dec_pm
+
+
+def query_field(field: dict) -> dict:
+    """The circle archives are queried over: the field plus a small pad, so sources
+    near the edge are not lost to the difference between query and membership positions."""
+    return dict(field, radius_deg=field["radius_deg"] + QUERY_PAD_DEG)
 
 
 def in_field(ra_deg, dec_deg, field: dict):
