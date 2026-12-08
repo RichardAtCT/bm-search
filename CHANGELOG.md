@@ -108,3 +108,40 @@ Dev: b = +60.4°, ecliptic latitude +19.7°, 23 known L/T inside limits. Test: b
 ecliptic latitude −19.0°, 24 inside limits. The review-fix merge kept both the reviewer's
 flag pattern (`0+`) and blank `cc_flags` counting as clean, and the reviewer's pass-3
 matching and duplicate collapse alongside the split-row scoring.
+
+## 2026-12-08 — dev-field run and tuning (dev field only; test field untouched; NOT frozen)
+
+Data: 160,971 pre-filtered CatWISE sources in the dev field, 8,308 with a Gaia DR3 match.
+32 known L/T/Y in the field (UltracoolSheet + Schneider 2026).
+
+**Starting cuts** (SPEC proposals): 3 of 23 recovered inside limits, 1,120 unknown survivors.
+Why: most known objects in this field are early L dwarfs (L0–L2) with W1−W2 = 0.2–0.35, below
+the 0.4 colour cut; and the unknowns were dominated by faint (W2 16–16.5) sources with
+motion S/N 5–6, i.e. noise in the faint tail.
+
+**Changes, each checked on the dev field** (`src/tune_grid.py` writes `out/dev/tune_grid.csv`):
+
+| cut | was | now | why |
+|---|---|---|---|
+| `w1w2_min` | 0.4 | 0.2 | early L dwarfs have W1−W2 ≈ 0.2–0.4; at 0.4 recovery is capped far below 80% |
+| `w2_max` (stated limit) | 16.5 | 15.5 | unknowns pile up at W2 > 15.5; fake-object completeness falls from ~97% to ~5% across 15.5 |
+| `pm_snr_min` | 5 | 8 | removes most noise movers; no known object lost at W2 ≤ 15.5 |
+| `pm_sys_floor_arcsec_yr` | 0.02 | 0.0 | with S/N ≥ 8 the floor cost 2 known L dwarfs and removed few unknowns |
+| `max_nb` | 1 | 2 | CatWISE fits fast movers with extra components; nb ≤ 1 lost known objects |
+| `w2_min` (new) | none | 8.0 | saturated stars (W2 4–7) had nonsense motions and survived |
+| `gaia_abs_g_star_max` | 13.0 | 14.5 | late-M dwarfs (M_G 13–14.5, G−RP ≈ 1.4) survived; known L0s here have M_G ≥ 15.3 |
+| close-Gaia rule (new) | none | sep ≤ 2.5″, ϖ/σ ≥ 10, M_G < 14.5 → star even if motions disagree | bright fast M dwarfs whose CatWISE motion is off by 0.1–0.5″/yr |
+| chain cut (new) | none | ≥ 2 other survivors within 600″ → artefact | ~80 very red (W1−W2 ≈ 1.9) "movers" laid along lines near RA 153–155°: a solar-system object's trail |
+
+**Result with these cuts (dev):** 15 of 18 recovered inside limits (83%, 68% interval 73–90%),
+16 of 32 overall; 58 unknown survivors (0.58 per deg²): 30 leads, 15 known UCDs in SIMBAD
+but not in the reference lists, 10 to check, 3 bad astrometry. All 3 misses inside the limits
+are early L dwarfs with W1−W2 = 0.18, lost at the 0.2 pre-filter.
+
+**Caveat:** 18 objects is a small sample; 83% is one object above the 80% target. The test field
+(24 inside the old limits) could easily land below 80% by chance.
+
+Other fixes:
+- SIMBAD's Strasbourg TAP service returned 404 (site down); switched to the CfA mirror
+  `simbad.cfa.harvard.edu/simbad/sim-tap`.
+- `report.py`: error bars crashed when recovery was exactly 0 or 1 (Wilson bound rounding); clipped.
