@@ -34,20 +34,26 @@ crossmatch:
 
 cuts:
   pm_min_arcsec_yr: 0.1
-  pm_snr_min: 5.0
+  pm_snr_min: 8.0            # dev tuning 2026-12-08 (was 5.0): see CHANGELOG
   # added in quadrature to each CatWISE motion component before computing S/N,
   # for the uncorrected per-tile systematic (Marocco+2021: typically <=40 mas/yr)
-  pm_sys_floor_arcsec_yr: 0.02
-  w1w2_min: 0.4
-  w2_max: 16.5               # stated W2 limit
+  pm_sys_floor_arcsec_yr: 0.0   # dev tuning (was 0.02): S/N>=8 and pm>=0.1 already guard; see CHANGELOG
+  w1w2_min: 0.2              # dev tuning (was 0.4): early L dwarfs have W1-W2 0.2-0.4
+  w2_max: 15.5               # stated W2 limit; dev tuning (was 16.5)
+  w2_min: 8.0                # saturation: brighter sources have bad astrometry
   w2snr_min: 10.0
   ab_flags_clean: "0+"       # regex, full match: every character "0"
   cc_flags_clean: "0+"
-  max_nb: 1                  # nb>1 means a blended fit
+  max_nb: 2                  # nb>1 means a blended fit; fast movers often nb=2-3 (was 1)
   max_na: 0
   # Gaia "ordinary star" rejection (only for matches without pm_mismatch)
   gaia_plx_snr_min: 5.0
-  gaia_abs_g_star_max: 13.0  # M_G brighter than this with a good parallax -> star
+  gaia_abs_g_star_max: 14.5  # M_G brighter than this with a good parallax -> star
+  gaia_close_sep_arcsec: 1.0     # star even if motions disagree, when this close
+  gaia_close_plx_snr_min: 10.0
+  # chain cut: survivors with >= N other survivors within the radius are trail/streak artefacts
+  chain_radius_arcsec: 600.0
+  chain_min_neighbours: 2
   gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
 
 score:

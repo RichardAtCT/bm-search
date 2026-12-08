@@ -26,12 +26,16 @@ def base_row(**kw):
     ({"ab_flags": "d0"}, "flags"),
     ({"cc_flags": "H000"}, "flags"),
     ({"cc_flags": ""}, ""),  # blank = no AllWISE counterpart, not flagged
-    ({"nb": 2}, "blend"),
+    ({"nb": 3}, "blend"),
     ({"w2mpro": 17.0, "w1mpro": 18.0}, "w2_limit"),
     ({"w2snr": 5.0}, "w2_snr"),
     ({"pmra_arcsec_yr": 0.05}, "pm_min"),
     ({"sig_pmra_arcsec_yr": 0.2, "sig_pmdec_arcsec_yr": 0.2}, "pm_snr"),
-    ({"w1mpro": 14.2}, "colour"),
+    ({"w1mpro": 14.1}, "colour"),
+    ({"w2mpro": 7.5, "w1mpro": 8.5}, "w2_limit"),  # saturated
+    # same star (0.5"), strong parallax, M_G 11: a star even though the motions disagree
+    ({"gaia_match": True, "gaia_pm_mismatch": True, "gaia_sep_arcsec": 0.5, "gaia_g": 12.0, "gaia_rp": 11.0,
+      "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1, "gaia_pmra_mas_yr": 100.0, "gaia_pmdec_mas_yr": 0.0}, "gaia_star"),
     ({"w1mpro": np.nan}, ""),  # W1 dropout counts as red
     ({"gaia_match": True, "gaia_g": 12.0, "gaia_rp": 11.5, "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1,
       "gaia_pmra_mas_yr": 300.0, "gaia_pmdec_mas_yr": 0.0}, "gaia_star"),
@@ -216,3 +220,12 @@ def test_split_fast_mover_rows_are_one_known_object():
     assert bool(known["recovered"].iat[0]) and known["catwise_source_id"].iat[0] == "a2"
     assert known["n_catwise_rows"].iat[0] == 3
     assert set(surv["label"]) == {"known"} and len(surv) == 2
+
+
+def test_chain_cut_removes_strings_of_movers_but_not_isolated_ones():
+    rows = [base_row(source_id=f"c{i}", ra_deg=10.0 + 0.02 * i, dec_deg=10.0) for i in range(4)]
+    rows.append(base_row(source_id="iso", ra_deg=12.0, dec_deg=10.0))
+    out = apply_cuts(pd.DataFrame(rows), CFG["cuts"]).set_index("source_id")
+    assert not out.loc[["c0", "c1", "c2", "c3"], "survivor"].any()
+    assert set(out.loc[["c0", "c3"], "first_failed_cut"]) == {"chain"}
+    assert out.at["iso", "survivor"]

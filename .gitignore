@@ -6,3 +6,4 @@ data/
 demo/
 out/*.png
 prefetch_*/
+logs/

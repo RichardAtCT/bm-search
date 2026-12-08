@@ -267,12 +267,13 @@ PREFILTER_REASON = "not in pre-filtered CatWISE download (fails pm S/N>=3 or W1-
 REASON_TEXT = {
     "flags": "artefact/contamination flag set (ab_flags or cc_flags)",
     "blend": "blended fit (nb>1 or na>0)",
-    "w2_limit": "W2 fainter than the limit",
+    "w2_limit": "W2 outside the limits (fainter than the cut, or saturated)",
     "w2_snr": "W2 S/N below threshold",
     "pm_min": "CatWISE motion below the cut",
     "pm_snr": "CatWISE motion S/N below the cut",
     "colour": "W1-W2 bluer than the cut",
     "gaia_star": "Gaia match looks like an ordinary star",
+    "chain": "one of a chain of nearby movers (solar-system trail or streak)",
 }
 
 
@@ -321,7 +322,8 @@ def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
     w2_for_limit = np.where(np.isfinite(known["ref_w2_mag"]), known["ref_w2_mag"],
                             pd.to_numeric(known["cw_w2mpro"], errors="coerce"))
     known["limit_pm_arcsec_yr"], known["limit_w2_mag"] = pm_for_limit, w2_for_limit
-    known["inside_limits"] = (w2_for_limit <= lim["w2_max"]) & (pm_for_limit >= lim["pm_min_arcsec_yr"])
+    known["inside_limits"] = (w2_for_limit <= lim["w2_max"]) & (w2_for_limit >= lim.get("w2_min", -np.inf)) \
+        & (pm_for_limit >= lim["pm_min_arcsec_yr"])
     known["recovered"] = known["cw_survivor"].fillna(False).astype(bool)
 
     reasons = []

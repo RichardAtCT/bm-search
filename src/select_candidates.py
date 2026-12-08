@@ -17,7 +17,7 @@ import pandas as pd
 import common as C
 
 # order matters: first_failed_cut reports the first in this list
-CUT_ORDER = ["flags", "blend", "w2_limit", "w2_snr", "pm_min", "pm_snr", "colour", "gaia_star"]
+CUT_ORDER = ["flags", "blend", "w2_limit", "w2_snr", "pm_min", "pm_snr", "colour", "gaia_star", "chain"]
 
 
 def add_derived(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
@@ -55,7 +55,43 @@ def gaia_star_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
     g_rp = df["gaia_g_rp"].to_numpy(float)
     bright = (plx_snr >= cuts["gaia_plx_snr_min"]) & (abs_g < cuts["gaia_abs_g_star_max"])
     blue = np.isfinite(g_rp) & (g_rp < cuts["gaia_g_rp_star_max"])
-    return (good & (bright | blue)).to_numpy()
+    # A Gaia source within gaia_close_sep_arcsec with a strong parallax and star-like M_G
+    # is the same object even when its motion disagrees with CatWISE's (CatWISE motions
+    # of bright, fast stars can be off); a 1" chance neighbour this bright is very rare.
+    close = df["gaia_match"].astype(bool).to_numpy() & has_pm.to_numpy() \
+        & (df.get("gaia_sep_arcsec", pd.Series(np.nan, index=df.index)).to_numpy(float)
+           <= cuts.get("gaia_close_sep_arcsec", 0.0)) \
+        & (plx_snr >= cuts.get("gaia_close_plx_snr_min", np.inf)) & (abs_g < cuts["gaia_abs_g_star_max"])
+    return (good & (bright | blue)).to_numpy() | close
+
+
+def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
+    """True for sources that pass every other cut but have >= chain_min_neighbours
+    other such sources within chain_radius_arcsec.
+
+    On the dev field the main false-positive population was strings of very red
+    (W1-W2 ~ 1.9) "movers" laid along a line over ~1 deg: residuals of a solar-system
+    object's trail. Real nearby brown dwarfs are isolated at this survivor density
+    (~1 per deg^2 => ~0.1 expected neighbours within 10').
+    """
+    r = cuts.get("chain_radius_arcsec", 0)
+    out = np.zeros(len(df), bool)
+    # catalogue-level fakes (inject.py) have no positions: the spatial cut does not apply
+    if not r or "ra_deg" not in df or "dec_deg" not in df:
+        return out
+    ok = np.ones(len(df), bool)
+    for name, v in passes.items():
+        ok &= pd.Series(v).fillna(False).to_numpy(bool)
+    s = np.where(ok)[0]
+    if len(s) < 2:
+        return out
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    c = SkyCoord(df["ra_deg"].to_numpy(float)[s] * u.deg, df["dec_deg"].to_numpy(float)[s] * u.deg)
+    i, j, _, _ = c.search_around_sky(c, r * u.arcsec)
+    n = np.bincount(i[i != j], minlength=len(s))
+    out[s[n >= cuts["chain_min_neighbours"]]] = True
+    return out
 
 
 def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
@@ -69,7 +105,8 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
                  & (df["cc_flags"].astype(str).str.strip().str.fullmatch(cuts["cc_flags_clean"]).fillna(False)
                     | df["cc_flags"].fillna("").astype(str).str.strip().isin(["", "None", "nan", "<NA>"])),
         "blend": (df["nb"] <= cuts["max_nb"]) & (df["na"] <= cuts["max_na"]),
-        "w2_limit": df["w2mpro"] <= cuts["w2_max"],
+        # faint limit, plus a bright limit for saturated sources (bad astrometry)
+        "w2_limit": (df["w2mpro"] <= cuts["w2_max"]) & (df["w2mpro"] >= cuts.get("w2_min", -np.inf)),
         "w2_snr": df["w2snr"] >= cuts["w2snr_min"],
         "pm_min": df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"],
         "pm_snr": df["pm_snr"] >= cuts["pm_snr_min"],
@@ -77,6 +114,7 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
         "colour": pd.Series(np.where(np.isfinite(w1w2), w1w2 >= cuts["w1w2_min"], True), index=df.index),
         "gaia_star": pd.Series(~gaia_star_mask(df, cuts), index=df.index),
     }
+    passes["chain"] = pd.Series(~chain_mask(df, passes, cuts), index=df.index)
     first = np.full(len(df), "", dtype=object)
     allpass = np.ones(len(df), bool)
     for name in CUT_ORDER:
