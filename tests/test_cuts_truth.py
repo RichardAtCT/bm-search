@@ -24,6 +24,7 @@ def base_row(**kw):
     ({}, ""),
     ({"ab_flags": "d0"}, "flags"),
     ({"cc_flags": "H000"}, "flags"),
+    ({"cc_flags": ""}, ""),  # blank = no AllWISE counterpart, not flagged
     ({"nb": 2}, "blend"),
     ({"w2mpro": 17.0, "w1mpro": 18.0}, "w2_limit"),
     ({"w2snr": 5.0}, "w2_snr"),
@@ -127,3 +128,20 @@ def test_cache_never_requeries(tmp_path, monkeypatch):
     assert len(calls) == 1 and list(out["a"]) == [1, 2]
     with pytest.raises(RuntimeError):
         C.cached_query("k", "SELECT 2", run, name="n")
+
+
+def test_split_fast_mover_rows_are_one_known_object():
+    """CatWISE can split one fast mover into several rows: recovered if any survives,
+    and the extra rows are not counted as unknown candidates."""
+    field = {"name": "t", "ra_deg": 10.0, "dec_deg": 10.0, "radius_deg": 1.0}
+    jy = float(C.mjd_to_jyear(CFG["epochs"]["catwise_mjd"]))
+    refs = make_refs([["A", "UCS", 10.0, 10.0, jy, 2.0, 0.5, "T8", "T", 13.6]])
+    cw = pd.DataFrame([
+        base_row(source_id="a1", ra_deg=10.0, dec_deg=10.0, nb=3, pmra_arcsec_yr=2.0, pmdec_arcsec_yr=0.5, w1mpro=16.5),
+        base_row(source_id="a2", ra_deg=10.0003, dec_deg=10.0, pmra_arcsec_yr=2.3, pmdec_arcsec_yr=0.5, w1mpro=16.5),
+        base_row(source_id="a3", ra_deg=10.0006, dec_deg=10.0, pmra_arcsec_yr=2.7, pmdec_arcsec_yr=0.7, w1mpro=16.5),
+    ])
+    known, surv = T.score(field, CFG, refs, apply_cuts(cw, CFG["cuts"]))
+    assert bool(known["recovered"].iat[0]) and known["catwise_source_id"].iat[0] == "a2"
+    assert known["n_catwise_rows"].iat[0] == 3
+    assert set(surv["label"]) == {"known"} and len(surv) == 2

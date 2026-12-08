@@ -169,7 +169,16 @@ def load_refs(cfg: dict) -> pd.DataFrame:
 
 
 def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> np.ndarray:
-    """Index into cw for each known object, or -1.
+    """Index into cw for each known object, or -1 (the best single match)."""
+    return match_refs_to_catwise_all(known, cw, cfg)[0]
+
+
+def match_refs_to_catwise_all(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict):
+    """(best index into cw or -1, list of all matching cw indices) for each known object.
+
+    CatWISE often splits a fast mover into several rows (nb>1), so every row that
+    matches a known object is kept: the object is recovered if any of them survives,
+    and none of them is counted as an unknown candidate.
 
     Pass 1: ref positions moved to the CatWISE epoch, radius = base + 1 yr of motion.
     Pass 2 (unmatched only): radius widened to cover the whole epoch gap (in case a
@@ -181,8 +190,9 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
     mu = C.total_pm(known["pmra_arcsec_yr"], known["pmdec_arcsec_yr"])
     mu = np.nan_to_num(mu)
     idx = np.full(len(known), -1)
+    allm: list[list[int]] = [[] for _ in range(len(known))]
     if not len(known) or not len(cw):
-        return idx
+        return idx, allm
     from astropy.coordinates import SkyCoord
     import astropy.units as u
 
@@ -202,6 +212,7 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
         g1 = grp[grp["sep"] <= r1[k]]
         if len(g1):
             idx[k] = int(g1.loc[g1["sep"].idxmin(), "c"])
+            allm[k] = [int(c) for c in g1.sort_values("sep")["c"]]
             continue
         g2 = grp[grp["sep"] <= r2[k]]
         if len(g2) and mu[k] > 0:
@@ -209,8 +220,10 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
                            cw_pmdec[g2["c"]] - known["pmdec_arcsec_yr"].iat[k])
             ok = dpm < max(0.1, 0.3 * mu[k])
             if ok.any():
-                idx[k] = int(g2["c"].to_numpy()[ok][np.argmin(g2["sep"].to_numpy()[ok])])
-    return idx
+                cs, ss = g2["c"].to_numpy()[ok], g2["sep"].to_numpy()[ok]
+                idx[k] = int(cs[np.argmin(ss)])
+                allm[k] = [int(c) for c in cs[np.argsort(ss)]]
+    return idx, allm
 
 
 # ------------------------------------------------------------------ misses
@@ -232,7 +245,14 @@ REASON_TEXT = {
 def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
     jyear = float(C.mjd_to_jyear(cfg["epochs"]["catwise_mjd"]))
     known = refs_in_field(refs, field, jyear)
-    idx = match_refs_to_catwise(known, cuts_df, cfg)
+    idx, allm = match_refs_to_catwise_all(known, cuts_df, cfg)
+    surv_flag = cuts_df["survivor"].to_numpy(bool)
+    # if any matching row survives, the object is recovered: report that row
+    for k, cs in enumerate(allm):
+        s_cs = [c for c in cs if surv_flag[c]]
+        if s_cs:
+            idx[k] = s_cs[0]
+    known["n_catwise_rows"] = [len(cs) for cs in allm]
     known["catwise_source_id"] = pd.Series(np.where(idx >= 0, cuts_df["source_id"].to_numpy()[np.maximum(idx, 0)], None), dtype=object)
     cw_cols = ["pm_arcsec_yr", "w2mpro", "w1w2", "survivor", "first_failed_cut", "failed_cuts"]
     for c in cw_cols:
@@ -261,10 +281,13 @@ def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
 
     # label survivors
     surv = cuts_df[cuts_df["survivor"]].copy()
-    known_ids = set(known.loc[known["catwise_source_id"].notna(), "catwise_source_id"])
-    surv["label"] = np.where(surv["source_id"].isin(known_ids), "known", "unknown")
-    name_map = dict(zip(known["catwise_source_id"], known["ref_name"]))
-    spt_map = dict(zip(known["catwise_source_id"], known["spt"]))
+    sid = cuts_df["source_id"].to_numpy()
+    name_map, spt_map = {}, {}
+    for k, cs in enumerate(allm):
+        for c in cs:
+            name_map.setdefault(sid[c], known["ref_name"].iat[k])
+            spt_map.setdefault(sid[c], known["spt"].iat[k])
+    surv["label"] = np.where(surv["source_id"].isin(name_map), "known", "unknown")
     surv["ref_name"] = surv["source_id"].map(name_map)
     surv["ref_spt"] = surv["source_id"].map(spt_map)
     surv = surv.sort_values(["h_w2", "w1w2"], ascending=[False, False]).reset_index(drop=True)

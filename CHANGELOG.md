@@ -50,3 +50,29 @@ affects the test run, with the reason.
   tune on the dev field, then freeze.
 - Epoch of UltracoolSheet `ra_j2000_formula`; units of its `pm*_formula` (assumed mas/yr).
 - Whether to apply the CatWISE2020 per-tile motion correction (Marocco et al. 2021 Table 1).
+
+## 2026-12-08 — first contact with real data (no field chosen, nothing frozen)
+
+Checks run on a 0.05° scratch area round 2MASS J0415−0935 (T8), which is in
+neither candidate field, plus the reference lists. No dev or test field data touched.
+
+- **Network:** IRSA TAP, Gaia TAP, Zenodo, arXiv and unwise.me reachable from the
+  "Full net" environment. CatWISE columns pass the TAP_SCHEMA check; Gaia query works.
+- **Units confirmed on real data:** CatWISE pmra/pmdec for the T8 come back as
+  +2.34, +0.53 (arcsec/yr), matching its literature motion of about 2.2″/yr.
+- **UltracoolSheet epoch resolved:** `ra/dec_j2000_formula` are at epoch J2000.0 and
+  `pm*_formula` are mas/yr. Propagating `*_epoch_P1` back to J2000 with those motions
+  fits fast movers (|μδ| > 300 mas/yr) to a median 0.15″, against 5.0″ with no motion.
+- **Schneider et al. 2026 table:** taken from the arXiv e-print source
+  (`Table1.mrt` in arXiv:2604.01323), saved to `data/external/schneider2026_table1.txt`.
+  3,086 L/T rows load with no missing positions, motions or W2.
+- **Bug fix, flags cut:** `cc_flags` in CatWISE2020 is copied from AllWISE and is
+  blank when there is no AllWISE counterpart, which is common for fast movers. Blank
+  was treated as flagged; it now counts as clean. Test added.
+- **Bug fix, scoring:** CatWISE split the T8 into four rows (nb=3). Scoring matched a
+  known object to its nearest row only, so the other rows would have been counted as
+  unknown candidates, and recovery depended on which row happened to be nearest. Now
+  every matching row belongs to the known object, it is recovered if any row survives,
+  and `n_catwise_rows` is recorded. Test added.
+- **For dev-field tuning (not changed):** all four rows of that T8 fail `max_nb: 1`.
+  The blend cut may cost the fastest, nearest objects; check on the dev field.

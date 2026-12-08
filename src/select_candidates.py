@@ -58,8 +58,11 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
     df = add_derived(df, cuts)
     w1w2 = df["w1w2"].to_numpy(float)
     passes = {
+        # cc_flags is copied from AllWISE and is blank when CatWISE has no AllWISE
+        # counterpart (common for fast movers): blank means "not flagged", not dirty.
         "flags": (df["ab_flags"].astype(str) == cuts["ab_flags_clean"])
-                 & (df["cc_flags"].astype(str) == cuts["cc_flags_clean"]),
+                 & df["cc_flags"].fillna("").astype(str).str.strip()
+                   .isin([cuts["cc_flags_clean"], "", "None", "nan"]),
         "blend": (df["nb"] <= cuts["max_nb"]) & (df["na"] <= cuts["max_na"]),
         "w2_limit": df["w2mpro"] <= cuts["w2_max"],
         "w2_snr": df["w2snr"] >= cuts["w2snr_min"],
