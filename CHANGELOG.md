@@ -164,6 +164,6 @@ Aim: a safer margin above 80% and fewer unknowns without fitting the 18 dev obje
 
 **Overfitting caveat:** 100% on the field the cuts were tuned on is optimistic by construction.
 The colour cut is supported by the all-sky lists above; the fake-object test gives ~97–100%
-completeness for W2 ≤ 15, μ ≥ 0.15″/yr, falling to ~65% at W2 14.5–15 with μ 0.10–0.15″/yr and ~7–80%
-at W2 15–15.5 with μ 0.10–0.25″/yr. A test-field recovery in the high 80s to low 90s would
+completeness for W2 ≤ 15, μ ≥ 0.15″/yr (84–98% at μ 0.10–0.15″/yr). At W2 15–15.5 it is
+17% for μ 0.10–0.15″/yr, 91% for 0.15–0.25″/yr and 96–98% above. A test-field recovery in the high 80s to low 90s would
 be consistent with this.
