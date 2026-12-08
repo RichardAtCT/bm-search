@@ -32,8 +32,7 @@ GAIA_RENAME = {
 
 
 def build_query(cfg: dict, field: dict, tile: dict) -> str:
-    # pad the circle so sources whose 2016 position crosses the edge are kept
-    r = field["radius_deg"] + 0.01
+    r = field["radius_deg"]  # callers pass C.query_field(field), already padded
     return (
         f"SELECT {', '.join(GAIA_COLUMNS)} FROM {cfg['archives']['gaia_table']} "
         f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {field['ra_deg']}, "
@@ -42,11 +41,12 @@ def build_query(cfg: dict, field: dict, tile: dict) -> str:
 
 
 def fetch_gaia(cfg: dict, field: dict) -> pd.DataFrame:
-    tiles = C.field_tiles(field, cfg["query"]["tile_deg"])
+    qf = C.query_field(field)
+    tiles = C.field_tiles(qf, cfg["query"]["tile_deg"])
     parts = []
     for i, t in enumerate(tiles):
-        q = build_query(cfg, field, t)
-        parts.append(C.cached_query("gaia", q, lambda q=q: C.tap_query(cfg["archives"]["gaia_tap"], q),
+        q = build_query(cfg, qf, t)
+        parts.append(C.cached_query("gaia", q, lambda q=q: C.tap_query(cfg["archives"]["gaia_tap"], q, sync_ok=False),
                                     name=f"{field['name']}_{i:03d}"))
         print(f"  gaia tile {i + 1}/{len(tiles)}: {len(parts[-1])} rows", flush=True)
     g = pd.concat(parts, ignore_index=True).drop_duplicates("source_id")
@@ -67,8 +67,13 @@ def crossmatch(cw: pd.DataFrame, gaia: pd.DataFrame, cfg: dict) -> pd.DataFrame:
                                xm["gaia_radius_arcsec"])
     has = idx >= 0
     for col in GAIA_RENAME.values():
-        vals = np.full(len(out), np.nan, dtype=object if col == "gaia_source_id" else float)
-        vals[has] = gaia[col].to_numpy()[idx[has]]
+        if col == "gaia_source_id":  # int64 ids must not pass through float64
+            ids = pd.array([None] * len(out), dtype="Int64")
+            ids[has] = gaia[col].astype("int64").to_numpy()[idx[has]]
+            out[col] = ids
+            continue
+        vals = np.full(len(out), np.nan)
+        vals[has] = gaia[col].astype(float).to_numpy()[idx[has]]
         out[col] = vals
     out["gaia_match"] = has
     out["gaia_sep_arcsec"] = sep

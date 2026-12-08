@@ -15,7 +15,8 @@ def base_row(**kw):
          "pmra_arcsec_yr": 0.3, "pmdec_arcsec_yr": 0.0, "sig_pmra_arcsec_yr": 0.02, "sig_pmdec_arcsec_yr": 0.02,
          "ab_flags": "00", "cc_flags": "0000", "nb": 1, "na": 0,
          "gaia_match": False, "gaia_pm_mismatch": False, "gaia_g": np.nan, "gaia_rp": np.nan,
-         "gaia_plx_mas": np.nan, "gaia_plx_err_mas": np.nan}
+         "gaia_plx_mas": np.nan, "gaia_plx_err_mas": np.nan,
+         "gaia_pmra_mas_yr": np.nan, "gaia_pmdec_mas_yr": np.nan}
     r.update(kw)
     return r
 
@@ -31,7 +32,13 @@ def base_row(**kw):
     ({"sig_pmra_arcsec_yr": 0.2, "sig_pmdec_arcsec_yr": 0.2}, "pm_snr"),
     ({"w1mpro": 14.2}, "colour"),
     ({"w1mpro": np.nan}, ""),  # W1 dropout counts as red
-    ({"gaia_match": True, "gaia_g": 12.0, "gaia_rp": 11.5, "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1}, "gaia_star"),
+    ({"gaia_match": True, "gaia_g": 12.0, "gaia_rp": 11.5, "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1,
+      "gaia_pmra_mas_yr": 300.0, "gaia_pmdec_mas_yr": 0.0}, "gaia_star"),
+    # 2-parameter Gaia neighbour (no motion), blue: may be unrelated, so it must not reject
+    ({"gaia_match": True, "gaia_g": 20.5, "gaia_rp": 19.9, "gaia_plx_mas": np.nan, "gaia_plx_err_mas": np.nan}, ""),
+    # flag strings of other lengths: all zeros is clean
+    ({"cc_flags": "00"}, ""),
+    ({"ab_flags": " 00 "}, ""),
     # bright L dwarf in Gaia: red G-RP, faint M_G -> kept
     ({"gaia_match": True, "gaia_g": 19.0, "gaia_rp": 17.4, "gaia_plx_mas": 50.0, "gaia_plx_err_mas": 0.5}, ""),
     # Gaia match with inconsistent motion is not used to reject
@@ -110,11 +117,75 @@ def test_merge_refs_dedupes_across_lists():
     assert bool(m.loc[m.ref_name == "U1", "in_byw"].iat[0])
 
 
+TEST_SKY = {"ra_deg": 215.0, "dec_deg": 35.0, "radius_deg": 5.642, "role": "test"}
+
+
 def test_test_field_guard_refuses_when_not_frozen(monkeypatch):
     monkeypatch.setattr(C, "prereg_is_frozen", lambda: (False, "not frozen"))
+    monkeypatch.setattr(C, "committed_test_fields", lambda: [TEST_SKY])
     with pytest.raises(SystemExit):
-        C.guard_test_field({"name": "test", "role": "test"})
-    C.guard_test_field({"name": "dev", "role": "dev"})  # dev always allowed
+        C.guard_test_field(dict(TEST_SKY, name="test"))
+    # renaming test sky as a dev field does not get round the guard
+    with pytest.raises(SystemExit):
+        C.guard_test_field({"name": "sneaky", "role": "dev", "ra_deg": 218.0, "dec_deg": 36.0, "radius_deg": 2.0})
+    C.guard_test_field({"name": "dev", "role": "dev", "ra_deg": 160.0, "dec_deg": 45.0, "radius_deg": 5.642})
+
+
+def test_freeze_needs_exact_marker_line_and_hashes(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "REPO", tmp_path)
+    (tmp_path / "prereg").mkdir()
+    (tmp_path / "config").mkdir()
+    for f in C.FROZEN_FILES:
+        (tmp_path / f).write_text("x: 1\n")
+    tm = tmp_path / "prereg" / "thresholds.md"
+    tm.write_text("We will write STATUS: FROZEN later.\n")
+    assert not C.prereg_is_frozen()[0]
+    tm.write_text("STATUS: FROZEN\n")
+    ok, why = C.prereg_is_frozen()
+    assert not ok and "sha256" in why
+    tm.write_text("STATUS: FROZEN\n" + "".join(f"{f} sha256: {'0' * 64}\n" for f in C.FROZEN_FILES))
+    ok, why = C.prereg_is_frozen()
+    assert not ok and "changed" in why
+
+
+def test_tap_bytes_decoded_even_if_first_is_masked():
+    df = pd.DataFrame({"AB_FLAGS": [None, b"00", b"d0"], "x": [1, 2, 3]})
+    out = C.tidy_tap_frame(df)
+    assert list(out["ab_flags"])[1:] == ["00", "d0"]
+
+
+def test_gaia_source_id_keeps_int64_precision():
+    from crossmatch_gaia import crossmatch
+    big = 4295806720123456789
+    cw = pd.DataFrame({"ra_deg": [10.0, 20.0], "dec_deg": [0.0, 0.0], "pmra_arcsec_yr": [0.0, 0.0],
+                       "pmdec_arcsec_yr": [0.0, 0.0], "sig_pmra_arcsec_yr": [0.01] * 2, "sig_pmdec_arcsec_yr": [0.01] * 2})
+    gaia = pd.DataFrame({"gaia_source_id": [big], "gaia_ra_deg": [10.0], "gaia_dec_deg": [0.0],
+                         "gaia_ref_epoch_jyear": [2016.0], "gaia_plx_mas": [1.0], "gaia_plx_err_mas": [0.1],
+                         "gaia_pmra_mas_yr": [0.0], "gaia_pmdec_mas_yr": [0.0], "gaia_pmra_err_mas_yr": [0.1],
+                         "gaia_pmdec_err_mas_yr": [0.1], "gaia_g": [15.0], "gaia_bp": [15.5], "gaia_rp": [14.5],
+                         "gaia_ruwe": [1.0]})
+    out = crossmatch(cw, gaia, CFG)
+    assert out["gaia_source_id"].iat[0] == big and pd.isna(out["gaia_source_id"].iat[1])
+
+
+def test_duplicates_collapse_and_no_pm_reference_matches():
+    field = {"name": "t", "ra_deg": 10.0, "dec_deg": 10.0, "radius_deg": 1.0}
+    jy = float(C.mjd_to_jyear(CFG["epochs"]["catwise_mjd"]))
+    # E: listed twice at the same place (binary components) -> one known object
+    # F: no motion in the reference list, J2000 position 15" from its CatWISE position
+    f_ra, f_dec = C.propagate([10.3], [10.0], [0.0], [1.0], 2000.0 - jy)
+    refs = make_refs([
+        ["E1", "UCS", 10.1, 10.0, jy, 0.3, 0.0, "L5", "L", 14.0],
+        ["E2", "UCS", 10.1, 10.0, jy, 0.3, 0.0, "L6", "L", 14.0],
+        ["F", "UCS", f_ra[0], f_dec[0], 2000.0, np.nan, np.nan, "T6", "T", 14.0],
+    ])
+    cw = pd.DataFrame([base_row(source_id="e", ra_deg=10.1, dec_deg=10.0),
+                       base_row(source_id="f", ra_deg=10.3, dec_deg=10.0, pmra_arcsec_yr=0.0, pmdec_arcsec_yr=1.0,
+                                w1mpro=16.0)])
+    known, _ = T.score(field, CFG, refs, apply_cuts(cw, CFG["cuts"]))
+    k = known.set_index("ref_name")
+    assert len(known) == 2 and k.at["E1", "also_matched"] == "E2"
+    assert k.at["F", "catwise_source_id"] == "f"
 
 
 def test_cache_never_requeries(tmp_path, monkeypatch):

@@ -3,16 +3,22 @@
 For each survivor labelled 'unknown' by truth.py:
   * SIMBAD TAP cone (cached). SIMBAD positions are J2000, so the radius grows by
     16 yr of the source's CatWISE motion.
-  * unWISE coadd cutouts (W1, W2) for several releases (allwise ... neoN), turned into
-    one PNG strip so motion is visible by eye. Cached in data/raw/unwise/.
+  * unWISE coadd cutouts (W1, W2) for several releases (allwise ... neoN), as one PNG
+    strip per candidate, cached in data/raw/unwise/. These coadds are cumulative, so
+    they show artefacts, blends and bright neighbours well but motion only weakly;
+    for motion, check the time-resolved epochs in WiseView (link in the notes).
   * an automatic label and a short note. Labels are proposals; Richard checks by eye
     and fills `eye_label` in out/<field>/vet_notes.csv.
 
 Automatic labels:
-  bad astrometry   Gaia match whose motion disagrees with CatWISE
-  ordinary star    SIMBAD object that is a star but not an ultracool dwarf
-  known in SIMBAD  SIMBAD calls it a brown dwarf / L/T/Y but it isn't in our lists
+  bad astrometry   close (<1") Gaia match, not much brighter, whose motion disagrees with CatWISE
+  ordinary star    nearest SIMBAD object has a spectral type earlier than M5
+  known in SIMBAD  SIMBAD calls it a brown dwarf / L/T/Y / >=M7 but it isn't in our lists
+  check            something ambiguous (a high-motion star with no type, a wide Gaia
+                   neighbour with a different motion, a non-stellar SIMBAD type)
   lead             nothing found: an unlisted candidate (a lead, not a discovery)
+Only 'bad astrometry' and 'ordinary star' (plus eye labels 'image artefact' and
+'blend') count as false positives.
 
 Run with --offline to skip the network (labels then rest on Gaia only).
 """
@@ -41,7 +47,11 @@ def simbad_lookup(row, cfg) -> pd.DataFrame:
     rad_deg = (cfg["vet"]["simbad_radius_arcsec"] + 0.2 * mu * (jy - 2000.0)) / 3600
     q = ("SELECT main_id, ra, dec, otype, sp_type, pmra, pmdec FROM basic WHERE "
          f"CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {float(ra0):.6f}, {float(dec0):.6f}, {rad_deg:.6f})) = 1")
-    return C.cached_query("simbad", q, lambda: C.tap_query(cfg["archives"]["simbad_tap"], q))
+    df = C.cached_query("simbad", q, lambda: C.tap_query(cfg["archives"]["simbad_tap"], q))
+    if len(df):  # nearest first (SIMBAD order is arbitrary)
+        df = df.assign(sep_arcsec=C.angsep_deg(df["ra"], df["dec"], float(ra0), float(dec0)) * 3600)
+        df = df.sort_values("sep_arcsec").reset_index(drop=True)
+    return df
 
 
 def is_ucd(otype: str, sptype: str) -> bool:
@@ -107,19 +117,41 @@ def cutout_png(row, cut: dict, path: Path) -> None:
     plt.close(fig)
 
 
+def early_type(sptype) -> bool:
+    """True for a spectral type clearly earlier than M5 (O-K, or M0-M4.5)."""
+    s = str(sptype or "").strip()
+    if re.match(r"^[OBAFGK]", s):
+        return True
+    m = re.match(r"^M(\d+(?:\.\d+)?)", s)
+    return bool(m and float(m.group(1)) < 5)
+
+
+def wiseview_link(row) -> str:
+    return (f"http://byw.tools/wiseview#ra={row['ra_deg']:.5f}&dec={row['dec_deg']:.5f}"
+            "&size=176&band=3&speed=164&minbright=-50&maxbright=500&window=0.5&diff_by_window=false")
+
+
 def auto_label(row, simbad: pd.DataFrame | None) -> tuple[str, str]:
     notes = []
     if bool(row.get("gaia_match")) and bool(row.get("gaia_pm_mismatch")):
-        notes.append(f"Gaia {row['gaia_source_id']} at {row['gaia_sep_arcsec']:.2f}\" has motion "
-                     f"{row['gaia_pm_total_arcsec_yr']:.3f}\"/yr vs CatWISE {row['pm_arcsec_yr']:.3f}\"/yr")
-        return "bad astrometry", "; ".join(notes)
+        desc = (f"Gaia {row['gaia_source_id']} at {row['gaia_sep_arcsec']:.2f}\" has motion "
+                f"{row['gaia_pm_total_arcsec_yr']:.3f}\"/yr vs CatWISE {row['pm_arcsec_yr']:.3f}\"/yr")
+        # a distant or much brighter Gaia source may just be a neighbour of a real mover
+        much_brighter = np.isfinite(row.get("gaia_g", np.nan)) and row["gaia_g"] < row["w2mpro"] - 1.0
+        if row["gaia_sep_arcsec"] <= 1.0 and not much_brighter:
+            return "bad astrometry", desc
+        notes.append(desc + " (possibly an unrelated neighbour)")
+        return "check", "; ".join(notes + [wiseview_link(row)])
     if simbad is not None and len(simbad):
         s = simbad.iloc[0]
         desc = f"SIMBAD {s['main_id']} ({s['otype']}, SpT {s['sp_type'] or '-'})"
         if any(is_ucd(r["otype"], r["sp_type"]) for _, r in simbad.iterrows()):
             return "known in SIMBAD", desc + "; ultracool in SIMBAD but not in the reference lists"
-        if str(s["otype"]).strip().endswith("*") or str(s["otype"]).strip() in {"Star", "PM*", "HPM*"}:
+        if early_type(s["sp_type"]):
             return "ordinary star", desc
+        otype = str(s["otype"]).strip()
+        if otype in {"PM*", "HPM*", "LM*", "low-mass*", "**"} or otype.endswith("*"):
+            return "check", desc + " (star with no or late SpT in SIMBAD; may still be ultracool); " + wiseview_link(row)
         notes.append(desc + " (non-stellar type, check)")
     if bool(row.get("gaia_match")):
         notes.append(f"Gaia match G={row['gaia_g']:.2f}, plx={row['gaia_plx_mas']:.2f} mas")
@@ -127,6 +159,7 @@ def auto_label(row, simbad: pd.DataFrame | None) -> tuple[str, str]:
         notes.append("no Gaia DR3 counterpart")
     notes.append(f"W2={row['w2mpro']:.2f}, W1-W2={row['w1w2']:.2f}, mu={row['pm_arcsec_yr']:.3f}+/-"
                  f"{row['sig_pm_arcsec_yr']:.3f}\"/yr, H_W2={row['h_w2']:.2f}")
+    notes.append(wiseview_link(row))
     return "lead", "; ".join(notes)
 
 

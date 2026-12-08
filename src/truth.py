@@ -105,12 +105,23 @@ def load_byw(cfg: dict) -> pd.DataFrame | None:
     if not path.exists():
         print(f"WARNING: Backyard Worlds table not found at {path}; scoring against UltracoolSheet only")
         return None
+    units = {}
     if path.suffix == ".csv":
         raw = pd.read_csv(path)
     else:
         from astropy.io import ascii
-        raw = ascii.read(path, format="cds").to_pandas()
+        tab = ascii.read(path, format="cds")
+        units = {c.lower().replace("-", "_"): str(tab[c].unit) for c in tab.colnames}
+        raw = tab.to_pandas()
     cols = {c.lower().replace("-", "_"): c for c in raw.columns}
+    need = ["name_cwise", "pmra", "pmde", "w2mag"]
+    missing = [c for c in need if c not in cols] + ([] if ("phot_type" in cols or "spt" in cols) else ["phot_type|spt"])
+    if missing:
+        sys.exit(f"Backyard Worlds table {path} lacks columns {missing}; have {list(raw.columns)}. "
+                 "Update load_byw() to the published names.")
+    for c in ("pmra", "pmde"):
+        if c in units and units[c] not in ("mas / yr", "mas/yr", "mas yr-1"):
+            sys.exit(f"Backyard Worlds column {c} has unit {units[c]!r}, expected mas/yr")
 
     def col(name):
         return raw[cols[name]] if name in cols else pd.Series(np.nan, index=raw.index)
@@ -129,7 +140,12 @@ def load_byw(cfg: dict) -> pd.DataFrame | None:
         "spt_class": cls_src.astype(str).map(lambda s: spt_class(s) or (s.strip()[:1] if s.strip()[:1] in "LTY" else "")),
         "ref_w2_mag": pd.to_numeric(col("w2mag"), errors="coerce"),
     })
-    return df[df["spt_class"].isin(["L", "T", "Y"])].reset_index(drop=True)
+    bad = ~np.isfinite(df["ra_deg"])
+    if bad.any():
+        print(f"WARNING: {int(bad.sum())} Backyard Worlds rows have unparseable designations; dropped")
+    out = df[df["spt_class"].isin(["L", "T", "Y"]) & ~bad].reset_index(drop=True)
+    print(f"Backyard Worlds: {len(out)} L/T/Y rows of {len(raw)}")
+    return out
 
 
 def at_epoch(df: pd.DataFrame, jyear: float):
@@ -210,6 +226,22 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
             ok = dpm < max(0.1, 0.3 * mu[k])
             if ok.any():
                 idx[k] = int(g2["c"].to_numpy()[ok][np.argmin(g2["sep"].to_numpy()[ok])])
+
+    # Pass 3: references with no motion of their own. Move nearby CatWISE sources back
+    # to the reference epoch with the CatWISE motion and match at the base radius.
+    no_pm = np.where((idx < 0) & (mu == 0))[0]
+    if len(no_pm):
+        c_np = c_ref[no_pm]
+        wide = base + 3.0 * float(np.nanmax(gap[no_pm]) if len(no_pm) else 0)  # up to 3"/yr movers
+        j_cw, j_k, _, _ = c_np.search_around_sky(c_cw, min(wide, 120.0) * u.arcsec)
+        for kk in np.unique(j_k):
+            k = no_pm[kk]
+            cands = j_cw[j_k == kk]
+            ra_b, de_b = C.propagate(cw["ra_deg"].to_numpy()[cands], cw["dec_deg"].to_numpy()[cands],
+                                     cw_pmra[cands], cw_pmdec[cands], known["epoch_jyear"].iat[k] - jyear)
+            s = C.angsep_deg(ra_b, de_b, known["ra_deg"].iat[k], known["dec_deg"].iat[k]) * 3600
+            if np.nanmin(s) <= base:
+                idx[k] = int(cands[np.nanargmin(s)])
     return idx
 
 
@@ -233,6 +265,18 @@ def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
     jyear = float(C.mjd_to_jyear(cfg["epochs"]["catwise_mjd"]))
     known = refs_in_field(refs, field, jyear)
     idx = match_refs_to_catwise(known, cuts_df, cfg)
+    # one CatWISE source = one known object: collapse duplicate reference rows
+    # (same object in both lists not caught by merge_refs, binary components)
+    known["also_matched"] = ""
+    keep = np.ones(len(known), bool)
+    for j in np.unique(idx[idx >= 0]):
+        rows = np.where(idx == j)[0]
+        if len(rows) > 1:
+            known.loc[known.index[rows[0]], "also_matched"] = "; ".join(known["ref_name"].iloc[rows[1:]])
+            keep[rows[1:]] = False
+    if (~keep).any():
+        print(f"collapsed {int((~keep).sum())} duplicate reference rows sharing a CatWISE counterpart")
+    known, idx = known[keep].reset_index(drop=True), idx[keep]
     known["catwise_source_id"] = pd.Series(np.where(idx >= 0, cuts_df["source_id"].to_numpy()[np.maximum(idx, 0)], None), dtype=object)
     cw_cols = ["pm_arcsec_yr", "w2mpro", "w1w2", "survivor", "first_failed_cut", "failed_cuts"]
     for c in cw_cols:

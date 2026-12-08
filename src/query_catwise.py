@@ -78,7 +78,8 @@ def main() -> None:
     cfg = C.load_pipeline_config()
     field = C.get_field(args.field)
     C.guard_test_field(field)
-    tiles = C.field_tiles(field, cfg["query"]["tile_deg"])
+    qf = C.query_field(field)
+    tiles = C.field_tiles(qf, cfg["query"]["tile_deg"])
     print(f"{field['name']}: {len(tiles)} tiles")
     if not (C.raw_dir("schema") / "catwise_2020_columns.parquet").exists() and \
             not all((C.raw_dir("catwise") / f"{field['name']}_{i:03d}.parquet").exists()
@@ -86,13 +87,15 @@ def main() -> None:
         check_columns(cfg)
     parts = []
     for i, t in enumerate(tiles):
-        q = build_query(cfg, field, t)
+        q = build_query(cfg, qf, t)
         df = C.cached_query("catwise", q, lambda q=q: C.tap_query(cfg["archives"]["irsa_tap"], q),
                             name=f"{field['name']}_{i:03d}")
         parts.append(df)
         print(f"  tile {i + 1}/{len(tiles)}: {len(df)} rows", flush=True)
     df = tidy(pd.concat(parts, ignore_index=True))
     df = df.drop_duplicates("source_id")
+    # field membership on the motion-fit position (MJD 57170), as for the reference lists
+    df = df[C.in_field(df["ra_deg"], df["dec_deg"], field)]
     df["w1w2"] = df["w1mpro"] - df["w2mpro"]
     out = C.derived_dir(field["name"]) / "catwise.parquet"
     df.to_parquet(out, index=False)
