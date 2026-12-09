@@ -24,3 +24,27 @@ ordinary stars. They are leads, not discoveries.
 
 Best next step for the 4 confirmed movers: look for them in Pan-STARRS / Legacy Survey /
 2MASS images and get a J-W2 colour; that is step 2 of confirmation.
+
+## Step-2 follow-up (2MASS, Pan-STARRS), 2026-12-09 evening
+
+**The 4 confirmed movers are not new brown dwarfs.** Each lies 3-5" from a much brighter
+star (2MASS J = 12.0-13.3; Pan-STARRS colours of an M dwarf). The motion is real but
+belongs to that star; the lead is a faint WISE side-detection of it. Our bright-star
+halo cut only looks at Gaia stars brighter than G = 15, which these neighbours are not.
+
+**All 319 leads against 2MASS** (nearest source within 9"):
+- 53 have a 2MASS star much brighter than the lead (J - W2 < 0.5): side-detections of
+  brighter stars, like the 4 above.
+- 25 have J - W2 >= 2, the colour range of late-M and L dwarfs (but also of galaxies).
+  Pan-STARRS shapes: 13 extended (galaxies), 9 no Pan-STARRS data, **3 point-like with
+  i - z 1.3-1.45** (late-M / early-L colours):
+  J110225.84-171653.1, J105350.52-124945.2, J120432.41-110248.1.
+- 113 have no 2MASS counterpart (fainter than J ~ 17).
+
+**Short list for a closer look:** the 3 point-like red sources above. Their motions are
+small (0.11-0.23"/yr) and not independently confirmed. Next checks: Legacy Survey images
+and a Gaia DR4 look at the exact position.
+
+**Lessons for the next version:** reject leads within ~6" of a brighter 2MASS or
+Pan-STARRS star (not just Gaia G <= 15), and reject extended sources by Pan-STARRS shape.
+Together these would remove about 70 of the 319 leads, mostly false.
