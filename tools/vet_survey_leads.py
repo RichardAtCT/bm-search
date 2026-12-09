@@ -9,7 +9,7 @@ For each field given, takes the leads from out/<field>/vet_notes.csv and adds:
 
 verdict (one per lead):
   side-detection   a 2MASS source within 9" much brighter than the lead (J - W2 < 0.5)
-  galaxy           Pan-STARRS i PSF - Kron > 0.05 mag
+  galaxy           Pan-STARRS i PSF - Kron > 0.05 mag, or SIMBAD lists a non-stellar object there
   strong candidate red (J-W2 >= 2; without 2MASS, i-z >= 1.4), point-like or no PS1, motion confirmed in
                    another survey, and Gaia DR4 parallax S/N >= 5 or Gaia motion agrees
   candidate        red, point-like or no PS1, motion confirmed in another survey
@@ -197,6 +197,8 @@ def moved(resid, pred):
 def verdict(L):
     if L.bright_2mass_neighbour:
         return "side-detection"
+    if "non-stellar type" in str(L.note):  # vet.py: SIMBAD object in the cone is a galaxy, QSO, ...
+        return "galaxy"
     if pd.notna(L.ps_i_psf_minus_kron) and L.ps_i_psf_minus_kron > 0.05:
         return "galaxy"
     has_phot = pd.notna(L.j_minus_w2) or pd.notna(L.ps_i_minus_z) or pd.notna(L.ps_z)
