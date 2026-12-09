@@ -5,6 +5,27 @@ affects the test run, with the reason.
 
 ## 2026-12-09 — version 3 extension: three more held-out fields
 
+### Result (frozen v3, run once per field)
+
+| field | recovered inside limits | unknown survivors |
+|---|---|---|
+| test4 | 7/16 | 308 |
+| test5 | 15/16 | 112 |
+| test6 | 12/16 | 95 |
+
+All v3 held-out fields (test3–test6): 47/65 = 72%. By W2: 41/51 = 80% at W2 ≤ 15, 6/14 at
+W2 15–15.5. Misses (18): image-quality flags or blended fits 7, motion S/N or motion below
+the cut 6, bright-star halo 2, chain 1, colour pre-filter 1, W2 just past the limit in CatWISE 1.
+test4 is an outlier: 308 unknown survivors, partly clustered in a few CatWISE tiles
+(0176p196, 0174p181, 0161p212), and 4 of its 9 misses are flags or blends.
+
+SIMBAD was down during vetting (CDS TAP 404, CfA mirror 504 timeouts), so test4–6 were vetted
+with `tools/vet_without_simbad.py`, which runs `src/vet.py` unchanged except that SIMBAD is
+skipped. Labels only; the recovery numbers do not use SIMBAD.
+
+`tools/clean_leads.py` (vetting only, not a cut) adds Gaia DR4, near-infrared J and morphology
+(UKIDSS LAS, VHS, 2MASS), and matches to Karpov+2025 and the SPHEREx SPIFF library to each lead.
+
 - No change to cuts or code. Added `test4`, `test5`, `test6` (role: test) to `config/fields.yaml`
   and recorded the new fields.yaml hash in `prereg/thresholds.md`. Reason: 48 held-out known
   objects give about ±6 points on the recovery rate; more sky gives a firmer recovery-vs-brightness
