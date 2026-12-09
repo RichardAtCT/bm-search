@@ -25,7 +25,8 @@ def base_row(**kw):
 @pytest.mark.parametrize("kw,cut", [
     ({}, ""),
     ({"ab_flags": "d0"}, "flags"),
-    ({"cc_flags": "H000"}, "flags"),
+    ({"cc_flags": "D000"}, "flags"),
+    ({"cc_flags": "H000"}, ""),  # v4: AllWISE halo flag counts as clean
     ({"cc_flags": ""}, ""),  # blank = no AllWISE counterpart, not flagged
     ({"nb": 3}, "blend"),
     ({"w2mpro": 17.0, "w1mpro": 18.0}, "w2_limit"),
@@ -213,7 +214,7 @@ def test_split_fast_mover_rows_are_one_known_object():
     jy = float(C.mjd_to_jyear(CFG["epochs"]["catwise_mjd"]))
     refs = make_refs([["A", "UCS", 10.0, 10.0, jy, 2.0, 0.5, "T8", "T", 13.6]])
     cw = pd.DataFrame([
-        base_row(source_id="a1", ra_deg=10.0, dec_deg=10.0, nb=3, pmra_arcsec_yr=2.0, pmdec_arcsec_yr=0.5, w1mpro=16.5),
+        base_row(source_id="a1", ra_deg=10.0, dec_deg=10.0, nb=4, pmra_arcsec_yr=2.0, pmdec_arcsec_yr=0.5, w1mpro=16.5),
         base_row(source_id="a2", ra_deg=10.0003, dec_deg=10.0, pmra_arcsec_yr=2.3, pmdec_arcsec_yr=0.5, w1mpro=16.5),
         base_row(source_id="a3", ra_deg=10.0006, dec_deg=10.0, pmra_arcsec_yr=2.7, pmdec_arcsec_yr=0.7, w1mpro=16.5),
     ])

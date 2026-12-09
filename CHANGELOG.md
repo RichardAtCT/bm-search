@@ -293,3 +293,31 @@ The gain is one or two objects out of 66, within the noise. The companion channe
 recovered no extra known objects on training (it keeps about one extra source per
 field). The remaining training misses: two near G~5 stars (not companions), two
 L dwarfs whose motion is still too weak, one W2 > 15.5 blend, one AllWISE flag.
+
+## 2026-12-09 (afternoon) — v4 retrained on seven fields (not frozen)
+
+The other thread ran frozen v3 once on test4-test6 (7/16, 15/16, 12/16; all six v3
+held-out fields 47/65 = 72%). Those fields are spent and were added to v4 training:
+dev, test, test2, test3, test4, test5, test6 = 700 deg², 114 known L/T/Y inside limits.
+Richard chose to wait for that result before freezing; nothing is frozen.
+
+### Further changes (from the seven-field misses)
+- **AllWISE halo flags (H/h in `cc_flags`) count as clean.** cc_flags is copied from
+  AllWISE (2010 positions); 4 of 17 misses were L dwarfs flagged only `h`. Real
+  bright-star halos are still caught by our own Gaia halo cut. CatWISE's `ab_flags`
+  stay strict.
+- **Fast movers may be 3-way blends** (`max_nb_fast: 3` for motion >= 0.5"/yr). Three
+  misses were fast movers (0.9-1.8"/yr) that CatWISE split into nb = 3.
+
+### Seven-field training result (`out/training/tune_multi.csv`)
+| setting | recovered inside limits | unknown survivors per deg² |
+|---|---|---|
+| v3 cuts on DR4 | 93/114 (81.6%) | 1.53 |
+| v4 before these two changes | 97/114 (85.1%) | 1.47 |
+| **v4 now (chosen)** | **102/114 (89.5%)** | **1.49** |
+
+Caveat: the two new rules were chosen after looking at the training misses, so the
+training number flatters them; only the fresh fields can say how much is real.
+Remaining misses (12): 3 near bright stars (one is the companion NLTT 26746B's
+neighbour case), 3 weak motions, 2 blends, 1 chain cut, 1 W2 just past 15.5, 1 not in
+the pre-filtered download, 1 CatWISE-flagged T6 next to a G = 5.4 star.

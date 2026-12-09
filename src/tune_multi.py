@@ -20,10 +20,12 @@ import truth as T
 # and the CatWISE motion S/N cut it might allow to tighten
 GRID = {
     "pm_snr_min": [7.0, 8.0],
-    "ut_pm_snr_min": [None, 5.0, 6.0, 7.0, 8.0],
-    "companion_host_pm_min_arcsec_yr": [None, 0.05],
+    "ut_pm_snr_min": [None, 5.0, 6.0],
+    "cc_flags_clean": ["[0Pp]+", "[0PpHh]+"],
+    "fast_pm_arcsec_yr": [None, 0.5],
 }
-LOOSEST = {"pm_snr_min": 7.0, "ut_pm_snr_min": 5.0, "companion_host_pm_min_arcsec_yr": 0.05}
+LOOSEST = {"pm_snr_min": 7.0, "ut_pm_snr_min": 5.0, "companion_host_pm_min_arcsec_yr": 0.05,
+           "cc_flags_clean": "[0PpHh]+", "max_nb_fast": 3, "fast_pm_arcsec_yr": 0.5}
 
 
 def main() -> None:
@@ -47,7 +49,9 @@ def main() -> None:
     rows = []
     keys = list(GRID)
     for vals in itertools.product(*(GRID[k] for k in keys)):
-        cuts = dict(cfg["cuts"], **dict(zip(keys, vals)))
+        cuts = dict(cfg["cuts"], max_nb_fast=3, **dict(zip(keys, vals)))
+        if cuts.get("fast_pm_arcsec_yr") is None:
+            cuts["fast_pm_arcsec_yr"] = np.inf
         row = dict(zip(keys, vals))
         tot_in = tot_rec = tot_unk = 0
         for n, (f, xm) in data.items():

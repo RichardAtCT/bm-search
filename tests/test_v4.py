@@ -60,3 +60,11 @@ def test_fit_motion_recovers_known_motion():
     assert abs(r["ut_pmra_arcsec_yr"] - 0.2) < 0.02
     assert abs(r["ut_pmdec_arcsec_yr"] + 0.1) < 0.02
     assert r["ut_pm_snr"] > 10
+
+
+def test_fast_mover_may_be_a_three_way_blend():
+    fast = base_row(nb=3, pmra_arcsec_yr=0.8)
+    slow = base_row(nb=3, pmra_arcsec_yr=0.3)
+    out = apply_cuts(pd.DataFrame([fast, slow]), CFG["cuts"])
+    assert list(out["survivor"]) == [True, False]
+    assert out["first_failed_cut"].iat[1] == "blend"

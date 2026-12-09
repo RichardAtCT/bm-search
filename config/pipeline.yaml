@@ -50,8 +50,10 @@ cuts:
   w2_min: 8.0                # saturation: brighter sources have bad astrometry
   w2snr_min: 10.0
   ab_flags_clean: "0+"       # regex, full match: every character "0"
-  cc_flags_clean: "[0Pp]+"   # v2 (2026-12-09): AllWISE persistence flags P/p count as clean; see CHANGELOG
+  cc_flags_clean: "[0PpHh]+" # v4: AllWISE halo flags H/h also clean (v2 added P/p); our own Gaia halo cut covers real halos; see CHANGELOG
   max_nb: 2                  # nb>1 means a blended fit; fast movers often nb=2-3 (was 1)
+  max_nb_fast: 3             # v4: fast movers (pm >= fast_pm_arcsec_yr) may be split into 3 components
+  fast_pm_arcsec_yr: 0.5
   max_na: 0
   # Gaia "ordinary star" rejection (only for matches without pm_mismatch)
   gaia_plx_snr_min: 5.0

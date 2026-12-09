@@ -173,7 +173,11 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
         "flags": df["ab_flags"].astype(str).str.strip().str.fullmatch(cuts["ab_flags_clean"]).fillna(False)
                  & (df["cc_flags"].astype(str).str.strip().str.fullmatch(cuts["cc_flags_clean"]).fillna(False)
                     | df["cc_flags"].fillna("").astype(str).str.strip().isin(["", "None", "nan", "<NA>"])),
-        "blend": (df["nb"] <= cuts["max_nb"]) & (df["na"] <= cuts["max_na"]),
+        # fast movers are often split into nb=3 blends (v4: max_nb_fast for pm >= fast_pm_arcsec_yr)
+        "blend": ((df["nb"] <= cuts["max_nb"])
+                  | ((df["nb"] <= cuts.get("max_nb_fast", cuts["max_nb"]))
+                     & (df["pm_arcsec_yr"] >= cuts.get("fast_pm_arcsec_yr", np.inf))))
+                 & (df["na"] <= cuts["max_na"]),
         # faint limit, plus a bright limit for saturated sources (bad astrometry)
         "w2_limit": (df["w2mpro"] <= cuts["w2_max"]) & (df["w2mpro"] >= cuts.get("w2_min", -np.inf)),
         "w2_snr": df["w2snr"] >= cuts["w2snr_min"],
