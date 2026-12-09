@@ -188,3 +188,12 @@ Run once with the frozen settings. No cut or code was changed after seeing these
 - Post-hoc observation, NOT applied: 2 of 3 misses were flag-driven. Treating AllWISE `cc_flags`
   persistence flags (`P`/`p`) as clean would have recovered the L6 (10/12 = 83%). Any such change
   needs a new pre-registration and a fresh held-out field; it cannot be scored on this field.
+
+## 2026-12-09 — version 2 pre-registration and retest field (Richard approved)
+
+- `cc_flags_clean` `0+` -> `[0Pp]+`: AllWISE persistence flags no longer reject. Reason: the v1 test
+  miss WISEA J002050.25−151913.1 (L6) was rejected only by an AllWISE `P` flag while CatWISE's own
+  artefact flags were clean. Checked on dev: no change (18/18, 77 unknowns). 244 of 193,042 dev
+  pre-filtered sources carry P/p.
+- New held-out field `test2` (RA 213.559°, Dec +12°), chosen by rule (see `prereg/thresholds.md`).
+  The v1 `test` field is spent and is not re-scored as a test.

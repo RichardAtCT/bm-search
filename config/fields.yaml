@@ -22,3 +22,9 @@ fields:
     dec_deg: -18.0
     radius_deg: 5.642
     note: "b=-79.1, ecliptic lat -19.0; 30 known L/T/Y, 24 inside limits"
+  test2:
+    role: test
+    ra_deg: 213.559322
+    dec_deg: 12.0
+    radius_deg: 5.642
+    note: "retest field, chosen 2026-12-09 after the first test failed: richest unused grid field (19 known inside the v2 limits) with |b|>30, |ecliptic lat| 9-29, no overlap with dev or test; b=+65.4, ecliptic lat +23.9"

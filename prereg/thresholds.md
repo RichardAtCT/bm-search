@@ -1,6 +1,29 @@
-# Pre-registered thresholds
+# Pre-registered thresholds (version 2)
 
 STATUS: FROZEN
+
+## Version 2: retest, frozen 2026-12-09 ~05:40 UTC on Richard's approval ("Go for it.")
+
+The first frozen run (version 1, commit c514c02, field `test`) recovered 9/12 = 75%: a fail.
+Version 2 makes exactly one change, decided after that run and checked on the dev field only
+(dev unchanged: 18/18, 77 unknowns):
+
+- `cc_flags_clean`: `0+` -> `[0Pp]+`. AllWISE W2/W1 persistence (latent-image) flags, copied into
+  CatWISE2020's `cc_flags`, no longer reject a source. CatWISE's own `ab_flags` must still be clean.
+
+It is scored on a **new held-out field, `test2`**, never queried before this freeze. The old
+`test` field is spent: it is not re-scored as a test. All other cuts and success numbers below
+are unchanged from version 1.
+
+| role | RA (deg) | Dec (deg) | radius (deg) | area (deg²) | Galactic b | ecliptic lat |
+|---|---|---|---|---|---|---|
+| test2 | 213.559322 | +12.0 | 5.642 | 99.9 | +65.4 | +23.9 |
+
+test2 was picked by rule, not by its contents: the candidate grid field (`make propose-fields`)
+with the most known L/T/Y inside the limits (19) among fields with |b| > 30°, |ecliptic latitude|
+9–29°, and no overlap with dev or test.
+
+## Version 1 record
 
 Frozen on 2026-12-09 at 04:51 UTC, on Richard's approval in the project thread ("Let's do it!"),
 after dev-field tuning only. The test field had not been queried or looked at, and neither
@@ -8,8 +31,8 @@ had its reference-list contents, beyond the counts from `make propose-fields` us
 the fields. Any later change to cuts or code that affects the test run goes in `CHANGELOG.md`
 with the reason.
 
-config/pipeline.yaml sha256: c6e5ddd6c86b0fdfc33b50ab3210c56b775f066ce93ca136117fbe570fb5cd39
-config/fields.yaml sha256: 83ce3736909a103914a50bfa660783d7b40b472f4a760f73ab9eb70185fa9302
+config/pipeline.yaml sha256: 156afbc2730fc4ad36a5a60a0ed22e75e7afbd031e9d8c6c427730decaf78c58
+config/fields.yaml sha256: 9c39340dff4f2c69c9bb9a6b29695ba8374cd9feac046736f8ea37009facf2ed
 
 ## Fields (chosen by Richard, 2026-12-08)
 
@@ -31,7 +54,7 @@ Motion S/N ≥ 3 and (W1−W2 ≥ 0.1 or W1 missing).
 | W1−W2 | ≥ 0.15 (W1 missing counts as red) |
 | W2 | 8.0 ≤ W2 ≤ 15.5 |
 | W2 S/N | ≥ 10 |
-| ab_flags / cc_flags | all zeros (blank cc_flags = no AllWISE counterpart = clean) |
+| ab_flags / cc_flags | ab: all zeros; cc: zeros or persistence P/p (v2); blank cc_flags = no AllWISE counterpart = clean |
 | nb / na | ≤ 2 / 0 |
 | Gaia star rejection | motion-consistent 5-parameter match with ϖ/σ ≥ 5 and M_G < 14.5, or G−RP < 1.0; or a match within 2.5″ with ϖ/σ ≥ 10 and M_G < 14.5 whatever its motion |
 | bright-star halo | reject inside 12″ × 10^(0.2 (14 − G)) of a Gaia star with G ≤ 15 (own counterpart excluded) |
@@ -54,5 +77,5 @@ Dev-field result at freeze, for reference: 18/18 recovered inside limits, 77 unk
 
 ## Code version
 
-The frozen commit is the one that adds this file; its git hash is written into
+Version 1: c514c02. Version 2: the commit that adds the version 2 section; its git hash is written into
 `out/test/metrics.json` and the report by `report.py`.

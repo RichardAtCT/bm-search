@@ -47,7 +47,7 @@ cuts:
   w2_min: 8.0                # saturation: brighter sources have bad astrometry
   w2snr_min: 10.0
   ab_flags_clean: "0+"       # regex, full match: every character "0"
-  cc_flags_clean: "0+"
+  cc_flags_clean: "[0Pp]+"   # v2 (2026-12-09): AllWISE persistence flags P/p count as clean; see CHANGELOG
   max_nb: 2                  # nb>1 means a blended fit; fast movers often nb=2-3 (was 1)
   max_na: 0
   # Gaia "ordinary star" rejection (only for matches without pm_mismatch)
