@@ -2,6 +2,24 @@
 
 STATUS: FROZEN
 
+## Version 3 extension: three more held-out fields, frozen 2026-12-09 ~08:50 UTC on Richard's decision ("Yes, run 3 fields plus lead clean-up")
+
+No change to cuts or code: `config/pipeline.yaml` is byte-identical to version 3 (sha256 below).
+The only change is three new `role: test` entries in `config/fields.yaml`, so the held-out sample
+grows beyond the 48 known objects of test, test2 and test3. Fields were chosen by the test3 rule
+before any query: the richest unused grid fields from `make propose-fields` (UltracoolSheet +
+Schneider 2026) with |b| > 30°, |ecliptic latitude| 9–29°, no overlap with dev/test/test2/test3
+or with each other.
+
+| role | RA (deg) | Dec (deg) | radius (deg) | area (deg²) | Galactic b | ecliptic lat | known inside limits |
+|---|---|---|---|---|---|---|---|
+| test4 | 12.631579 | +18.0 | 5.642 | 99.9 | −44.9 | +11.6 | 16 |
+| test5 | 353.898305 | +12.0 | 5.642 | 99.9 | −46.8 | +13.4 | 16 |
+| test6 | 164.210526 | +18.0 | 5.642 | 99.9 | +62.1 | +10.4 | 16 |
+
+Richard noted (2026-12-09) that the 80% figure is arbitrary; results will be reported as recovery
+against W2 brightness and motion, pooled over all held-out fields, with the 80% line for reference only.
+
 ## Version 3: frozen 2026-12-09 ~07:30 UTC on Richard's decision ("train on our two new tests and then try on another untouched bit of sky")
 
 Trained on dev + test + test2 (49 known L/T/Y inside limits; `src/tune_multi.py`,
@@ -54,7 +72,7 @@ the fields. Any later change to cuts or code that affects the test run goes in `
 with the reason.
 
 config/pipeline.yaml sha256: c985b66e339ba5c0982d373afe06cb8ec0e2209b3c4a6c275322be5747edb607
-config/fields.yaml sha256: fe743eb45d8c62f399581e5e1556c8f302043b9589bd0415ea0ecc3ffbbbba51
+config/fields.yaml sha256: e51897081241ee6e5eccafbc2a58113bd56b28e3be45d89ec78947e706acd717
 
 ## Fields (chosen by Richard, 2026-12-08)
 

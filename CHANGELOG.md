@@ -3,6 +3,13 @@
 Decisions, deviations from SPEC.md, and (after the freeze) every change that
 affects the test run, with the reason.
 
+## 2026-12-09 — version 3 extension: three more held-out fields
+
+- No change to cuts or code. Added `test4`, `test5`, `test6` (role: test) to `config/fields.yaml`
+  and recorded the new fields.yaml hash in `prereg/thresholds.md`. Reason: 48 held-out known
+  objects give about ±6 points on the recovery rate; more sky gives a firmer recovery-vs-brightness
+  curve before version 4. Richard approved in the project thread.
+
 ## 2026-12-08 — initial build (before any real data; nothing frozen)
 
 ### Environment
