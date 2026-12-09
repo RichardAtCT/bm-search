@@ -197,3 +197,22 @@ Run once with the frozen settings. No cut or code was changed after seeing these
   pre-filtered sources carry P/p.
 - New held-out field `test2` (RA 213.559°, Dec +12°), chosen by rule (see `prereg/thresholds.md`).
   The v1 `test` field is spent and is not re-scored as a test.
+
+## 2026-12-09 — version 2 retest on `test2` (frozen at ffe1513; nothing changed after)
+
+- **Recovery inside limits: 14 / 19 = 74%. Below the 80% target: fail.** Raw: see `out/test2/metrics.json`.
+- Survivors: 85 (16 known, 69 unknown = 0.69 per deg²). Automatic labels for the unknowns: 36 leads, 17 known
+  ultracool dwarfs in SIMBAD, 10 to check, 5 image artefacts, 1 bad astrometry (proposed false positives
+  0.06 per deg²; none confirmed by eye).
+- The five misses inside the limits:
+  - GD 165B (L3, W2 13.3): bright-star halo cut. It is the wide companion of the white dwarf GD 165 (G 14.3,
+    0.39 halo radii away), so the halo cut removes companions close to their host star.
+  - SDSS J142257.15+082752.1 (L2, W2 13.0): bright-star halo cut, 0.52 halo radii from a G = 5.0 star.
+  - SDSS J141011.14+132900.8 (L4, W2 15.0): W1−W2 = 0.145, just below the 0.15 colour cut.
+  - ULAS J141756.22+133045.8 (T5, W2 14.8): motion S/N 7.8, just below 8.
+  - J142913.90+124730.7 (L8.5, W2 15.4): CatWISE motion below 0.1″/yr (reference list motion 0.107″/yr).
+- **Both held-out fields together: 23 / 31 = 74%.** Dev gave 18/18, so dev tuning was optimistic.
+  Across the 8 held-out misses: 3 are bright-star effects (halo cut or halo flags), 3 sit just across
+  a threshold (colour, motion S/N, motion), and 2 are flag-driven (one fixed in v2, which recovered
+  no further objects on test2 because no test2 object carried P/p flags).
+- No further change made. Any v3 needs Richard's decision, a new pre-registration and another unused field.
