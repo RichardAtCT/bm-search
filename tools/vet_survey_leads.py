@@ -92,7 +92,10 @@ def tmass(leads, cache):
 def ps1(ra, dec, cache, key):
     f = cache / f"ps1_{key}.csv"
     if f.exists():
-        return pd.read_csv(f)
+        try:
+            return pd.read_csv(f)
+        except pd.errors.EmptyDataError:
+            return pd.DataFrame()
     if dec < -30.5:
         pd.DataFrame().to_csv(f, index=False)
         return pd.DataFrame()
