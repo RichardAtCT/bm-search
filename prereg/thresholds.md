@@ -1,6 +1,28 @@
-# Pre-registered thresholds (version 2)
+# Pre-registered thresholds (version 3)
 
 STATUS: FROZEN
+
+## Version 3: frozen 2026-12-09 ~07:30 UTC on Richard's decision ("train on our two new tests and then try on another untouched bit of sky")
+
+Trained on dev + test + test2 (49 known L/T/Y inside limits; `src/tune_multi.py`,
+`out/training/tune_multi.csv`): 45/49 = 92% recovered, 1.18 unknown survivors per deg².
+Changes from version 2 (everything else below is unchanged):
+
+| setting | v2 | v3 |
+|---|---|---|
+| W1−W2 cut | ≥ 0.15 | ≥ 0.10 |
+| motion S/N | ≥ 8 | ≥ 7 |
+| bright-star halo | reject inside halo of any G ≤ 15 star | reject only if also G(neighbour) < W2(source) |
+
+Held-out field, never queried before this freeze, chosen by the same rule as test2:
+
+| role | RA (deg) | Dec (deg) | radius (deg) | area (deg²) | Galactic b | ecliptic lat |
+|---|---|---|---|---|---|---|
+| test3 | 54.0 | +6.0 | 5.642 | 99.9 | −38.2 | −13.0 |
+
+Success number unchanged: ≥ 80% of known L/T/Y inside the limits (W2 8.0–15.5, motion ≥ 0.1″/yr).
+
+## Version 2 record (superseded)
 
 ## Version 2: retest, frozen 2026-12-09 ~05:40 UTC on Richard's approval ("Go for it.")
 
@@ -31,8 +53,8 @@ had its reference-list contents, beyond the counts from `make propose-fields` us
 the fields. Any later change to cuts or code that affects the test run goes in `CHANGELOG.md`
 with the reason.
 
-config/pipeline.yaml sha256: 156afbc2730fc4ad36a5a60a0ed22e75e7afbd031e9d8c6c427730decaf78c58
-config/fields.yaml sha256: 9c39340dff4f2c69c9bb9a6b29695ba8374cd9feac046736f8ea37009facf2ed
+config/pipeline.yaml sha256: c985b66e339ba5c0982d373afe06cb8ec0e2209b3c4a6c275322be5747edb607
+config/fields.yaml sha256: fe743eb45d8c62f399581e5e1556c8f302043b9589bd0415ea0ecc3ffbbbba51
 
 ## Fields (chosen by Richard, 2026-12-08)
 

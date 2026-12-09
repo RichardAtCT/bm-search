@@ -38,11 +38,11 @@ crossmatch:
 
 cuts:
   pm_min_arcsec_yr: 0.1
-  pm_snr_min: 8.0            # dev tuning 2026-12-08 (was 5.0): see CHANGELOG
+  pm_snr_min: 7.0            # v3 (trained on dev+test+test2): was 8.0; see CHANGELOG
   # added in quadrature to each CatWISE motion component before computing S/N,
   # for the uncorrected per-tile systematic (Marocco+2021: typically <=40 mas/yr)
   pm_sys_floor_arcsec_yr: 0.0   # dev tuning (was 0.02): S/N>=8 and pm>=0.1 already guard; see CHANGELOG
-  w1w2_min: 0.15             # dev tuning (was 0.4, then 0.2): early L dwarfs have W1-W2 0.15-0.4; see CHANGELOG
+  w1w2_min: 0.1              # v3: was 0.15 (0.4 originally); equals the query pre-filter; see CHANGELOG
   w2_max: 15.5               # stated W2 limit; dev tuning (was 16.5)
   w2_min: 8.0                # saturation: brighter sources have bad astrometry
   w2snr_min: 10.0
@@ -56,6 +56,7 @@ cuts:
   gaia_close_sep_arcsec: 2.5     # star even if motions disagree, when this close (dev: 1.0 -> 2.5 removed 10 bright M dwarfs, no known lost)
   gaia_close_plx_snr_min: 10.0
   # chain cut: survivors with >= N other survivors within the radius are trail/streak artefacts
+  bright_nb_max_g_minus_w2: 0.0   # v3: halo rejects only if neighbour G < source W2 (spares faint hosts of red companions)
   bright_nb_min_ratio: 1.0   # reject sources inside a bright star's halo (dev tuning; see CHANGELOG)
   chain_radius_arcsec: 600.0
   chain_min_neighbours: 2

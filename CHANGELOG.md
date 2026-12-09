@@ -225,3 +225,14 @@ Run once with the frozen settings. No cut or code was changed after seeing these
 - `prereg/thresholds.md` v2 is superseded; the pipeline counts as unfrozen until the v3 freeze.
 - New: `src/tune_multi.py` (training-set grid over several dev fields), and an optional
   `bright_nb_max_g_minus_w2` for the halo cut (neighbour must be brighter in G than the source in W2).
+
+## 2026-12-09 — version 3 frozen
+
+Trained on dev + test + test2 (`out/training/tune_multi.csv`). Chosen: W1−W2 ≥ 0.10 (was 0.15),
+motion S/N ≥ 7 (was 8), halo cut only when the neighbour's G is brighter than the source's W2.
+Training: 45/49 = 92% (v2 settings on the same fields: 42/49 = 86%), unknowns 1.18 per deg² (v2: 0.71).
+The relative halo rule alone recovered GD 165B for +2 unknowns across 300 deg². The looser colour and
+motion cuts trade ~0.5 extra unknowns per deg² for +2 known. Remaining training misses: a T6 and an L2
+beside G ≈ 5 stars, an L0.5 at motion S/N 6.2, an L8.5 whose CatWISE motion is below 0.1″/yr.
+New held-out field `test3` (RA 54°, Dec +6°). About 63 untouched non-overlapping 100 deg² fields remain
+on the |b| > 36° grid (33 with ≥ 12 known inside the limits).

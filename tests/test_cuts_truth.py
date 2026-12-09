@@ -31,7 +31,7 @@ def base_row(**kw):
     ({"w2snr": 5.0}, "w2_snr"),
     ({"pmra_arcsec_yr": 0.05}, "pm_min"),
     ({"sig_pmra_arcsec_yr": 0.2, "sig_pmdec_arcsec_yr": 0.2}, "pm_snr"),
-    ({"w1mpro": 14.1}, "colour"),
+    ({"w1mpro": 14.05}, "colour"),
     ({"w2mpro": 7.5, "w1mpro": 8.5}, "w2_limit"),  # saturated
     # same star (0.5"), strong parallax, M_G 11: a star even though the motions disagree
     ({"gaia_match": True, "gaia_pm_mismatch": True, "gaia_sep_arcsec": 0.5, "gaia_g": 12.0, "gaia_rp": 11.0,
@@ -254,3 +254,13 @@ def test_image_metrics_flag_gradient_and_empty_position():
     point = {"neo6": {"w1": rng.normal(0, 1, (64, 64)) + star, "w2": rng.normal(0, 1, (64, 64)) + star}}
     assert "extended" in V.image_label(V.image_metrics(galaxy), CFG)
     assert V.image_label(V.image_metrics(point), CFG) == ""
+
+
+def test_halo_cut_spares_red_companion_of_faint_host():
+    # GD 165B-like: inside the halo of a G=14.3 host, but the source is brighter in W2
+    kw = {"bright_nb_ratio": 0.4, "bright_nb_g": 14.3}
+    comp = apply_cuts(pd.DataFrame([base_row(w2mpro=13.3, w1mpro=13.6, **kw)]), CFG["cuts"])
+    assert comp["survivor"].iat[0]
+    # faint source next to a G=12 star: rejected
+    faint = apply_cuts(pd.DataFrame([base_row(w2mpro=15.0, w1mpro=15.5, bright_nb_ratio=0.4, bright_nb_g=12.0)]), CFG["cuts"])
+    assert faint["first_failed_cut"].iat[0] == "bright_nb"

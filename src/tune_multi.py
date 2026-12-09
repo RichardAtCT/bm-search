@@ -33,7 +33,12 @@ def main() -> None:
         if f.get("role") != "dev":
             sys.exit(f"{n} is not role: dev")
         C.guard_test_field(f)
-        data[n] = (f, pd.read_parquet(C.derived_dir(n) / "xmatch.parquet"))
+        xm = pd.read_parquet(C.derived_dir(n) / "xmatch.parquet")
+        # speed: keep rows that pass the loosest grid setting (others can never survive)
+        loose = dict(cfg["cuts"], w1w2_min=min(GRID["w1w2_min"]), pm_snr_min=min(GRID["pm_snr_min"]),
+                     bright_nb_max_g_minus_w2=0.0, chain_radius_arcsec=0)
+        keep = apply_cuts(xm.copy(), loose)["survivor"].to_numpy()
+        data[n] = (f, xm[keep].reset_index(drop=True))
     rows = []
     keys = list(GRID)
     for vals in itertools.product(*(GRID[k] for k in keys)):
