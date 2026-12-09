@@ -172,6 +172,8 @@ def vet_field(field):
             dd = np.hypot((p.raMean - pra) * np.cos(np.radians(pde)), p.decMean - pde) * 3600
             p = p.assign(sep=dd.to_numpy()).sort_values("sep")
             n = p.iloc[0]
+            near = p[p.sep <= 4.0]
+            r["ps_extended_within_4"] = bool(((near.iMeanPSFMag - near.iMeanKronMag) > 0.3).any())
             if n.sep <= 2.0:
                 ps_jy = 2000.0 + (float(n.epochMean) - 51544.5) / 365.25 if n.epochMean > 0 else 2012.0
                 res, pred, _ = offset_ok(L.ra_deg, L.dec_deg, L.pmra_arcsec_yr, L.pmdec_arcsec_yr, n.raMean,
@@ -182,7 +184,7 @@ def vet_field(field):
                          ps_track_resid_arcsec=res, ps_pred_shift_arcsec=pred)
         rows.append(r)
     leads = pd.concat([leads, pd.DataFrame(rows)], axis=1)
-    for c in ["ps_i", "ps_z", "ps_y", "ps_i_psf_minus_kron", "j_minus_w2", "j_minus_k", "tmass_track_resid_arcsec",
+    for c in ["ps_extended_within_4", "ps_i", "ps_z", "ps_y", "ps_i_psf_minus_kron", "j_minus_w2", "j_minus_k", "tmass_track_resid_arcsec",
               "tmass_pred_shift_arcsec", "ps_track_resid_arcsec", "ps_pred_shift_arcsec"]:
         if c not in leads:
             leads[c] = np.nan
@@ -203,6 +205,8 @@ def verdict(L):
     if "non-stellar type" in str(L.note):  # vet.py: SIMBAD object in the cone is a galaxy, QSO, ...
         return "galaxy"
     if pd.notna(L.ps_i_psf_minus_kron) and L.ps_i_psf_minus_kron > 0.05:
+        return "galaxy"
+    if L.get("ps_extended_within_4") == True and pd.isna(L.ps_i):  # only an extended PS1 source nearby
         return "galaxy"
     has_phot = pd.notna(L.j_minus_w2) or pd.notna(L.ps_i_minus_z) or pd.notna(L.ps_z)
     if not has_phot:
