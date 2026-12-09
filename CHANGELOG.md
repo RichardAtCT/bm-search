@@ -167,3 +167,24 @@ The colour cut is supported by the all-sky lists above; the fake-object test giv
 completeness for W2 ≤ 15, μ ≥ 0.15″/yr (84–98% at μ 0.10–0.15″/yr). At W2 15–15.5 it is
 17% for μ 0.10–0.15″/yr, 91% for 0.15–0.25″/yr and 96–98% above. A test-field recovery in the high 80s to low 90s would
 be consistent with this.
+
+## 2026-12-09 — test-field run (frozen at c514c02; nothing changed after the freeze)
+
+Run once with the frozen settings. No cut or code was changed after seeing these results.
+
+- **Recovery inside limits: 9 / 12 = 75%** (68% interval 61–85%). **Below the 80% target: fail.**
+  Raw: 11 of 30 known L/T/Y in the field recovered.
+- Survivors: 78 (11 known, 67 unknown = 0.67 per deg²). Automatic labels for the unknowns:
+  38 leads, 20 to check, 5 image artefacts, 2 bad astrometry, 2 known ultracool dwarfs in SIMBAD.
+  Proposed false positives: 7 = 0.07 per deg² (none confirmed by eye yet).
+- The three misses inside the limits:
+  - WISEA J002050.25−151913.1 (L6, W2 14.06): `cc_flags = 00P0`, an AllWISE W2 persistence
+    (latent image) flag; CatWISE's own `ab_flags` were clean.
+  - WISEPC J000849.76−173922.6 (T6, W2 15.02): 0.56 halo radii from a G = 5.3 star;
+    `ab_flags = H0`, `cc_flags = hh00`. Genuinely contaminated by the bright star.
+  - J002508.78−133046.5 (L0.5, W2 15.22): CatWISE motion S/N 6.2 < 8.
+- Only 12 known objects were inside the limits (vs 18 on dev): one miss moves recovery by 8
+  percentage points, so the test cannot tell 75% from 85% with any confidence.
+- Post-hoc observation, NOT applied: 2 of 3 misses were flag-driven. Treating AllWISE `cc_flags`
+  persistence flags (`P`/`p`) as clean would have recovered the L6 (10/12 = 83%). Any such change
+  needs a new pre-registration and a fresh held-out field; it cannot be scored on this field.
