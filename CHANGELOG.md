@@ -321,3 +321,11 @@ training number flatters them; only the fresh fields can say how much is real.
 Remaining misses (12): 3 near bright stars (one is the companion NLTT 26746B's
 neighbour case), 3 weak motions, 2 blends, 1 chain cut, 1 W2 just past 15.5, 1 not in
 the pre-filtered download, 1 CatWISE-flagged T6 next to a G = 5.4 star.
+
+## 2026-12-09 (evening) — v4 held-out result (frozen e9f6a73, no changes after freeze)
+
+test7 12/15, test8 15/15, test9 11/15: **38/45 = 84%** (68% interval 78-89%), against 72%
+(47/65) for frozen v3 on six held-out fields. Recovery is flat with brightness (W2 15-15.5:
+8/10). False positives 0.33 per deg² (v3: 0.06-0.28). Two of the seven misses are a pair of
+real L dwarfs 8' apart removed by the chain cut. Details: `out/v4_heldout/summary.md`.
+test7-test9 are now spent.
