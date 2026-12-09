@@ -115,7 +115,8 @@ def main():
         f2 = lambda x, p=2: "" if pd.isna(x) else f"{x:.{p}f}"
         md.append(f"| {c.field} | {c.source_name} | {c.verdict} | {f2(c.w2mpro)} | {f2(c.j_minus_w2)} | {f2(c.ps_i_minus_z)} | "
                   f"{f2(c.gaia_plx_mas, 1)} | {f2(c.dist_pc, 0)} | {c.novelty} |")
-    md += ["", "## Per field", "", F.to_markdown(index=False)]
+    md += ["", "## Per field", "", "| " + " | ".join(F.columns) + " |", "|" + "---|" * len(F.columns)]
+    md += ["| " + " | ".join(str(x) for x in r) + " |" for r in F.itertuples(index=False)]
     (OUT / "summary.md").write_text("\n".join(md) + "\n")
     print("\n".join(md[:12]))
 
