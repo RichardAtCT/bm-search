@@ -50,6 +50,9 @@ def gaia_star_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
     has_pm = np.isfinite(df["gaia_pmra_mas_yr"].astype(float)) & np.isfinite(df["gaia_pmdec_mas_yr"].astype(float)) \
         if "gaia_pmra_mas_yr" in df else pd.Series(False, index=df.index)
     good = df["gaia_match"].astype(bool) & ~df["gaia_pm_mismatch"].astype(bool) & has_pm
+    # v4 (Gaia DR4): a match whose DR4 astrometry is flagged unreliable never rejects
+    if cuts.get("gaia_skip_unreliable") and "gaia_unreliable_astrometry" in df:
+        good &= ~df["gaia_unreliable_astrometry"].astype(bool)
     abs_g = df["gaia_abs_g"].to_numpy(float)
     plx_snr = df["gaia_plx_snr"].to_numpy(float)
     g_rp = df["gaia_g_rp"].to_numpy(float)
@@ -79,7 +82,44 @@ def bright_nb_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
     if lim is not None:
         g = df.get("bright_nb_g", pd.Series(np.nan, index=df.index)).to_numpy(float)
         m &= (g - df["w2mpro"].to_numpy(float)) < lim
-    return m
+    return m & ~comoving_mask(df, cuts)
+
+
+def comoving_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
+    """True where the source moves with its bright Gaia neighbour (v4 companion channel).
+
+    The host must itself move (Gaia motion >= companion_host_pm_min_arcsec_yr) and the
+    CatWISE motion must match it within max(companion_dpm_max_arcsec_yr,
+    companion_dpm_frac * host motion). Such a source is kept as a possible companion
+    instead of being dropped as halo contamination (GD 165B was lost that way).
+    Gaia motions are mas/yr, CatWISE arcsec/yr: converted explicitly.
+    """
+    host_min = cuts.get("companion_host_pm_min_arcsec_yr")
+    if host_min is None or "bright_nb_pmra_mas_yr" not in df:
+        return np.zeros(len(df), bool)
+    h_ra = C.mas_to_arcsec(df["bright_nb_pmra_mas_yr"].to_numpy(float))
+    h_dec = C.mas_to_arcsec(df["bright_nb_pmdec_mas_yr"].to_numpy(float))
+    h_pm = np.hypot(h_ra, h_dec)
+    dpm = np.hypot(df["pmra_arcsec_yr"].to_numpy(float) - h_ra, df["pmdec_arcsec_yr"].to_numpy(float) - h_dec)
+    tol = np.maximum(cuts["companion_dpm_max_arcsec_yr"], cuts["companion_dpm_frac"] * h_pm)
+    with np.errstate(invalid="ignore"):
+        return np.isfinite(dpm) & (h_pm >= host_min) & (dpm <= tol)
+
+
+def untimely_rescue_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
+    """True where the unTimely re-measured motion (untimely_pm.py) passes the motion cuts.
+
+    Only sources that were re-measured carry ut_* columns; everyone else gets False,
+    so without the step (or with ut_pm_snr_min unset) the cuts are exactly CatWISE's.
+    """
+    snr_min = cuts.get("ut_pm_snr_min")
+    if snr_min is None or "ut_pm_arcsec_yr" not in df:
+        return np.zeros(len(df), bool)
+    pm = df["ut_pm_arcsec_yr"].to_numpy(float)
+    snr = df["ut_pm_snr"].to_numpy(float)
+    n = df["ut_n_epochs"].fillna(0).to_numpy(float)
+    with np.errstate(invalid="ignore"):
+        return (pm >= cuts["pm_min_arcsec_yr"]) & (snr >= snr_min) & (n >= cuts.get("ut_min_epochs", 6))
 
 
 def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
@@ -121,6 +161,11 @@ def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
 def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
     df = add_derived(df, cuts)
     w1w2 = df["w1w2"].to_numpy(float)
+    rescued = pd.Series(untimely_rescue_mask(df, cuts), index=df.index)
+    df["pm_rescued_untimely"] = rescued.to_numpy() & ~((df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"])
+                                                       & (df["pm_snr"] >= cuts["pm_snr_min"])).to_numpy()
+    df["possible_companion"] = comoving_mask(df, cuts) & (df.get("bright_nb_ratio", pd.Series(np.nan, index=df.index))
+                                                          .to_numpy(float) < cuts.get("bright_nb_min_ratio", 0.0))
     passes = {
         # clean = flag string matches the pattern (all zeros), whatever its length.
         # cc_flags is copied from AllWISE and is blank when CatWISE has no AllWISE
@@ -132,8 +177,9 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
         # faint limit, plus a bright limit for saturated sources (bad astrometry)
         "w2_limit": (df["w2mpro"] <= cuts["w2_max"]) & (df["w2mpro"] >= cuts.get("w2_min", -np.inf)),
         "w2_snr": df["w2snr"] >= cuts["w2snr_min"],
-        "pm_min": df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"],
-        "pm_snr": df["pm_snr"] >= cuts["pm_snr_min"],
+        # v4: a source CatWISE measures too weakly can pass on its unTimely re-measurement
+        "pm_min": (df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"]) | rescued,
+        "pm_snr": (df["pm_snr"] >= cuts["pm_snr_min"]) | rescued,
         # W1 non-detections (NaN W1) count as red: they are the coldest objects
         "colour": pd.Series(np.where(np.isfinite(w1w2), w1w2 >= cuts["w1w2_min"], True), index=df.index),
         "gaia_star": pd.Series(~gaia_star_mask(df, cuts), index=df.index),
@@ -167,7 +213,11 @@ def main() -> None:
     field = C.get_field(args.field)
     C.guard_test_field(field)
     d = C.derived_dir(field["name"])
-    df = apply_cuts(pd.read_parquet(d / "xmatch.parquet"), cfg["cuts"])
+    xm = pd.read_parquet(d / "xmatch.parquet")
+    ut = d / "untimely_pm.parquet"
+    if ut.exists():  # v4: re-measured motions for borderline sources (untimely_pm.py)
+        xm = xm.merge(pd.read_parquet(ut), on="source_id", how="left")
+    df = apply_cuts(xm, cfg["cuts"])
     df.to_parquet(d / "cuts.parquet", index=False)
     surv = rank(df[df["survivor"]])
     surv.to_parquet(d / "survivors.parquet", index=False)

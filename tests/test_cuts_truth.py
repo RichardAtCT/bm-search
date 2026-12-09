@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 import common as C
+GAIA_EP = C.load_pipeline_config()["epochs"]["gaia_jyear"]
 from select_candidates import apply_cuts
 import truth as T
 
@@ -165,7 +166,7 @@ def test_gaia_source_id_keeps_int64_precision():
     cw = pd.DataFrame({"ra_deg": [10.0, 20.0], "dec_deg": [0.0, 0.0], "pmra_arcsec_yr": [0.0, 0.0],
                        "pmdec_arcsec_yr": [0.0, 0.0], "sig_pmra_arcsec_yr": [0.01] * 2, "sig_pmdec_arcsec_yr": [0.01] * 2})
     gaia = pd.DataFrame({"gaia_source_id": [big], "gaia_ra_deg": [10.0], "gaia_dec_deg": [0.0],
-                         "gaia_ref_epoch_jyear": [2016.0], "gaia_plx_mas": [1.0], "gaia_plx_err_mas": [0.1],
+                         "gaia_ref_epoch_jyear": [GAIA_EP], "gaia_plx_mas": [1.0], "gaia_plx_err_mas": [0.1],
                          "gaia_pmra_mas_yr": [0.0], "gaia_pmdec_mas_yr": [0.0], "gaia_pmra_err_mas_yr": [0.1],
                          "gaia_pmdec_err_mas_yr": [0.1], "gaia_g": [15.0], "gaia_bp": [15.5], "gaia_rp": [14.5],
                          "gaia_ruwe": [1.0]})

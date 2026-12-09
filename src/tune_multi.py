@@ -1,4 +1,4 @@
-"""Training-set evaluation over several role: dev fields at once (v3 tuning).
+"""Training-set evaluation over several role: dev fields at once (v3/v4 tuning).
 
 Usage: python src/tune_multi.py dev test test2
 Prints recovery inside limits and unknown survivors per field and in total for each
@@ -16,11 +16,14 @@ import common as C
 from select_candidates import apply_cuts
 import truth as T
 
+# v4 grid: unTimely rescue threshold (None = off), companion channel (None = off),
+# and the CatWISE motion S/N cut it might allow to tighten
 GRID = {
-    "w1w2_min": [0.1, 0.15],
-    "pm_snr_min": [6.0, 7.0, 8.0],
-    "bright_nb_max_g_minus_w2": [None, 0.0],
+    "pm_snr_min": [7.0, 8.0],
+    "ut_pm_snr_min": [None, 5.0, 6.0, 7.0, 8.0],
+    "companion_host_pm_min_arcsec_yr": [None, 0.05],
 }
+LOOSEST = {"pm_snr_min": 7.0, "ut_pm_snr_min": 5.0, "companion_host_pm_min_arcsec_yr": 0.05}
 
 
 def main() -> None:
@@ -34,9 +37,11 @@ def main() -> None:
             sys.exit(f"{n} is not role: dev")
         C.guard_test_field(f)
         xm = pd.read_parquet(C.derived_dir(n) / "xmatch.parquet")
+        ut = C.derived_dir(n) / "untimely_pm.parquet"
+        if ut.exists():
+            xm = xm.merge(pd.read_parquet(ut), on="source_id", how="left")
         # speed: keep rows that pass the loosest grid setting (others can never survive)
-        loose = dict(cfg["cuts"], w1w2_min=min(GRID["w1w2_min"]), pm_snr_min=min(GRID["pm_snr_min"]),
-                     bright_nb_max_g_minus_w2=0.0, chain_radius_arcsec=0)
+        loose = dict(cfg["cuts"], **LOOSEST, chain_radius_arcsec=0)
         keep = apply_cuts(xm.copy(), loose)["survivor"].to_numpy()
         data[n] = (f, xm[keep].reset_index(drop=True))
     rows = []

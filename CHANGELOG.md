@@ -254,3 +254,42 @@ on the |b| > 36° grid (33 with ≥ 12 known inside the limits).
   scores (100%, then 92%) did not carry over. Descriptive only, not a re-score: across the same three
   held-out runs, recovery among known objects with W2 ≤ 15.0 was 30/37 = 81%, and with W2 ≤ 14.5 it was
   24/28 = 86%. Most misses are faint (W2 > 15), where CatWISE motions are too uncertain.
+
+## 2026-12-09 — v4 development (not frozen)
+
+Richard approved the next-steps plan (more held-out fields on frozen v3 in another
+thread; v4 here). test3 is spent and becomes training data. Fields test4-test6 belong
+to the other thread's frozen-v3 run and are listed as role: test only so this branch
+cannot touch them. v4 was tuned on dev + test + test2 + test3 only.
+
+### Changes
+- **Gaia DR4** (`gaiadr4.gaia_source`, released 2026-12-02) replaces DR3. Column names
+  checked against the Gaia TAP schema; `ref_epoch` is 2017.5 (checked by query), so
+  `epochs.gaia_jyear` is 2017.5 and CatWISE positions are moved to J2017.5 before the
+  match. DR4 results are cached in `data/raw/gaia_dr4/`. Matches flagged
+  `unreliable_astrometry` never reject a source (`gaia_skip_unreliable`).
+- **Bright-neighbour search by magnitude bin.** DR4 includes stars brighter than G = 3;
+  one search radius for all bright stars ran out of memory (14 GB) on `test`.
+- **unTimely motions** (`src/untimely_pm.py`, new `make untimely` step): sources inside
+  the W2 limits that fail CatWISE's motion cuts but move >= 0.03"/yr get a fresh
+  straight-line fit to their W1 + W2 unTimely positions (Meisner et al. 2023, 16 epochs
+  per band, 2010-2020). A source passes the motion cuts if that fit gives >= 0.1"/yr
+  with S/N >= `ut_pm_snr_min` from >= 8 epoch-band detections. W2 alone rescued 1 of
+  the motion misses; adding W1 roughly doubled the motion S/N for early L dwarfs.
+- **Companion channel:** a source inside a bright star's halo is kept, and marked
+  `possible_companion`, when its CatWISE motion matches the host's Gaia motion
+  (host >= 0.05"/yr, difference <= max(0.05"/yr, 20% of the host motion)).
+- **Motion S/N cut back to 8** (v3: 7), because the unTimely rescue now covers the
+  borderline sources the looser cut was letting through.
+
+### Training result (four fields, 400 deg², `out/training/tune_multi.csv`)
+| setting | recovered inside limits | unknown survivors per deg² |
+|---|---|---|
+| v3 cuts on DR4 | 58/66 (87.9%) | 1.32 |
+| v4: pm S/N 8 + unTimely S/N 5 + companions (chosen) | 59/66 (89.4%) | 1.24 |
+| looser: pm S/N 7 + unTimely S/N 5 | 60/66 (90.9%) | 1.50 |
+
+The gain is one or two objects out of 66, within the noise. The companion channel
+recovered no extra known objects on training (it keeps about one extra source per
+field). The remaining training misses: two near G~5 stars (not companions), two
+L dwarfs whose motion is still too weak, one W2 > 15.5 blend, one AllWISE flag.

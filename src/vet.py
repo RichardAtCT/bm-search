@@ -220,7 +220,7 @@ def auto_label(row, simbad: pd.DataFrame | None) -> tuple[str, str]:
     if bool(row.get("gaia_match")):
         notes.append(f"Gaia match G={row['gaia_g']:.2f}, plx={row['gaia_plx_mas']:.2f} mas")
     else:
-        notes.append("no Gaia DR3 counterpart")
+        notes.append("no Gaia counterpart")
     notes.append(f"W2={row['w2mpro']:.2f}, W1-W2={row['w1w2']:.2f}, mu={row['pm_arcsec_yr']:.3f}+/-"
                  f"{row['sig_pm_arcsec_yr']:.3f}\"/yr, H_W2={row['h_w2']:.2f}")
     notes.append(wiseview_link(row))

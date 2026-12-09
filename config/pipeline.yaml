@@ -5,9 +5,12 @@ archives:
   irsa_tap: https://irsa.ipac.caltech.edu/TAP
   catwise_table: catwise_2020
   gaia_tap: https://gea.esac.esa.int/tap-server/tap
-  gaia_table: gaiadr3.gaia_source
+  gaia_table: gaiadr4.gaia_source   # v4: Gaia DR4 (released 2026-12-02); was gaiadr3.gaia_source
+  gaia_cache_kind: gaia_dr4         # data/raw/<this>/; DR3 results stay in data/raw/gaia/
   simbad_tap: https://simbad.cfa.harvard.edu/simbad/sim-tap   # CDS mirror; simbad.cds.unistra.fr TAP returned 404 on 2026-12-08
   unwise_cutout: https://unwise.me/cutout_fits
+  # unTimely time-domain unWISE catalogue (Meisner+2023), not in any TAP service
+  untimely_url: https://portal.nersc.gov/project/cosmo/data/unwise/neo7/untimely-catalog
   ultracoolsheet_url: "https://zenodo.org/records/15802304/files/UltracoolSheet%20-%20Main.csv?download=1"
   # Schneider et al. 2026 Table: only published as the AJ machine-readable table.
   # Download it by hand from the article page and save it to this path
@@ -22,7 +25,7 @@ query:
 
 epochs:
   catwise_mjd: 57170.0       # ra_pm/dec_pm epoch (CatWISE2020 SIS)
-  gaia_jyear: 2016.0         # Gaia DR3 ref_epoch
+  gaia_jyear: 2017.5         # Gaia DR4 ref_epoch (checked by query 2026-12-09); DR3 was 2016.0
   ultracoolsheet_jyear: 2000.0  # ASSUMED epoch of ra_j2000_formula; verify (see CHANGELOG)
 
 crossmatch:
@@ -38,7 +41,7 @@ crossmatch:
 
 cuts:
   pm_min_arcsec_yr: 0.1
-  pm_snr_min: 7.0            # v3 (trained on dev+test+test2): was 8.0; see CHANGELOG
+  pm_snr_min: 8.0            # v4 (trained on dev+test+test2+test3 with the unTimely rescue): back to 8.0 (v3 7.0); see CHANGELOG
   # added in quadrature to each CatWISE motion component before computing S/N,
   # for the uncorrected per-tile systematic (Marocco+2021: typically <=40 mas/yr)
   pm_sys_floor_arcsec_yr: 0.0   # dev tuning (was 0.02): S/N>=8 and pm>=0.1 already guard; see CHANGELOG
@@ -62,6 +65,23 @@ cuts:
   chain_min_neighbours: 2
   chain_colour_tol_mag: 0.5  # neighbours count only if W1-W2 within this of the source's
   gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
+  gaia_skip_unreliable: true # v4: DR4 matches flagged unreliable_astrometry never reject
+  # v4 companion channel: inside a bright star's halo but moving with it -> kept
+  companion_host_pm_min_arcsec_yr: 0.05
+  companion_dpm_max_arcsec_yr: 0.05
+  companion_dpm_frac: 0.2
+  # v4 unTimely rescue: a source failing CatWISE's motion cuts passes if its
+  # unTimely motion is >= pm_min_arcsec_yr with S/N >= this, from >= ut_min_epochs epochs
+  ut_pm_snr_min: 5.0
+  ut_min_epochs: 8           # epoch-band detections (W1 + W2)
+
+untimely:
+  target_pm_min_arcsec_yr: 0.03   # re-measure sources CatWISE puts at >= this but below the cuts
+  cache_radius_arcsec: 12.0       # detections kept around every pre-filtered source
+  match_radius_arcsec: 3.0        # per epoch, from the position predicted by CatWISE
+  min_epochs: 6                   # fewer matched epoch-band detections -> no fit
+  bands: [1, 2]                   # W1 and W2 epochs (v4 training: W2 alone rescued 1 of 6 motion misses)
+  pos_floor_arcsec: 0.1           # added in quadrature to crowdsource dx/dy
 
 score:
   # recovery is measured on known L/T/Y dwarfs inside these limits

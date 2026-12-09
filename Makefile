@@ -6,9 +6,9 @@ export BM_DATA ?= data
 export BM_OUT ?= out
 export BM_FIELDS ?= config/fields.yaml
 
-.PHONY: all venv query crossmatch select truth vet report inject test demo propose-fields freeze-hashes
+.PHONY: all venv query crossmatch untimely select truth vet report inject test demo propose-fields freeze-hashes
 
-all: query crossmatch select truth vet report
+all: query crossmatch untimely select truth vet report
 
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -17,6 +17,8 @@ query:
 	$(PY) src/query_catwise.py --field $(FIELD)
 crossmatch:
 	$(PY) src/crossmatch_gaia.py --field $(FIELD)
+untimely:
+	$(PY) src/untimely_pm.py --field $(FIELD)
 select:
 	$(PY) src/select_candidates.py --field $(FIELD)
 truth:
