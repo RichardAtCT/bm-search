@@ -216,3 +216,12 @@ Run once with the frozen settings. No cut or code was changed after seeing these
   a threshold (colour, motion S/N, motion), and 2 are flag-driven (one fixed in v2, which recovered
   no further objects on test2 because no test2 object carried P/p flags).
 - No further change made. Any v3 needs Richard's decision, a new pre-registration and another unused field.
+
+## 2026-12-09 — version 3 begins (Richard's decision: train on the spent test fields, then test on a fresh one)
+
+- `test` and `test2` are now `role: dev` (training data). Their v1/v2 scores stand as recorded above;
+  they are no longer held out. Version 3 is tuned on dev + test + test2 (49 known inside limits) and
+  will be scored once on a new, unqueried field.
+- `prereg/thresholds.md` v2 is superseded; the pipeline counts as unfrozen until the v3 freeze.
+- New: `src/tune_multi.py` (training-set grid over several dev fields), and an optional
+  `bright_nb_max_g_minus_w2` for the halo cut (neighbour must be brighter in G than the source in W2).

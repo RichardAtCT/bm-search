@@ -65,6 +65,23 @@ def gaia_star_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
     return (good & (bright | blue)).to_numpy() | close
 
 
+def bright_nb_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
+    """True inside a bright Gaia star's halo (crossmatch_gaia.bright_neighbour).
+
+    With bright_nb_max_g_minus_w2 set, the neighbour must also be brighter in G than
+    the source is in W2 by more than that margin (G_nb - W2_src < value). A faint
+    host star next to a redder companion (e.g. a white dwarf with an L dwarf) then
+    no longer rejects the companion; ordinary stars are brighter still in W2 than in G.
+    """
+    ratio = df.get("bright_nb_ratio", pd.Series(np.nan, index=df.index)).to_numpy(float)
+    m = ratio < cuts.get("bright_nb_min_ratio", 0.0)
+    lim = cuts.get("bright_nb_max_g_minus_w2")
+    if lim is not None:
+        g = df.get("bright_nb_g", pd.Series(np.nan, index=df.index)).to_numpy(float)
+        m &= (g - df["w2mpro"].to_numpy(float)) < lim
+    return m
+
+
 def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
     """True for sources that pass every other cut but have >= chain_min_neighbours
     other such sources within chain_radius_arcsec.
@@ -121,8 +138,7 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
         "colour": pd.Series(np.where(np.isfinite(w1w2), w1w2 >= cuts["w1w2_min"], True), index=df.index),
         "gaia_star": pd.Series(~gaia_star_mask(df, cuts), index=df.index),
         # inside a bright Gaia star's halo (crossmatch_gaia.bright_neighbour); NaN = none
-        "bright_nb": pd.Series(~(df.get("bright_nb_ratio", pd.Series(np.nan, index=df.index)).to_numpy(float)
-                                 < cuts.get("bright_nb_min_ratio", 0.0)), index=df.index),
+        "bright_nb": pd.Series(~bright_nb_mask(df, cuts), index=df.index),
     }
     passes["chain"] = pd.Series(~chain_mask(df, passes, cuts), index=df.index)
     first = np.full(len(df), "", dtype=object)

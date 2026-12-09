@@ -17,13 +17,13 @@ fields:
     radius_deg: 5.642
     note: "b=+60.4, ecliptic lat +19.7; 32 known L/T/Y, 23 inside limits"
   test:
-    role: test
+    role: dev   # v1 held-out field; spent 2026-12-09 (9/12), now training data for v3 (Richard's decision)
     ra_deg: 6.315789
     dec_deg: -18.0
     radius_deg: 5.642
     note: "b=-79.1, ecliptic lat -19.0; 30 known L/T/Y, 24 inside limits"
   test2:
-    role: test
+    role: dev   # v2 held-out field; spent 2026-12-09 (14/19), now training data for v3 (Richard's decision)
     ra_deg: 213.559322
     dec_deg: 12.0
     radius_deg: 5.642
