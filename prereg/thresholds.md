@@ -1,6 +1,49 @@
-# Pre-registered thresholds (version 3)
+# Pre-registered thresholds (version 4)
 
 STATUS: FROZEN
+
+## Version 4: frozen 2026-12-09 ~14:55 UTC on Richard's approval ("Okay go with your plan": freeze v4, test once on three fresh fields)
+
+config/pipeline.yaml sha256: 422e3606407821633eb92ce1317e358e309378d373309d99981a8f20293a63fd
+config/fields.yaml sha256: c69076dae9a0c39f8c0f279de5729d7632cd956df6f2848bef21906baec8fbc0
+
+(These two lines are the ones the freeze check reads: it takes the first match in this file.)
+
+Trained on seven spent fields only (dev, test, test2, test3, test4, test5, test6; 700 deg²,
+114 known L/T/Y inside limits): 102/114 = 89.5% recovered, 1.49 unknown survivors per deg²
+(`out/training/tune_multi.csv`). The v3 cuts on the same data: 93/114 = 81.6%, 1.53 per deg².
+Two of the v4 rules (AllWISE halo flags clean; fast movers allowed nb = 3) were chosen after
+looking at the training misses, so the training figure is optimistic.
+
+Changes from version 3 (details and reasons in CHANGELOG.md, 2026-12-09 entries):
+
+| setting | v3 | v4 |
+|---|---|---|
+| Gaia catalogue | DR3 (J2016.0) | DR4 (J2017.5); matches flagged unreliable_astrometry never reject |
+| motion S/N | >= 7 | >= 8, or unTimely W1+W2 refit: motion >= 0.1"/yr at S/N >= 5 from >= 8 epoch-band detections |
+| cc_flags clean | `[0Pp]+` | `[0PpHh]+` |
+| blends | nb <= 2 | nb <= 2, or nb <= 3 when motion >= 0.5"/yr |
+| bright-star halo | reject | reject, unless the source moves with the star (kept, marked possible_companion) |
+
+Everything else is unchanged from version 3.
+
+Held-out fields, never queried before this freeze, chosen by the test2/test3 rule (richest
+unused grid fields with |b| > 30°, |ecliptic latitude| 9-29°, no overlap with dev or test-test6):
+
+| role | RA (deg) | Dec (deg) | radius (deg) | Galactic b | ecliptic lat |
+|---|---|---|---|---|---|
+| test7 | 225.763 | +12.0 | 5.642 | +55.7 | +28.0 |
+| test8 | 164.211 | -18.0 | 5.642 | +37.0 | -22.7 |
+| test9 | 183.051 | -12.0 | 5.642 | +49.7 | -9.8 |
+
+Each field is run once. What is reported, pooled over the three fields and per field:
+recovery of known L/T/Y inside the limits (W2 8.0-15.5, motion >= 0.1"/yr) in bins of W2
+brightness with 68% intervals; the overall fraction with its interval; false positives per deg²;
+the unlisted leads; every miss with its reason. Richard noted the 80% figure is arbitrary, so
+no single pass/fail number is set; the comparison of interest is v4 against the 72% (47/65)
+that frozen v3 reached on its six held-out fields.
+
+## Version 3 record (superseded)
 
 ## Version 3: frozen 2026-12-09 ~07:30 UTC on Richard's decision ("train on our two new tests and then try on another untouched bit of sky")
 
