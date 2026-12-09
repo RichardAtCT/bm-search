@@ -236,3 +236,21 @@ motion cuts trade ~0.5 extra unknowns per deg² for +2 known. Remaining training
 beside G ≈ 5 stars, an L0.5 at motion S/N 6.2, an L8.5 whose CatWISE motion is below 0.1″/yr.
 New held-out field `test3` (RA 54°, Dec +6°). About 63 untouched non-overlapping 100 deg² fields remain
 on the |b| > 36° grid (33 with ≥ 12 known inside the limits).
+
+## 2026-12-09 — version 3 test on `test3` (frozen at 9f0f82f; nothing changed after)
+
+- **Recovery inside limits: 13 / 17 = 76%. Below the 80% target: fail.**
+- Survivors: 169 (14 known, 155 unknown = 1.55 per deg²). Automatic labels: 107 leads, 18 image
+  artefacts, 15 to check, 9 bad astrometry, 5 known ultracool dwarfs in SIMBAD, 1 ordinary star
+  (proposed false positives 0.28 per deg²; none confirmed by eye). This field is at lower latitude
+  (b = −38°) than the training fields, and has more unknowns.
+- The four misses inside the limits:
+  - J035638.97+080722.1 (L7.5, W2 14.98): CatWISE motion 0.097″/yr, just under 0.1 (list: 0.106).
+  - WISEA J032838.73+015517.7 (L5 blue, W2 14.46): CatWISE splits it into several rows (nb = 3);
+    the rows fail the blend or W2 cuts.
+  - ULAS J032920.22+043024.5 (T5, W2 15.24): motion S/N 5.6 < 7.
+  - J033026.33+100315.0 (L2.5, W2 15.46): motion S/N 6.2 < 7.
+- **All three held-out runs (v1, v2, v3): 36 / 48 = 75%**, each between 74% and 76%. Training-field
+  scores (100%, then 92%) did not carry over. Descriptive only, not a re-score: across the same three
+  held-out runs, recovery among known objects with W2 ≤ 15.0 was 30/37 = 81%, and with W2 ≤ 14.5 it was
+  24/28 = 86%. Most misses are faint (W2 > 15), where CatWISE motions are too uncertain.
