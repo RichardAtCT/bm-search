@@ -32,14 +32,22 @@ GAIA_DR4_JYEAR = 2017.5  # ref_epoch checked in gaiadr4.gaia_source
 
 
 def tap(url: str, q: str, tries: int = 4) -> pd.DataFrame:
+    """Sync ADQL; accepts CSV or VOTable replies (Data Lab always answers in VOTable).
+    A reply with QUERY_STATUS=ERROR is not retried and raises, so a bad query cannot pass silently."""
+    from astropy.io.votable import parse_single_table
     for i in range(tries):
         try:
-            r = requests.post(url, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": q},
-                              timeout=90)
-            if r.ok and not r.text.lstrip().startswith("<"):
-                return pd.read_csv(io.StringIO(r.text))
+            r = requests.post(url, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv",
+                                         "RESPONSEFORMAT": "csv", "QUERY": q}, timeout=90)
         except requests.RequestException:
-            pass
+            time.sleep(2 * (i + 1))
+            continue
+        if r.ok and not r.text.lstrip().startswith("<"):
+            return pd.read_csv(io.StringIO(r.text))
+        if r.ok:
+            if 'value="ERROR"' in r.text:
+                raise RuntimeError(f"TAP error from {url}: {r.text[:300]}")
+            return parse_single_table(io.BytesIO(r.content)).to_table().to_pandas()
         time.sleep(2 * (i + 1))
     return pd.DataFrame()
 
@@ -80,9 +88,9 @@ def near_ir(ra, dec, pm_arcsec_yr):
     r = (2 + abs(pm_arcsec_yr) * 8) / 3600
     for name, q in (
         ("ukidss", f"SELECT ra, dec, japermag3 AS j, mergedclass AS cls FROM ukidss_dr11plus.lassource "
-                   f"WHERE q3c_radial_query(ra, dec, {ra}, {dec}, {r})"),
+                   f"WHERE q3c_radial_query(ra, dec, {ra}, {dec}, {r}) = 't'"),
         ("vhs", f"SELECT ra2000 AS ra, dec2000 AS dec, japermag3 AS j, mergedclass AS cls FROM vhs_dr5.vhs_cat_v3 "
-                f"WHERE q3c_radial_query(ra2000, dec2000, {ra}, {dec}, {r})"),
+                f"WHERE q3c_radial_query(ra2000, dec2000, {ra}, {dec}, {r}) = 't'"),
     ):
         d = tap(DL_TAP, q)
         if not d.empty:
