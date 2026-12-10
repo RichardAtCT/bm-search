@@ -221,6 +221,9 @@ def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict):
 def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
     df = add_derived(df, cuts)
     w1w2 = df["w1w2"].to_numpy(float)
+    cold = pd.Series(np.where(np.isfinite(w1w2), w1w2 >= cuts.get("w1w2_cold", np.inf), True), index=df.index) \
+        if cuts.get("w2_max_cold") is not None else pd.Series(False, index=df.index)
+    df["cold_channel"] = cold.to_numpy() & (df["w2mpro"].to_numpy(float) > cuts["w2_max"])
     rescued = pd.Series(untimely_rescue_mask(df, cuts), index=df.index)
     df["pm_rescued_untimely"] = rescued.to_numpy() & ~((df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"])
                                                        & (df["pm_snr"] >= cuts["pm_snr_min"])).to_numpy()
@@ -239,8 +242,10 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
                      & (df["pm_arcsec_yr"] >= cuts.get("fast_pm_arcsec_yr", np.inf))))
                  & (df["na"] <= cuts["max_na"]),
         # faint limit, plus a bright limit for saturated sources (bad astrometry)
-        "w2_limit": (df["w2mpro"] <= cuts["w2_max"]) & (df["w2mpro"] >= cuts.get("w2_min", -np.inf)),
-        "w2_snr": df["w2snr"] >= cuts["w2snr_min"],
+        # v5 cold channel: T-coloured sources (W1-W2 >= w1w2_cold or no W1) may go fainter
+        "w2_limit": ((df["w2mpro"] <= cuts["w2_max"]) | (cold & (df["w2mpro"] <= cuts.get("w2_max_cold", -np.inf))))
+                    & (df["w2mpro"] >= cuts.get("w2_min", -np.inf)),
+        "w2_snr": (df["w2snr"] >= cuts["w2snr_min"]) | (cold & (df["w2snr"] >= cuts.get("w2snr_min_cold", np.inf))),
         # v4: a source CatWISE measures too weakly can pass on its unTimely re-measurement
         "pm_min": (df["pm_arcsec_yr"] >= cuts["pm_min_arcsec_yr"]) | rescued,
         "pm_snr": (df["pm_snr"] >= cuts["pm_snr_min"]) | rescued,

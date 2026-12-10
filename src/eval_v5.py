@@ -20,12 +20,12 @@ import common as C
 from select_candidates import apply_cuts
 import truth as T
 
-V4 = {"split_merge_arcsec": 0.0}
+V4 = {"split_merge_arcsec": 0.0, "halo_mover_pm_min_arcsec_yr": None}
 VARIANTS = {"v4": V4, "v5": {}}
-for pm in [0.3, 0.5, 1.0]:
-    for snr in [10.0, 20.0]:
-        VARIANTS[f"halo_pm{pm}_snr{int(snr)}"] = {"halo_mover_pm_min_arcsec_yr": pm, "halo_mover_snr_min": snr,
-                                                  "halo_mover_dpm_min_arcsec_yr": 0.2}
+for w2c in [16.0, 16.5]:
+    for col in [0.8, 1.2]:
+        for snr in [5.0, 7.0]:
+            VARIANTS[f"cold_w2{w2c}_c{col}_snr{int(snr)}"] = {"w2_max_cold": w2c, "w1w2_cold": col, "w2snr_min_cold": snr}
 
 
 def load(name):
@@ -39,7 +39,7 @@ def load(name):
     if ut.exists():
         xm = xm.merge(pd.read_parquet(ut), on="source_id", how="left")
     # rows that can never survive any variant: fail the cheap per-row cuts at their loosest
-    loose = dict(cfg["cuts"], chain_radius_arcsec=0, split_merge_arcsec=0, pm_snr_min=5.0, w2_max=16.5,
+    loose = dict(cfg["cuts"], chain_radius_arcsec=0, split_merge_arcsec=0, pm_snr_min=5.0, w2_max=16.5, w2snr_min=4.0,
                  w1w2_min=0.0, max_nb=4, max_nb_fast=4)
     d = apply_cuts(xm.copy(), loose)
     keep = d[[c for c in d.columns if c.startswith("cut_") and c not in ("cut_bright_nb", "cut_gaia_star", "cut_flags")]].all(axis=1)
@@ -75,6 +75,13 @@ def main():
         pm = pd.to_numeric(k.limit_pm_arcsec_yr, errors="coerce")
         row = {"variant": v, "recovered": f"{int(rec.sum())}/{len(k)}", "recovery": round(rec.mean(), 4),
                "unknown_per_deg2": round(unk[unk.variant == v].unknown.sum() / (100 * len(names)), 3)}
+        # extra sample for the cold channel: known T/Y (or W1-W2 >= 0.8) with 15.5 < W2 <= 16.5, pm >= 0.1
+        ka = K[K.variant == v]
+        w2 = pd.to_numeric(ka.limit_w2_mag, errors="coerce")
+        pma = pd.to_numeric(ka.limit_pm_arcsec_yr, errors="coerce")
+        tcls = ka.spt_class.astype(str).isin(["T", "Y"]) if "spt_class" in ka else False
+        ext = (w2 > 15.5) & (w2 <= 16.5) & (pma >= 0.1) & tcls
+        row["faint_T_15.5-16.5"] = f"{int(ka.recovered.astype(bool)[ext].sum())}/{int(ext.sum())}"
         for lo, hi in [(0.1, 0.25), (0.25, 0.5), (0.5, 1.0), (1.0, 99)]:
             m = (pm >= lo) & (pm < hi)
             row[f"pm_{lo}-{hi}"] = f"{int(rec[m].sum())}/{int(m.sum())}"
