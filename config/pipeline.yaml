@@ -70,6 +70,9 @@ cuts:
   halo_mover_pm_min_arcsec_yr: 0.5   # v5: inside a bright-star halo, keep a mover this fast ...
   halo_mover_snr_min: 20.0           # ... at this CatWISE motion S/N ...
   halo_mover_dpm_min_arcsec_yr: 0.2  # ... whose motion differs from the star's Gaia motion by this much
+  w2_max_cold: 16.0          # v5 cold channel: sources with W1-W2 >= w1w2_cold (or no W1) may go to this W2 ...
+  w1w2_cold: 1.2
+  w2snr_min_cold: 7.0        # ... at this W2 S/N (training: +6 known inside limits, 12/198 fainter T dwarfs, +0.08 unknowns per deg2)
   gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
   gaia_skip_unreliable: true # v4: DR4 matches flagged unreliable_astrometry never reject
   # v4 companion channel: inside a bright star's halo but moving with it -> kept

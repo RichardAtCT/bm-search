@@ -34,7 +34,7 @@ propose-fields:
 
 # lines to paste into prereg/thresholds.md when freezing
 freeze-hashes:
-	@$(PY) -c "import hashlib; [print(f, 'sha256:', hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in ('config/pipeline.yaml', 'config/fields.yaml')]"
+	@$(PY) -c "import hashlib, os; fs = ['config/pipeline.yaml', 'config/fields.yaml'] + ([os.environ['BM_FIELDS']] if os.environ.get('BM_FIELDS', 'config/fields.yaml') != 'config/fields.yaml' else []); [print(f, 'sha256:', hashlib.sha256(open(f, 'rb').read()).hexdigest()) for f in fs]"
 
 test:
 	$(PY) -m pytest -q tests

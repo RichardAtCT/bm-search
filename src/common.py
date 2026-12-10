@@ -80,6 +80,12 @@ FREEZE_MARKER = "STATUS: FROZEN"
 FROZEN_FILES = ["config/pipeline.yaml", "config/fields.yaml"]
 
 
+def frozen_files() -> list[str]:
+    """FROZEN_FILES plus the active fields file (BM_FIELDS), when it is another file (v5)."""
+    active = os.environ.get("BM_FIELDS", "config/fields.yaml")
+    return FROZEN_FILES + ([active] if active not in FROZEN_FILES else [])
+
+
 def file_sha256(rel: str) -> str:
     return hashlib.sha256((REPO / rel).read_bytes()).hexdigest()
 
@@ -100,7 +106,7 @@ def prereg_is_frozen() -> tuple[bool, str]:
     text = path.read_text()
     if not re.search(rf"^{re.escape(FREEZE_MARKER)}\s*$", text, flags=re.M):
         return False, f"prereg/thresholds.md lacks a line reading exactly '{FREEZE_MARKER}'"
-    for rel in FROZEN_FILES:
+    for rel in frozen_files():
         m = re.search(rf"^{re.escape(rel)} sha256: ([0-9a-f]{{64}})\s*$", text, flags=re.M)
         if not m:
             return False, f"prereg/thresholds.md does not record '{rel} sha256: <hash>'"

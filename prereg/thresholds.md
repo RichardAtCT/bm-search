@@ -1,6 +1,6 @@
-# Pre-registered thresholds (version 4)
+# Pre-registered thresholds (version 4; version 5 is a draft, see prereg/v5-draft.md)
 
-STATUS: FROZEN
+STATUS (version 4, superseded by the version 5 draft in prereg/v5-draft.md): was frozen
 
 ## Version 4: frozen 2026-12-09 ~14:55 UTC on Richard's approval ("Okay go with your plan": freeze v4, test once on three fresh fields)
 

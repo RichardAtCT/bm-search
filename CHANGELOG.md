@@ -338,3 +338,17 @@ test7-test9 are now spent.
   tools/gaia_split_fill.py (dense Gaia tiles fetched in strips, cached under the original query).
 - Result: 721/895 = 81% known recovered over 7,994 deg2; 8,722 leads, 64 red point-like movers,
   7 with Gaia DR4 parallaxes (48-93 pc). See out/v4_survey/summary.md.
+
+## 2026-12-10: version 5 draft (not frozen), from the independent audit
+
+- All 90 earlier fields are now training data (config/fields_v5.yaml); test7-test9 marked spent
+  in config/fields.yaml. 12 held-out fields h01-h12 at 20 < |b| < 36 proposed by a fixed random
+  rule before any v5 tuning (tools/propose_v5_fields.py).
+- Chain cut counts objects (rows within 15") instead of rows: fast movers split by CatWISE were
+  deleted as chains (audit finding 1). Training: 861 -> 878 of 1,054.
+- Bright-star halo: fast movers (>= 0.5"/yr, S/N >= 20) with their own motion are kept. -> 886.
+- Cold channel: W1-W2 >= 1.2 to W2 16.0 at S/N >= 7. -> 892, plus 12 fainter T dwarfs.
+- Freeze check now also hashes the active fields file (BM_FIELDS).
+- Vetting rewritten (tools/vet_v5.py) and calibrated on known dwarfs; cold-lead triage with
+  LS DR10/NSC DR2/VHS (tools/triage_cold_leads.py). The v4 survey leads were re-vetted with both.
+- prereg/thresholds.md no longer reads FROZEN (v4 superseded); v5 plan in prereg/v5-draft.md.
