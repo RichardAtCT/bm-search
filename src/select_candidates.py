@@ -243,7 +243,7 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
                  & (df["na"] <= cuts["max_na"]),
         # faint limit, plus a bright limit for saturated sources (bad astrometry)
         # v5 cold channel: T-coloured sources (W1-W2 >= w1w2_cold or no W1) may go fainter
-        "w2_limit": ((df["w2mpro"] <= cuts["w2_max"]) | (cold & (df["w2mpro"] <= cuts.get("w2_max_cold", -np.inf))))
+        "w2_limit": ((df["w2mpro"] <= cuts["w2_max"]) | (cold & (df["w2mpro"] <= (cuts.get("w2_max_cold") or -np.inf))))
                     & (df["w2mpro"] >= cuts.get("w2_min", -np.inf)),
         "w2_snr": (df["w2snr"] >= cuts["w2snr_min"]) | (cold & (df["w2snr"] >= cuts.get("w2snr_min_cold", np.inf))),
         # v4: a source CatWISE measures too weakly can pass on its unTimely re-measurement

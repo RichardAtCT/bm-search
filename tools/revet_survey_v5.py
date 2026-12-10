@@ -45,9 +45,13 @@ def field_leads(f):
 def main():
     names = sys.argv[1:] or [f"s{i:02d}" for i in range(1, 81)]
     import os
-    merge_only = names == ["merge"]
-    if merge_only:
-        names = [f"s{i:02d}" for i in range(1, 81)]
+    merge_only = names[:1] == ["merge"]
+    dest = "out/v4_survey/leads_v5vet.csv"
+    if merge_only:  # "merge" (survey s01-s80) or "merge OUTDIR f1 f2 ..."
+        if len(names) > 2:
+            dest, names = f"{names[1]}/leads_v5vet.csv", names[2:]
+        else:
+            names = [f"s{i:02d}" for i in range(1, 81)]
     out = []
     for f in names:
         pf = f"out/{f}/leads_v5vet.csv"
@@ -66,7 +70,7 @@ def main():
     if not merge_only:
         return
     A = pd.concat(out, ignore_index=True)
-    A.to_csv("out/v4_survey/leads_v5vet.csv", index=False)
+    A.to_csv(dest, index=False)
     print(A.verdict.value_counts().to_string())
     print("objects (split rows merged):", (~A.split_secondary).sum(), "strong:", int(A.strong.sum()))
 

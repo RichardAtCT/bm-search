@@ -39,3 +39,16 @@ def test_halo_mover_kept_only_with_own_motion():
     slow = base_row(**halo, pmra_arcsec_yr=0.3, bright_nb_pmra_mas_yr=5.0, bright_nb_pmdec_mas_yr=0.0)
     out = apply_cuts(pd.DataFrame([fast, slow]), cuts)
     assert list(out["survivor"]) == [True, False]
+
+
+def test_cold_channel_off_with_none():
+    import pandas as pd
+    from select_candidates import apply_cuts
+    import common as C
+    cuts = dict(C.load_pipeline_config()["cuts"], w2_max_cold=None)
+    df = pd.DataFrame({"source_id": ["a"], "ra_deg": [10.0], "dec_deg": [0.0], "w1mpro": [17.5], "w2mpro": [15.8],
+                       "w1w2": [1.7], "w2snr": [12.0], "pmra_arcsec_yr": [0.3], "pmdec_arcsec_yr": [0.0],
+                       "sig_pmra_arcsec_yr": [0.02], "sig_pmdec_arcsec_yr": [0.02], "nb": [1], "na": [0],
+                       "ab_flags": ["00"], "cc_flags": ["0000"]})
+    out = apply_cuts(df, cuts)
+    assert not bool(out["cut_w2_limit"].iat[0])

@@ -15,7 +15,7 @@ Verdicts (calibrated on 116 recovered known T/Y dwarfs, out/training/cold_triage
   warm (L/M)          bluer than the above
   no deep coverage    outside LS DR10 and VHS
 nsc_motion_agrees: NSC DR2 motion matches CatWISE (independent optical confirmation).
-Usage: python tools/triage_cold_leads.py  (reads out/v4_survey/leads_v5vet.csv)
+Usage: python tools/triage_cold_leads.py [OUTDIR]  (reads OUTDIR/leads_v5vet.csv, default out/v4_survey)
 """
 import json
 import sys
@@ -134,7 +134,8 @@ def verdict(L, d):
 
 
 def main():
-    A = pd.read_csv("out/v4_survey/leads_v5vet.csv")
+    od = sys.argv[1] if len(sys.argv) > 1 else "out/v4_survey"
+    A = pd.read_csv(f"{od}/leads_v5vet.csv")
     T = A[(A.w1w2 >= 0.8) & ~A.split_secondary & ~A.verdict.isin(["side-detection", "galaxy"])].reset_index(drop=True)
     print(len(T), "T-like leads (objects) to triage", flush=True)
     batches = [T.iloc[i:i + 25] for i in range(0, len(T), 25)]
@@ -144,7 +145,7 @@ def main():
     D = [deep(L) for _, L in T.iterrows()]
     R = pd.DataFrame([verdict(L, d) for (_, L), d in zip(T.iterrows(), D)])
     T = pd.concat([T, R], axis=1)
-    T.to_csv("out/v4_survey/cold_leads_triage.csv", index=False)
+    T.to_csv(f"{od}/cold_leads_triage.csv", index=False)
     print(T.deep_verdict.value_counts().to_string())
     print(pd.crosstab(T.deep_verdict, T.nsc_motion_agrees.astype(str)))
 

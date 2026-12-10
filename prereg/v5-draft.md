@@ -1,4 +1,4 @@
-# Version 5: DRAFT, NOT FROZEN
+# Version 5: FROZEN 2026-12-10 (see prereg/thresholds.md)
 
 Written 2026-12-10 from the independent audit (Claude Doc "Brown dwarf search: independent audit").
 Nothing here has touched the proposed held-out fields: they have never been queried.
@@ -23,8 +23,8 @@ training figure is optimistic. A first chain fix that dropped extra rows was rej
 it removed a real T7.5 companion 9" from its L-dwarf primary (ULAS J1416+1348).
 
 The cold channel barely reaches the faint T dwarfs: CatWISE motions at W2 ~16 rarely reach
-S/N 8. Fitting unTimely motions for every colour-selected source (audit suggestion) is the
-real fix and is NOT in v5.
+S/N 8. Fitting unTimely motions for every colour-selected source (audit suggestion) was
+tried before the freeze and did not help (section below), so it is not in v5.
 
 ## Vetting changes (post-selection; never feed back into the cuts)
 
@@ -41,13 +41,18 @@ real fix and is NOT in v5.
   source not confirmed. On 116 recovered known T/Y: 90% kept as cold.
   `out/training/cold_triage_known.csv`.
 
-## Proposed held-out test (Richard to confirm before the freeze)
+## Held-out test (Richard approved 2026-12-10: "Freeze v5 and run h01-h12")
 
 Fields h01-h12 in `config/fields_v5.yaml`: 100 deg² each at 20 < |b| < 36 (whole circle at
 |b| >= 20), no overlap with any spent field, >= 15 deg from the Magellanic Clouds, picked in a
 fixed random order (seed 5, `tools/propose_v5_fields.py`), not richest-first. 84 known L/T/Y
 inside the v4 limits (counted, not looked at). Lower latitude means more stars and more
 crowding, so a lower recovery than on training is expected; that is part of what this tests.
+
+Procedure, per field: `query_catwise.py`, `crossmatch_gaia.py`, `untimely_pm.py` (main mode),
+`select_candidates.py`, `truth.py`, `vet.py`; then `tools/revet_survey_v5.py` (v5 vetting of the
+leads), `tools/heldout_v5.py` (pooled v5 and v4 scoring) and `tools/triage_cold_leads.py
+out/v5_heldout`. All run with `BM_FIELDS=config/fields_v5.yaml`.
 
 Run once, after the freeze: v5, and v4 (the same code with the three new selection settings off,
 which reproduces the v4 cuts), on h01-h12, so the
