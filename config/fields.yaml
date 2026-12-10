@@ -57,19 +57,19 @@ fields:
   # v4 held-out fields, chosen 2026-12-09 by the test2/test3 rule before any query
   # (richest unused grid fields, |b|>30, |ecliptic lat| 9-29, no overlap with dev/test-test6)
   test7:
-    role: test
+    role: dev   # v4 held-out field; spent 2026-12-09 (v4 run once), now v5 training data
     ra_deg: 225.763
     dec_deg: 12.0
     radius_deg: 5.642
     note: "v4 held-out field; b=+55.7, ecliptic lat +28.0"
   test8:
-    role: test
+    role: dev   # v4 held-out field; spent 2026-12-09 (v4 run once), now v5 training data
     ra_deg: 164.211
     dec_deg: -18.0
     radius_deg: 5.642
     note: "v4 held-out field; b=+37.0, ecliptic lat -22.7"
   test9:
-    role: test
+    role: dev   # v4 held-out field; spent 2026-12-09 (v4 run once), now v5 training data
     ra_deg: 183.051
     dec_deg: -12.0
     radius_deg: 5.642
