@@ -66,6 +66,7 @@ cuts:
   chain_radius_arcsec: 600.0
   chain_min_neighbours: 2
   chain_colour_tol_mag: 0.5  # neighbours count only if W1-W2 within this of the source's
+  split_merge_arcsec: 15.0   # v5: survivor rows within this of each other are one object for the chain count (CatWISE splits fast movers over up to ~15")
   gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
   gaia_skip_unreliable: true # v4: DR4 matches flagged unreliable_astrometry never reject
   # v4 companion channel: inside a bright star's halo but moving with it -> kept

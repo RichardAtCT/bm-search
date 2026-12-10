@@ -82,7 +82,28 @@ def bright_nb_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
     if lim is not None:
         g = df.get("bright_nb_g", pd.Series(np.nan, index=df.index)).to_numpy(float)
         m &= (g - df["w2mpro"].to_numpy(float)) < lim
-    return m & ~comoving_mask(df, cuts)
+    return m & ~comoving_mask(df, cuts) & ~halo_mover_mask(df, cuts)
+
+
+def halo_mover_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
+    """True for a fast, significant mover inside a halo whose motion is not the star's (v5).
+
+    Halo residuals and side-detections either share the bright star's motion or have a weak
+    one; a source moving >= halo_mover_pm_min_arcsec_yr at S/N >= halo_mover_snr_min, and
+    differing from the star's Gaia motion by >= halo_mover_dpm_min_arcsec_yr, is kept
+    (eps Indi B, 2MASS J1506+1321 and other nearby dwarfs were lost in halos).
+    Gaia motions are mas/yr, CatWISE arcsec/yr: converted explicitly.
+    """
+    pm_min = cuts.get("halo_mover_pm_min_arcsec_yr")
+    if pm_min is None:
+        return np.zeros(len(df), bool)
+    nra = C.mas_to_arcsec(df.get("bright_nb_pmra_mas_yr", pd.Series(np.nan, index=df.index)).to_numpy(float))
+    nde = C.mas_to_arcsec(df.get("bright_nb_pmdec_mas_yr", pd.Series(np.nan, index=df.index)).to_numpy(float))
+    dpm = np.hypot(df["pmra_arcsec_yr"].to_numpy(float) - np.nan_to_num(nra),
+                   df["pmdec_arcsec_yr"].to_numpy(float) - np.nan_to_num(nde))
+    return ((df["pm_arcsec_yr"].to_numpy(float) >= pm_min)
+            & (df["pm_snr"].to_numpy(float) >= cuts.get("halo_mover_snr_min", 0.0))
+            & (dpm >= cuts.get("halo_mover_dpm_min_arcsec_yr", 0.0)))
 
 
 def comoving_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
@@ -122,9 +143,34 @@ def untimely_rescue_mask(df: pd.DataFrame, cuts: dict) -> np.ndarray:
         return (pm >= cuts["pm_min_arcsec_yr"]) & (snr >= snr_min) & (n >= cuts.get("ut_min_epochs", 6))
 
 
-def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
-    """True for sources that pass every other cut but have >= chain_min_neighbours
-    other such sources within chain_radius_arcsec.
+def split_groups(ra_deg, dec_deg, radius_arcsec: float) -> np.ndarray:
+    """Group ids: rows within radius_arcsec of each other (friends of friends) are one object.
+
+    v5: CatWISE splits a fast mover into several rows a few arcsec apart (nb > 1). Those rows
+    are one object, not a chain of separate movers (audit finding 1).
+    """
+    n = len(ra_deg)
+    if n == 0 or not radius_arcsec:
+        return np.arange(n)
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    c = SkyCoord(np.asarray(ra_deg, float) * u.deg, np.asarray(dec_deg, float) * u.deg)
+    i, j, _, _ = c.search_around_sky(c, radius_arcsec * u.arcsec)
+    g = coo_matrix((np.ones(len(i)), (i, j)), shape=(n, n))
+    return connected_components(g, directed=False)[1]
+
+
+def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict):
+    """(chain, split_secondary) masks.
+
+    chain: True for sources that pass every other cut but have >= chain_min_neighbours
+    other such OBJECTS within chain_radius_arcsec. Rows within split_merge_arcsec of each
+    other count as one object (v5), so a fast mover split into several rows is not its
+    own chain.
+    split_secondary: True for every row of such a group except the one with the highest
+    W2 S/N, so one object gives one candidate (v5).
 
     On the dev field the main false-positive population was strings of very red
     (W1-W2 ~ 1.9) "movers" laid along a line over ~1 deg: residuals of a solar-system
@@ -133,29 +179,43 @@ def chain_mask(df: pd.DataFrame, passes: dict, cuts: dict) -> np.ndarray:
     """
     r = cuts.get("chain_radius_arcsec", 0)
     out = np.zeros(len(df), bool)
+    sec = np.zeros(len(df), bool)
     # catalogue-level fakes (inject.py) have no positions: the spatial cut does not apply
-    if not r or "ra_deg" not in df or "dec_deg" not in df:
-        return out
+    if "ra_deg" not in df or "dec_deg" not in df:
+        return out, sec
     ok = np.ones(len(df), bool)
     for name, v in passes.items():
         ok &= pd.Series(v).fillna(False).to_numpy(bool)
     s = np.where(ok)[0]
     if len(s) < 2:
-        return out
+        return out, sec
+    ra = df["ra_deg"].to_numpy(float)[s]
+    dec = df["dec_deg"].to_numpy(float)[s]
+    grp = split_groups(ra, dec, cuts.get("split_merge_arcsec", 0))
+    if cuts.get("split_merge_arcsec", 0):
+        snr = df["w2snr"].to_numpy(float)[s] if "w2snr" in df else np.zeros(len(s))
+        order = np.lexsort((-np.nan_to_num(snr, nan=-1), grp))
+        first = np.ones(len(s), bool)
+        first[order[1:]] = grp[order[1:]] != grp[order[:-1]]
+        sec[s[~first]] = True
+    if not r:
+        return out, sec
     from astropy.coordinates import SkyCoord
     import astropy.units as u
-    c = SkyCoord(df["ra_deg"].to_numpy(float)[s] * u.deg, df["dec_deg"].to_numpy(float)[s] * u.deg)
+    c = SkyCoord(ra * u.deg, dec * u.deg)
     i, j, _, _ = c.search_around_sky(c, r * u.arcsec)
-    keep = i != j
+    keep = grp[i] != grp[j]
     # trail members share a colour; a real dwarf that happens to lie on a trail does not
     tol = cuts.get("chain_colour_tol_mag")
     if tol is not None:
         col = df["w1w2"].to_numpy(float)[s]
         dc = np.abs(col[i] - col[j])
         keep &= np.where(np.isfinite(dc), dc <= tol, True)
-    n = np.bincount(i[keep], minlength=len(s))
+    # count distinct neighbouring objects (groups), not rows
+    pairs = np.unique(np.stack([i[keep], grp[j[keep]]], axis=1), axis=0) if keep.any() else np.empty((0, 2), int)
+    n = np.bincount(pairs[:, 0], minlength=len(s)) if len(pairs) else np.zeros(len(s), int)
     out[s[n >= cuts["chain_min_neighbours"]]] = True
-    return out
+    return out, sec
 
 
 def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
@@ -190,7 +250,12 @@ def apply_cuts(df: pd.DataFrame, cuts: dict) -> pd.DataFrame:
         # inside a bright Gaia star's halo (crossmatch_gaia.bright_neighbour); NaN = none
         "bright_nb": pd.Series(~bright_nb_mask(df, cuts), index=df.index),
     }
-    passes["chain"] = pd.Series(~chain_mask(df, passes, cuts), index=df.index)
+    chain, secondary = chain_mask(df, passes, cuts)
+    passes["chain"] = pd.Series(~chain, index=df.index)
+    # v5: rows of one split object are all kept (a real wide companion within the merge
+    # radius, e.g. ULAS J1416+1348 9" from SDSS J1416+1348, must not be dropped); they are
+    # flagged so reports can count objects rather than rows
+    df["split_secondary"] = secondary
     first = np.full(len(df), "", dtype=object)
     allpass = np.ones(len(df), bool)
     for name in CUT_ORDER:
