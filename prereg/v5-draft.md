@@ -49,7 +49,8 @@ fixed random order (seed 5, `tools/propose_v5_fields.py`), not richest-first. 84
 inside the v4 limits (counted, not looked at). Lower latitude means more stars and more
 crowding, so a lower recovery than on training is expected; that is part of what this tests.
 
-Run once, after the freeze: frozen v5 AND frozen v4 (e9f6a73, unchanged) on h01-h12, so the
+Run once, after the freeze: v5, and v4 (the same code with the three new selection settings off,
+which reproduces the v4 cuts), on h01-h12, so the
 two versions are compared on the same fresh sky.
 
 Reported (no pass/fail number; Richard 2026-12-09: the 80% target was arbitrary):
