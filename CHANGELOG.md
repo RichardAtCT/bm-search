@@ -329,3 +329,12 @@ test7 12/15, test8 15/15, test9 11/15: **38/45 = 84%** (68% interval 78-89%), ag
 8/10). False positives 0.33 per deg² (v3: 0.06-0.28). Two of the seven misses are a pair of
 real L dwarfs 8' apart removed by the chain cut. Details: `out/v4_heldout/summary.md`.
 test7-test9 are now spent.
+
+## 2026-12-10: v4 survey over 80 fresh fields (frozen v4 unchanged)
+
+- Preregistered in prereg/v4-survey.md (fields config/fields_survey.yaml) before any query; ran
+  frozen v4 (e9f6a73) on all 80 fields. No cut or selection code changed.
+- Added post-selection tools only: tools/vet_survey_leads.py (lead vetting), tools/survey_summary.py,
+  tools/gaia_split_fill.py (dense Gaia tiles fetched in strips, cached under the original query).
+- Result: 721/895 = 81% known recovered over 7,994 deg2; 8,722 leads, 64 red point-like movers,
+  7 with Gaia DR4 parallaxes (48-93 pc). See out/v4_survey/summary.md.
