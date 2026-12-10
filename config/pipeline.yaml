@@ -75,6 +75,7 @@ cuts:
   halo_mover_dpm_min_arcsec_yr: 0.2  # ... whose motion differs from the star's Gaia motion by this much
   w2_max_cold: 16.0          # v5 cold channel: sources with W1-W2 >= w1w2_cold (or no W1) may go to this W2 ...
   w1w2_cold: 1.2
+  use_red_query: false       # v5 trial (query.red + untimely.red): not adopted, see prereg/v5-draft.md
   w2snr_min_cold: 7.0        # ... at this W2 S/N (training: +6 known inside limits, 12/198 fainter T dwarfs, +0.08 unknowns per deg2)
   gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
   gaia_skip_unreliable: true # v4: DR4 matches flagged unreliable_astrometry never reject
@@ -99,7 +100,7 @@ untimely:
     w1w2_min: 0.8                 # or W1 missing
     w2snr_min: 4.0
     bands: [2]                    # cold sources are faint in W1
-    cache_radius_arcsec: 10.0     # one cache file per coadd tile (data/raw/untimely_red/)
+    cache_radius_arcsec: 6.0      # one cache file per coadd tile (data/raw/untimely_red/); field "test" was cached at 10"
     min_epochs: 6
 
 score:

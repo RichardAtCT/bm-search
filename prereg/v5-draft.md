@@ -60,8 +60,36 @@ Reported (no pass/fail number; Richard 2026-12-09: the 80% target was arbitrary)
 - the vetting pass rate on the recovered known dwarfs of the held-out fields;
 - every miss with its reason.
 
+## Tried and not adopted: unTimely motions for every red source (2026-12-10)
+
+Richard asked to try this before the freeze. 139 of the 198 faint known T dwarfs
+(W2 15.5-16.5, motion >= 0.1"/yr) never reach the cuts, because the CatWISE query keeps
+only motion S/N >= 3. So a second CatWISE query took every red source (W1-W2 >= 0.8 or no
+W1, W2 <= 16.5) with no motion condition (`query_catwise.py --red`, about 60,000 per
+field), matched them to Gaia, and fitted a motion to their unTimely W2 epochs
+(`untimely_pm.py --red`).
+
+Checked on the three training fields with the most faint known T dwarfs (test, s13,
+s45: 20 such dwarfs, 175,000 red sources; `tools/check_untimely_red.py`,
+`out/training/untimely_red_check.csv`):
+
+| motion S/N at least | known faint T passing, unTimely motion | same, CatWISE motion | cold red sources (W2 15.5-16.5) passing, unTimely |
+|---|---|---|---|
+| 3 | 9/20 | 9/20 | 423 of 21,069 |
+| 4 | 3/20 | 7/20 | 74 |
+| 5 | 3/20 | 6/20 | 28 |
+
+At W2 around 16 the single-epoch unTimely positions are too noisy: the unTimely motion
+is no more precise than CatWISE's (which is fitted to the same WISE images). It would
+not raise faint-T recovery at any false-positive rate worth having, so the full 90-field
+run was stopped and **the v5 cuts are unchanged** (`cuts.use_red_query` stays false).
+The code stays in the repository, switched off. Reaching faint slow T dwarfs needs
+astrometry from outside WISE (Legacy Surveys, VHS/UKIDSS, NSC, Euclid), which v5 uses
+only at the vetting stage (cold triage).
+
 ## Not done in v5 (from the audit's list)
 
-Transplant test of position-dependent losses; unTimely as the primary motion; SPHEREx spectra;
+Transplant test of position-dependent losses; unTimely as the primary motion (tested
+for red sources, see above, and not adopted); SPHEREx spectra;
 Euclid; the companion search around nearby Gaia stars; wider novelty lists (VizieR was down);
 moving data/raw to durable storage. These remain next steps.

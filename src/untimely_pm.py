@@ -96,7 +96,10 @@ def cached_tile_red(base: str, tile: str, files: list[str], anchors: pd.DataFram
         if len(cat) and len(anchors):
             cd = SkyCoord(cat["ra"].to_numpy() * u.deg, cat["dec"].to_numpy() * u.deg)
             i_det, _, _, _ = ca.search_around_sky(cd, radius_arcsec * u.arcsec)
-            parts.append(cat.iloc[np.unique(i_det)])
+            # lean cache (disk): position in float64, the rest float32
+            parts.append(cat.iloc[np.unique(i_det)][["ra", "dec", "dx", "dy", "flux", "flags_unwise", "mjd", "band"]]
+                         .astype({"dx": "float32", "dy": "float32", "flux": "float32",
+                                  "flags_unwise": "float32", "band": "int8"}))
     out = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=KEEP_COLS + ["band"])
     out.to_parquet(pq, index=False)
     meta.write_text(json.dumps({

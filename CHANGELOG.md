@@ -352,3 +352,13 @@ test7-test9 are now spent.
 - Vetting rewritten (tools/vet_v5.py) and calibrated on known dwarfs; cold-lead triage with
   LS DR10/NSC DR2/VHS (tools/triage_cold_leads.py). The v4 survey leads were re-vetted with both.
 - prereg/thresholds.md no longer reads FROZEN (v4 superseded); v5 plan in prereg/v5-draft.md.
+
+## 2026-12-10: v5 draft: unTimely motions for every red source, tried and not adopted
+
+Richard chose to try this before freezing v5. New `query_catwise.py --red` (red sources
+to W2 16.5 with no motion pre-filter), `crossmatch_gaia.py --red` and
+`untimely_pm.py --red` (W2 epoch motions, one lean cache file per coadd tile in
+data/raw/untimely_red/). On the three fields richest in faint known T dwarfs, unTimely
+motions passed 3/20 of them at S/N 5, against 6/20 for CatWISE motions. Not adopted;
+the 90-field run was stopped after 9 queried and 3 fitted fields. Off by
+`cuts.use_red_query: false`; v5 selection unchanged. Details in prereg/v5-draft.md.
