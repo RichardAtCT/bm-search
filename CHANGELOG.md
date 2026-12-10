@@ -362,3 +362,13 @@ data/raw/untimely_red/). On the three fields richest in faint known T dwarfs, un
 motions passed 3/20 of them at S/N 5, against 6/20 for CatWISE motions. Not adopted;
 the 90-field run was stopped after 9 queried and 3 fitted fields. Off by
 `cuts.use_red_query: false`; v5 selection unchanged. Details in prereg/v5-draft.md.
+
+## 2026-12-10: version 5 held-out result (frozen 49fa509, nothing changed after the freeze)
+
+v5 and v4 run once on h01-h12. Recovery inside the limits: v5 70/84 = 83% (68%: 79-87%),
+v4 69/84 = 82%. Cold channel 1/9 T/Y at W2 15.5-16.0. Unknowns 1.75 (v5) vs 1.55 (v4) per deg².
+Misses: halo 5, chain 4, pre-filter 3, blend 2 (all L dwarfs). One strong lead,
+J044322.24-083802.0 (Gaia DR4 plx 25.0 +/- 2.4 mas). h01-h12 are now spent.
+Operational: h07's Gaia tiles filled with tools/gaia_split_fill.py (same rows, original query
+text); oldest 6 GB of the spent fields' unTimely cache deleted for disk space (re-downloadable);
+survey cuts.parquet files deleted (regenerable). Details: out/v5_heldout/summary.md.

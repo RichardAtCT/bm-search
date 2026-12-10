@@ -8,3 +8,4 @@ out/*.png
 prefetch_*/
 logs/
 out/s[0-9][0-9]/cutouts/
+out/h[0-9][0-9]/cutouts/
