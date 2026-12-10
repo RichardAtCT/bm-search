@@ -1,4 +1,23 @@
-# Pre-registered thresholds (version 4; version 5 is a draft, see prereg/v5-draft.md)
+# Pre-registered thresholds (version 5)
+
+STATUS: FROZEN
+
+## Version 5: frozen 2026-12-10 ~11:50 UTC on Richard's approval (decision card: "Freeze v5 and run h01-h12")
+
+config/pipeline.yaml sha256: 8ffa1c1a85299629e3089599639df8e92c01eed2f67deb6b479ee4a215652d1d
+config/fields.yaml sha256: c358997ea0a7c80286932ce0a710f750eb9be6a9340ea4302bcb0a0b9a2914d9
+config/fields_v5.yaml sha256: 4906f8f7167085f687b580e0665414daa6129724c0f28dfc2da05720d492275d
+
+(The freeze check reads the first match of each line in this file: these are the version 5 lines.)
+
+Cuts: config/pipeline.yaml at commit 821c3e7 (v5: chain counts objects, halo exemption for fast
+movers, cold channel W1-W2 >= 1.2 or no W1 to W2 16.0 at W2 S/N >= 7; red-source unTimely
+trial off). Training on 90 spent fields: 892/1,054 inside the limits (v4 cuts 861).
+Held-out fields h01-h12 in config/fields_v5.yaml, never queried before this freeze.
+What is reported, the procedure and the v4 comparison: prereg/v5-draft.md. No pass/fail number.
+After this point, any change that affects the h01-h12 run goes in CHANGELOG.md with the reason.
+
+---
 
 STATUS (version 4, superseded by the version 5 draft in prereg/v5-draft.md): was frozen
 
