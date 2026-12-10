@@ -15,7 +15,7 @@ as a new brown dwarf.
 | `rnaas_note_draft.md` | text of the note as drafted |
 | `method_summary.md` | how the pipeline works, how it was tested, and its known limits |
 | `bm-search-code-acf8b1c.tar.gz` | snapshot of the code, configs, preregistrations, changelog and pooled outputs at commit acf8b1c (no raw archive data) |
-| `scripts/novelty.py`, `scripts/moca_refs.py` | the novelty check used for `candidates.csv` (SIMBAD, UltracoolSheet, Schneider+2026, MOCAdb) |
+| `scripts/novelty.py`, `scripts/moca_refs.py` | the novelty check used for `candidates.csv` (SIMBAD, UltracoolSheet, Schneider+2026, MOCAdb, VizieR) |
 | `.zenodo.json` | upload metadata (draft) |
 
 ## `candidates.csv` columns
@@ -38,9 +38,9 @@ as a new brown dwarf.
 | simbad_match_10arcsec | | SIMBAD objects within 10″ (CfA mirror, 2026-12-10); blank = none |
 | ucs_or_byw_match_10arcsec | | UltracoolSheet v2.1.0 (10″) or Schneider et al. 2026 Table 1 (3″) match; blank = none |
 | mocadb_name, mocadb_spt, mocadb_spt_ref, mocadb_refs | | MOCAdb match within 10″, its adopted spectral type (QUAL grade as given by MOCAdb) and references |
-| prior_listing | | summary: `Gagne+2026 SPHEREx`, `Carnero Rosell+2019 photometric`, `Brooks+2024`, `Karpov+2025`, `in MOCAdb, other` or `none found` |
+| prior_listing | | summary: `Gagne+2026 SPHEREx`, `Carnero Rosell+2019 photometric`, `Dal Ponte+2023 DES Y6 photometric`, `Theissen+2017 LaTE-MoVeRS`, `Brooks+2024`, `Karpov+2025`, `in MOCAdb, other` or `none found` |
 | vizier13_label_v4 | | earlier check of v4 candidates against 13 VizieR brown dwarf tables (v4 sample only) |
+| vizier_matches | | matches in 183 VizieR ultracool-dwarf catalogues (CfA mirror, 2026-12-10, 10″ + 15 yr of motion), with separation and photometric type where given |
 | note | | flags, e.g. T-like colour or likely blend |
 
-VizieR was unreachable on 2026-12-10, so `prior_listing = none found` means "not in the
-lists above", not "new".
+`prior_listing = none found` means "not in the lists above", not "new".
