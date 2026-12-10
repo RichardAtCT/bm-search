@@ -1,0 +1,11 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+TVLM 262-47735,UltracoolSheet,L0,149.265,44.9977,12.954,0.226086,True,1491p454_b0-000640,12.965999603271484,0.2642741541314194,0.2590007781982422,flags;bright_nb,artefact/contamination flag set (ab_flags or cc_flags)
+SDSS J101742.51+431057.9,UltracoolSheet,L0.9,154.427,43.1823,13.68,0.131752,True,1539p439_b0-000962,13.675999641418457,0.15310429855554206,0.26800060272216797,bright_nb,inside the halo of a bright Gaia star
+HD 89744B,UltracoolSheet,L0.5,155.561,41.2401,12.938,0.184176,True,,,,,,no CatWISE2020 detection within the search radius
+SDSS J102600.06+395509.6,UltracoolSheet,L0,156.5,39.9198,14.64,0.215175,True,1567p393_b0-001996,14.656000137329102,0.21932509380851842,0.22499942779541016,chain,one of a chain of nearby movers (solar-system trail or streak)
+SDSS J095916.66+364157.6,UltracoolSheet,L0,149.82,36.6993,14.206,0.0484257,False,1492p363_b0-001540,14.204999923706055,0.07045278010336153,0.2709999084472656,pm_min;pm_snr,CatWISE motion below the cut
+SDSS J100912.71+461056.2,UltracoolSheet,L0,152.303,46.1823,15.281,0.0578705,False,1512p454_b0-003173,15.281999588012695,0.05642498670810596,0.21200084686279297,pm_min;pm_snr,CatWISE motion below the cut
+SDSS J103428.24+414000.7,UltracoolSheet,L0,158.618,41.6671,14.675,0.0832406,False,1577p424_b0-002040,14.675999641418457,0.08033724145965708,0.2560005187988281,pm_min;pm_snr,CatWISE motion below the cut
+J094632.38+385726.2,BackyardWorlds2026,T7,146.635,38.9573,16.421,0.160722,False,,,,,,CatWISE motion S/N 2.7 < pre-filter 3.0
+J094943.90+382751.5,BackyardWorlds2026,L5,147.433,38.4643,15.063,0.0833881,False,1477p378_b0-003042,15.048999786376953,0.08280025721493682,0.32900047302246094,pm_min;pm_snr,CatWISE motion below the cut
+J100820.54+402132.2,BackyardWorlds2026,T1,152.086,40.3589,15.707,0.169025,False,1523p408_b0-007823,15.689000129699707,0.12654297323284194,0.6059999465942383,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

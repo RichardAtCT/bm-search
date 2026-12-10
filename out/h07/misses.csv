@@ -1,0 +1,8 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J204246.84-011129.0,BackyardWorlds2026,L4.5,310.695,-1.19139,15.183,0.152036,True,,,,,,W1-W2 0.06 < pre-filter 0.1
+J204832.98-034851.9,BackyardWorlds2026,L3,312.137,-3.81442,14.955,0.149781,True,3113m046_b0-026164,15.645000457763672,0.32097844562404937,0.5349998474121094,blend;w2_limit,blended fit (nb>1 or na>0)
+SDSS J205755.92-005006.7,UltracoolSheet,M9.3,314.483,-0.835399,13.296,0.0734697,False,3146m016_b0-002309,13.29699993133545,0.06749040331152985,0.21399974822998047,pm_min,CatWISE motion below the cut
+PSO J316.5156+04.1173,UltracoolSheet,L6 (blue) FLD-G,316.516,4.11717,14.444,0.0553624,False,3159p045_b0-006294,14.425999641418457,0.09101938384777727,0.36100006103515625,pm_min,CatWISE motion below the cut
+ULAS J211317.05+001840.7,UltracoolSheet,T4.6,318.321,0.312512,16.197,0.0744043,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J211616.26-010124.3,UltracoolSheet,T6,319.067,-1.0237,16.242,0.161245,False,,,,,,CatWISE motion S/N 2.3 < pre-filter 3.0
+SDSS J211846.77-001044.6,UltracoolSheet,L2.2:,319.695,-0.178925,14.697,0.0686003,False,3191p000_b0-005236,14.708000183105469,0.07649287933565525,0.13700008392333984,pm_min;pm_snr,CatWISE motion below the cut

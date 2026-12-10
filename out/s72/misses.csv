@@ -1,0 +1,15 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+ULAS J013243.81+055232.2,UltracoolSheet,L5,23.1828,5.87568,13.958,0.148762,True,0227p060_b0-001294,13.963000297546387,0.16835494855453867,0.2760000228881836,chain,one of a chain of nearby movers (solar-system trail or streak)
+PSO J023.8557+02.0884,UltracoolSheet,L9.5,23.8559,2.08781,13.907,0.475422,True,0242p015_b0-001400,14.079999923706055,0.4477073834545336,0.3950004577636719,chain,one of a chain of nearby movers (solar-system trail or streak)
+ULAS J013619.79+071737.9,UltracoolSheet,L4:,24.0829,7.29374,15.469,0.104809,True,0244p075_b0-005509,15.5,0.12182896210770182,0.3660001754760742,pm_snr,CatWISE motion S/N below the cut
+SIMP J013656.5+093347.3,UltracoolSheet,T2.5,24.2411,9.56303,11.001,1.23831,True,0245p090_b0-000624,12.482999801635742,1.6092229698008675,1.0760002136230469,chain,one of a chain of nearby movers (solar-system trail or streak)
+ULAS J012252.58+043735.3,UltracoolSheet,T2.5,20.7191,4.62653,16.334,0.152971,False,,,,,,CatWISE motion S/N 2.4 < pre-filter 3.0
+ULAS J012855.07+063357.0,UltracoolSheet,T6,22.2294,6.5658,,,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J012906.88+011350.4,UltracoolSheet,L6,22.2787,1.23069,15.115,0.0326497,False,,,,,,CatWISE motion S/N 2.1 < pre-filter 3.0
+ULAS J013017.79+080453.9,UltracoolSheet,T6,22.5747,8.08053,15.947,0.0420595,False,,,,,,no CatWISE2020 detection within the search radius
+2MASS J01340281+0508125,UltracoolSheet,L1,23.5117,5.13692,14.002,0.042638,False,0227p045_b0-001293,14.01099967956543,0.03580993322946279,0.25300025939941406,pm_min;pm_snr,CatWISE motion below the cut
+ULAS J013939.77+004813.8,UltracoolSheet,T7.5,24.9157,0.803842,16.267,0.1,False,,,,,,CatWISE motion S/N 0.9 < pre-filter 3.0
+2MASS J01412651+1001339,UltracoolSheet,L5,25.3605,10.0262,14.552,0.0126491,False,,,,,,CatWISE motion S/N 1.9 < pre-filter 3.0
+ULAS J014443.27+014741.0,UltracoolSheet,T3.9,26.1799,1.79444,15.964,0.244131,False,0257p015_b0-025085,16.034000396728516,0.22399567423270936,1.595998764038086,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J014622.57+040639.2,BackyardWorlds2026,T8,26.594,4.11089,16.279,0.251545,False,,,,,,CatWISE motion S/N 2.6 < pre-filter 3.0
+J015011.40+082336.9,BackyardWorlds2026,L9.5,27.5475,8.39358,15.793,0.161834,False,0275p090_b0-010070,15.776000022888184,0.30722366237710763,0.49499988555908203,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"

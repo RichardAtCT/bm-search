@@ -1,0 +1,5 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+eps Indi B,UltracoolSheet,T1,331.075,-56.7933,9.492,4.68417,True,3323m576_b0-000340,10.74899959564209,1.1292132265894825,1.2150001525878906,bright_nb,inside the halo of a bright Gaia star
+J220406.94-633655.7,BackyardWorlds2026,T1.5,331.029,-63.6155,15.132,0.1772,True,3302m637_b0-007809,15.126999855041504,0.10469847972517418,0.8340005874633789,pm_snr,CatWISE motion S/N below the cut
+2MASS J21574904-5534420,UltracoolSheet,L0::,329.455,-55.5784,12.435,0.0506685,False,3306m561_b0-000720,12.435999870300293,0.08832371265939558,0.2560005187988281,pm_min,CatWISE motion below the cut
+J225108.29-642528.3,BackyardWorlds2026,L4.5,342.785,-64.4245,15.508,0.252249,False,3425m652_b0-006521,15.54800033569336,0.295264669345133,0.12099933624267578,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"

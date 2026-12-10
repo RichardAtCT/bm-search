@@ -44,7 +44,9 @@ def plot_recovery(known: pd.DataFrame, col: str, edges, xlabel: str, path, limit
         x = np.array([iv.mid for iv in t[col]])
         f = np.where(t["n"] > 0, t["recovered"] / t["n"].clip(lower=1), np.nan)
         lo_hi = np.array([wilson(int(r), int(n)) for r, n in zip(t["recovered"], t["n"])])
-        ax.errorbar(x, f, yerr=[f - lo_hi[:, 0], lo_hi[:, 1] - f], fmt=mk + "-", ms=4, capsize=2, label=lab)
+        # clip: at f = 0 or 1 the Wilson bound can sit a rounding error on the wrong side
+        yerr = np.clip([f - lo_hi[:, 0], lo_hi[:, 1] - f], 0, None)
+        ax.errorbar(x, f, yerr=yerr, fmt=mk + "-", ms=4, capsize=2, label=lab)
     if limit is not None:
         ax.axvline(limit, color="0.5", ls=":", lw=1)
     if logx:

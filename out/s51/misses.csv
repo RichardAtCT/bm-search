@@ -1,0 +1,6 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+WISEA J014535.23-031412.9,UltracoolSheet,L9,26.3967,-3.23705,13.623,0.112009,True,0257m031_b0-001068,13.619000434875488,0.13397841235064584,0.5489997863769531,bright_nb,inside the halo of a bright Gaia star
+ULAS J020336.94-010231.1,UltracoolSheet,T5,30.9037,-1.04234,16.604,0.33541,False,0302m016_b0-034285,16.735000610351562,0.3221453988887153,1.2479991912841797,w2_limit;w2_snr;pm_snr;bright_nb,"W2 outside the limits (fainter than the cut, or saturated)"
+SDSS J020551.36-075925.0,UltracoolSheet,L2,31.4642,-7.99034,13.698,0.0201246,False,0320m076_b0-000913,13.699999809265137,0.06316650653188374,0.3150005340576172,pm_min,CatWISE motion below the cut
+J015403.68-050955.4,BackyardWorlds2026,L7.5,28.5153,-5.16539,15.333,0.0700361,False,0288m046_b0-004411,15.357000350952148,0.07955561753162009,0.3409996032714844,pm_min;pm_snr,CatWISE motion below the cut
+J015606.89-075702.3,BackyardWorlds2026,T6.5,29.0287,-7.95064,15.879,0.171644,False,,,,,,CatWISE motion S/N 2.4 < pre-filter 3.0

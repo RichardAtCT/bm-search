@@ -1,0 +1,8 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J123553.37+794243.0,BackyardWorlds2026,L3.5,188.972,79.7119,14.595,0.124497,True,1925p802_b0-002987,14.597000122070312,0.11619309138408297,0.319000244140625,bright_nb,inside the halo of a bright Gaia star
+J111231.78+741228.8,BackyardWorlds2026,T2.5,168.132,74.208,16.015,0.251784,False,1694p742_b0-017132,16.020999908447266,0.2256675732683083,0.9190006256103516,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J113454.18+800919.4,BackyardWorlds2026,L7,173.726,80.1554,14.257,0.0617272,False,1757p802_b0-002701,14.256999969482422,0.06759110296834868,0.4890003204345703,pm_min;pm_snr,CatWISE motion below the cut
+J114556.13+772416.8,BackyardWorlds2026,L3.5,176.484,77.4047,15.671,0.13771,False,1735p772_b0-007108,15.670999526977539,0.14640501309024495,0.26400089263916016,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J120706.24+762326.8,BackyardWorlds2026,L3,181.776,76.3908,16.332,0.260084,False,1800p757_b0-013825,16.351999282836914,0.28109776915806295,0.23200035095214844,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J130529.87+754856.7,BackyardWorlds2026,T9,196.374,75.8157,16.758,0.601961,False,1974p757_b0-070645,16.80299949645996,0.5073137397242761,3.3600006103515625,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J131835.69+761259.7,BackyardWorlds2026,T1.5,199.649,76.2166,15.652,0.111397,False,1974p757_b0-008995,15.65999984741211,0.11977388274688963,0.6510009765625,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

@@ -146,7 +146,7 @@ def main() -> None:
     # UCDs: M_G = 16.5 (faint, as L dwarfs are); plx_mas = 1000 * 10**((M_G - G - 5) / 5)
     plx = np.where(is_ucd, 1000 * 10 ** ((16.5 - g_mag - 5) / 5), rng.uniform(0.2, 3, len(gs)))
     gaia = pd.DataFrame({
-        "source_id": np.arange(len(gs)) + 10**15, "ra": gra, "dec": gdec, "ref_epoch": 2016.0,
+        "source_id": np.arange(len(gs)) + 10**15, "ra": gra, "dec": gdec, "ref_epoch": cfg["epochs"]["gaia_jyear"],
         "parallax": plx, "parallax_error": 0.3,
         "pmra": C.arcsec_to_mas(gs["pmra_true"]), "pmdec": C.arcsec_to_mas(gs["pmdec_true"]),
         "pmra_error": 0.3, "pmdec_error": 0.3,

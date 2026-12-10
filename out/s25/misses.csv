@@ -1,0 +1,12 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+CWISE J004311.24-382225.0,UltracoolSheet,T8.5,10.7971,-38.3737,15.27,0.392475,True,0113m379_b0-017434,15.331999778747559,0.35939009695835583,3.6349992752075195,flags,artefact/contamination flag set (ab_flags or cc_flags)
+J012048.41-380108.0,BackyardWorlds2026,L5.5,20.2017,-38.0189,15.352,0.216101,True,0208m379_b0-005058,15.401000022888184,0.24367263164288225,0.3819999694824219,bright_nb,inside the halo of a bright Gaia star
+HD 4113 C,UltracoolSheet,T9,10.8028,-37.9831,6.402,0.124514,False,0113m379_b0-000002,6.4019999504089355,0.14724777368054448,0.33699989318847656,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J003216.28-344007.1,BackyardWorlds2026,T6,8.06783,-34.6686,16.924,0.276564,False,,,,,,CatWISE motion S/N 1.8 < pre-filter 3.0
+J004000.58-322148.5,BackyardWorlds2026,L5,10.0024,-32.3635,16.042,0.430202,False,0105m319_b0-006796,16.065000534057617,0.4225931568312463,0.11100006103515625,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J005121.65-323312.0,BackyardWorlds2026,L4,12.8402,-32.5533,15.847,0.308406,False,0123m319_b0-007609,15.904000282287598,0.3140947081457633,0.3469991683959961,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J005936.32-410411.8,BackyardWorlds2026,T7.5,14.9013,-41.0699,16.413,0.201302,False,,,,,,CatWISE motion S/N 3.0 < pre-filter 3.0
+J011319.86-364755.6,BackyardWorlds2026,L5,18.3328,-36.7988,15.891,0.13554,False,0186m364_b0-008587,15.904000282287598,0.13160709287204733,0.3380002975463867,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J011733.23-363130.9,BackyardWorlds2026,L5,19.3885,-36.5252,15.644,0.189614,False,0186m364_b0-006070,15.656999588012695,0.2633063649658247,0.26000022888183594,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J011840.00-385342.5,BackyardWorlds2026,T9.5,19.6667,-38.8951,16.312,0.150343,False,,,,,,CatWISE motion S/N 1.2 < pre-filter 3.0
+J012213.64-334215.8,BackyardWorlds2026,L7.5,20.5568,-33.7044,14.52,0.067503,False,0197m334_b0-001872,14.538999557495117,0.0927063189694589,0.4360008239746094,pm_min,CatWISE motion below the cut

@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 import common as C
+GAIA_EP = C.load_pipeline_config()["epochs"]["gaia_jyear"]
 from select_candidates import apply_cuts
 import truth as T
 
@@ -24,13 +25,19 @@ def base_row(**kw):
 @pytest.mark.parametrize("kw,cut", [
     ({}, ""),
     ({"ab_flags": "d0"}, "flags"),
-    ({"cc_flags": "H000"}, "flags"),
-    ({"nb": 2}, "blend"),
+    ({"cc_flags": "D000"}, "flags"),
+    ({"cc_flags": "H000"}, ""),  # v4: AllWISE halo flag counts as clean
+    ({"cc_flags": ""}, ""),  # blank = no AllWISE counterpart, not flagged
+    ({"nb": 3}, "blend"),
     ({"w2mpro": 17.0, "w1mpro": 18.0}, "w2_limit"),
     ({"w2snr": 5.0}, "w2_snr"),
     ({"pmra_arcsec_yr": 0.05}, "pm_min"),
     ({"sig_pmra_arcsec_yr": 0.2, "sig_pmdec_arcsec_yr": 0.2}, "pm_snr"),
-    ({"w1mpro": 14.2}, "colour"),
+    ({"w1mpro": 14.05}, "colour"),
+    ({"w2mpro": 7.5, "w1mpro": 8.5}, "w2_limit"),  # saturated
+    # same star (0.5"), strong parallax, M_G 11: a star even though the motions disagree
+    ({"gaia_match": True, "gaia_pm_mismatch": True, "gaia_sep_arcsec": 0.5, "gaia_g": 12.0, "gaia_rp": 11.0,
+      "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1, "gaia_pmra_mas_yr": 100.0, "gaia_pmdec_mas_yr": 0.0}, "gaia_star"),
     ({"w1mpro": np.nan}, ""),  # W1 dropout counts as red
     ({"gaia_match": True, "gaia_g": 12.0, "gaia_rp": 11.5, "gaia_plx_mas": 20.0, "gaia_plx_err_mas": 0.1,
       "gaia_pmra_mas_yr": 300.0, "gaia_pmdec_mas_yr": 0.0}, "gaia_star"),
@@ -160,7 +167,7 @@ def test_gaia_source_id_keeps_int64_precision():
     cw = pd.DataFrame({"ra_deg": [10.0, 20.0], "dec_deg": [0.0, 0.0], "pmra_arcsec_yr": [0.0, 0.0],
                        "pmdec_arcsec_yr": [0.0, 0.0], "sig_pmra_arcsec_yr": [0.01] * 2, "sig_pmdec_arcsec_yr": [0.01] * 2})
     gaia = pd.DataFrame({"gaia_source_id": [big], "gaia_ra_deg": [10.0], "gaia_dec_deg": [0.0],
-                         "gaia_ref_epoch_jyear": [2016.0], "gaia_plx_mas": [1.0], "gaia_plx_err_mas": [0.1],
+                         "gaia_ref_epoch_jyear": [GAIA_EP], "gaia_plx_mas": [1.0], "gaia_plx_err_mas": [0.1],
                          "gaia_pmra_mas_yr": [0.0], "gaia_pmdec_mas_yr": [0.0], "gaia_pmra_err_mas_yr": [0.1],
                          "gaia_pmdec_err_mas_yr": [0.1], "gaia_g": [15.0], "gaia_bp": [15.5], "gaia_rp": [14.5],
                          "gaia_ruwe": [1.0]})
@@ -198,3 +205,64 @@ def test_cache_never_requeries(tmp_path, monkeypatch):
     assert len(calls) == 1 and list(out["a"]) == [1, 2]
     with pytest.raises(RuntimeError):
         C.cached_query("k", "SELECT 2", run, name="n")
+
+
+def test_split_fast_mover_rows_are_one_known_object():
+    """CatWISE can split one fast mover into several rows: recovered if any survives,
+    and the extra rows are not counted as unknown candidates."""
+    field = {"name": "t", "ra_deg": 10.0, "dec_deg": 10.0, "radius_deg": 1.0}
+    jy = float(C.mjd_to_jyear(CFG["epochs"]["catwise_mjd"]))
+    refs = make_refs([["A", "UCS", 10.0, 10.0, jy, 2.0, 0.5, "T8", "T", 13.6]])
+    cw = pd.DataFrame([
+        base_row(source_id="a1", ra_deg=10.0, dec_deg=10.0, nb=4, pmra_arcsec_yr=2.0, pmdec_arcsec_yr=0.5, w1mpro=16.5),
+        base_row(source_id="a2", ra_deg=10.0003, dec_deg=10.0, pmra_arcsec_yr=2.3, pmdec_arcsec_yr=0.5, w1mpro=16.5),
+        base_row(source_id="a3", ra_deg=10.0006, dec_deg=10.0, pmra_arcsec_yr=2.7, pmdec_arcsec_yr=0.7, w1mpro=16.5),
+    ])
+    known, surv = T.score(field, CFG, refs, apply_cuts(cw, CFG["cuts"]))
+    assert bool(known["recovered"].iat[0]) and known["catwise_source_id"].iat[0] == "a2"
+    assert known["n_catwise_rows"].iat[0] == 3
+    assert set(surv["label"]) == {"known"} and len(surv) == 2
+
+
+def test_chain_cut_removes_strings_of_movers_but_not_isolated_ones():
+    rows = [base_row(source_id=f"c{i}", ra_deg=10.0 + 0.02 * i, dec_deg=10.0) for i in range(4)]
+    rows.append(base_row(source_id="iso", ra_deg=12.0, dec_deg=10.0))
+    out = apply_cuts(pd.DataFrame(rows), CFG["cuts"]).set_index("source_id")
+    assert not out.loc[["c0", "c1", "c2", "c3"], "survivor"].any()
+    assert set(out.loc[["c0", "c3"], "first_failed_cut"]) == {"chain"}
+    assert out.at["iso", "survivor"]
+
+
+def test_chain_cut_spares_a_differently_coloured_source_on_a_trail():
+    rows = [base_row(source_id=f"c{i}", ra_deg=10.0 + 0.02 * i, dec_deg=10.0, w1mpro=16.0) for i in range(4)]  # W1-W2=2
+    rows.append(base_row(source_id="L0", ra_deg=10.03, dec_deg=10.001, w1mpro=14.2))  # W1-W2=0.2
+    out = apply_cuts(pd.DataFrame(rows), CFG["cuts"]).set_index("source_id")
+    assert out.at["L0", "survivor"] and not out.at["c1", "survivor"]
+
+
+def test_image_metrics_flag_gradient_and_empty_position():
+    import vet as V
+    rng = np.random.default_rng(1)
+    yy, xx = np.mgrid[:64, :64]
+    star = 200 * np.exp(-((yy - 31.5) ** 2 + (xx - 31.5) ** 2) / (2 * 1.2 ** 2))
+    clean = {"neo6": {"w2": rng.normal(0, 1, (64, 64)) + star}}
+    halo = {"neo6": {"w2": rng.normal(0, 1, (64, 64)) + star + 0.5 * xx}}
+    empty = {"neo6": {"w2": rng.normal(0, 1, (64, 64))}}
+    assert V.image_label(V.image_metrics(clean), CFG) == ""
+    assert "gradient" in V.image_label(V.image_metrics(halo), CFG)
+    assert "no clear" in V.image_label(V.image_metrics(empty), CFG)
+    gal = 40 * np.exp(-((yy - 31.5) ** 2 / (2 * 5.0 ** 2) + (xx - 31.5) ** 2 / (2 * 2.5 ** 2)))
+    galaxy = {"neo6": {"w1": rng.normal(0, 1, (64, 64)) + gal, "w2": rng.normal(0, 1, (64, 64)) + gal}}
+    point = {"neo6": {"w1": rng.normal(0, 1, (64, 64)) + star, "w2": rng.normal(0, 1, (64, 64)) + star}}
+    assert "extended" in V.image_label(V.image_metrics(galaxy), CFG)
+    assert V.image_label(V.image_metrics(point), CFG) == ""
+
+
+def test_halo_cut_spares_red_companion_of_faint_host():
+    # GD 165B-like: inside the halo of a G=14.3 host, but the source is brighter in W2
+    kw = {"bright_nb_ratio": 0.4, "bright_nb_g": 14.3}
+    comp = apply_cuts(pd.DataFrame([base_row(w2mpro=13.3, w1mpro=13.6, **kw)]), CFG["cuts"])
+    assert comp["survivor"].iat[0]
+    # faint source next to a G=12 star: rejected
+    faint = apply_cuts(pd.DataFrame([base_row(w2mpro=15.0, w1mpro=15.5, bright_nb_ratio=0.4, bright_nb_g=12.0)]), CFG["cuts"])
+    assert faint["first_failed_cut"].iat[0] == "bright_nb"

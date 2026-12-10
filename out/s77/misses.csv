@@ -1,0 +1,7 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+SDSS J000013.54+255418.6,UltracoolSheet,T4.5,0.0564092,25.9055,,0.128132,False,,,,,,no CatWISE2020 detection within the search radius
+SDSS J000250.98+245413.8,UltracoolSheet,L5.5,0.712692,24.9038,14.574,0.064846,False,0000p242_b0-003226,14.576000213623047,0.07744945320017027,0.2569999694824219,pm_min;pm_snr,CatWISE motion below the cut
+J000020.75+245418.4,BackyardWorlds2026,T2.5,0.0864583,24.9051,15.658,0.116005,False,0000p242_b0-014681,15.663000106811523,0.1905687234535982,0.8400001525878906,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J000220.04+251512.9,BackyardWorlds2026,L4.5,0.5835,25.2536,15.232,0.0838602,False,0000p257_b0-006374,15.26099967956543,0.10561446859350329,0.30500030517578125,pm_snr,CatWISE motion S/N below the cut
+J000449.28+280036.2,BackyardWorlds2026,L4.5,1.20533,28.0101,16.178,0.156314,False,,,,,,W1-W2 0.02 < pre-filter 0.1
+J234119.63+260234.1,BackyardWorlds2026,L5,355.332,26.0428,15.272,0.0924602,False,3550p257_b0-005966,15.246999740600586,0.10514900743561525,0.1830005645751953,blend;pm_snr,blended fit (nb>1 or na>0)

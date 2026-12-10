@@ -1,0 +1,13 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+ULAS J020529.62+142114.0,UltracoolSheet,T1,31.3735,14.3536,15.436,0.104403,True,0310p136_b0-008304,15.454000473022461,0.09368308385440717,0.7509994506835938,pm_min;pm_snr,CatWISE motion below the cut
+SDSS J020608.97+223559.2,UltracoolSheet,L4.5 blue,31.5388,22.5995,13.876,0.385541,True,0309p227_b0-001905,13.920000076293945,0.4389485691085585,0.4399995803833008,bright_nb,inside the halo of a bright Gaia star
+J020929.14+201516.8,BackyardWorlds2026,L6.5,32.3714,20.2547,14.746,0.144615,True,0320p196_b0-003626,14.78600025177002,0.13951858334532607,0.34799957275390625,bright_nb,inside the halo of a bright Gaia star
+ULAS J014927.09+144108.2,UltracoolSheet,L5,27.3629,14.6856,15.048,0.041,False,0266p151_b0-004055,15.043999671936035,0.05467462961575822,0.46700000762939453,pm_min;pm_snr,CatWISE motion below the cut
+ULAS J015024.37+135924.0,UltracoolSheet,T7.5,27.6018,13.9901,15.22,0.0344228,False,,,,,,CatWISE motion S/N 0.6 < pre-filter 3.0
+ULAS J015144.10+134645.8,UltracoolSheet,L5,27.9338,13.7794,15.223,0.017,False,,,,,,CatWISE motion S/N 1.6 < pre-filter 3.0
+ULAS J020047.44+133755.1,UltracoolSheet,T4,30.1981,13.6317,16.356,0.0806226,False,,,,,,CatWISE motion S/N 0.5 < pre-filter 3.0
+ULAS J020944.30+133924.7,UltracoolSheet,T5.5,32.4351,13.6565,16.565,0.490408,False,0325p136_b0-050867,16.75,0.5153343365232607,1.6499996185302734,w2_limit;w2_snr;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+SDSS J021128.25+141003.8,UltracoolSheet,L1,32.8674,14.1675,14.363,0.0814002,False,0325p136_b0-002025,14.381999969482422,0.08307898286228223,0.19099998474121094,pm_min;pm_snr,CatWISE motion below the cut
+J014801.20+191523.3,BackyardWorlds2026,T5.5,27.005,19.2565,16.068,0.138412,False,0272p196_b0-029694,15.980999946594238,0.2569625238908183,1.7249994277954102,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J015825.79+160738.3,BackyardWorlds2026,L7,29.6075,16.1273,14.87,0.0397936,False,0298p166_b0-003522,14.864999771118164,0.06164002211247349,0.5089998245239258,pm_min;pm_snr,CatWISE motion below the cut
+J020448.71+221404.3,BackyardWorlds2026,T7,31.203,22.2345,15.585,0.174245,False,0309p227_b0-028371,15.604000091552734,0.2790884310597212,2.6229991912841797,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

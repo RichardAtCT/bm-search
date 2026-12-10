@@ -1,0 +1,24 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+ULAS J094136.50+094214.2,UltracoolSheet,L6.5,145.402,9.70383,14.367,0.217525,True,1455p090_b0-002652,14.348999977111816,0.23035937926447622,0.40600013732910156,blend;bright_nb,blended fit (nb>1 or na>0)
+SDSS J094134.92+100942.0,UltracoolSheet,M8.7,145.395,10.1607,12.834,0.286448,True,1461p106_b0-000685,12.848999977111816,0.3078641698010603,0.2650003433227539,bright_nb,inside the halo of a bright Gaia star
+ULAS J091544.13+053104.1,UltracoolSheet,T3,138.934,5.51777,14.787,0.0873155,False,1382p060_b0-005831,14.786999702453613,0.10323907381700861,1.016000747680664,blend;pm_snr,blended fit (nb>1 or na>0)
+SDSS J093858.88+044343.9,UltracoolSheet,M7.8,144.745,4.72862,13.604,0.0428292,False,1443p045_b0-001249,13.597000122070312,0.06232819113878371,0.1829996109008789,pm_min;pm_snr;bright_nb,CatWISE motion below the cut
+ULAS J094806.06+064805.0,UltracoolSheet,T7,147.026,6.79943,16.879,0.33864,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J094742.01+074232.3,UltracoolSheet,L1,146.925,7.70901,16.079,0.0520384,False,,,,,,CatWISE motion S/N 1.9 < pre-filter 3.0
+ULAS J094516.39+075545.6,UltracoolSheet,T5,146.318,7.92892,15.7,0.135359,False,,,,,,CatWISE motion S/N 2.5 < pre-filter 3.0
+ULAS J094420.32+024422.7,UltracoolSheet,L2,146.085,2.73944,15.664,0.0392173,False,,,,,,CatWISE motion S/N 2.0 < pre-filter 3.0
+PSO J146.0144+05.1319,UltracoolSheet,L1 FLD-G,146.014,5.13172,14.917,0.0689638,False,1458p045_b0-003178,14.914999961853027,0.06572193189504194,0.22299957275390625,pm_min;pm_snr,CatWISE motion below the cut
+ULAS J094349.60+094203.4,UltracoolSheet,T4.5 pec,145.957,9.70067,,0.131913,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J094331.49+085849.2,UltracoolSheet,T5 pec,145.881,8.97986,16.686,0.115313,False,,,,,,CatWISE motion S/N 1.2 < pre-filter 3.0
+CWISEP J093852.89+063440.6,UltracoolSheet,Y0,144.721,6.57726,15.882,0.795719,False,1443p060_b0-032988,15.961000442504883,0.5830444586319927,1.8759994506835938,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+SIMP J09155650+0514212,UltracoolSheet,L2:,138.985,5.23903,13.831,0.0766616,False,1382p045_b0-001687,13.82800006866455,0.06659945257644037,0.26000022888183594,pm_min,CatWISE motion below the cut
+SDSS J093600.12+043147.9,UltracoolSheet,L2,144,4.52982,13.6,0.080455,False,1443p045_b0-001368,13.611000061035156,0.10731826235670557,0.17099952697753906,bright_nb,inside the halo of a bright Gaia star
+ULAS J093512.60+012347.4,UltracoolSheet,L5.5,143.803,1.39649,15.027,0.0850706,False,1436p015_b0-004239,15.020000457763672,0.05661017921882118,0.3149995803833008,pm_min;pm_snr,CatWISE motion below the cut
+SDSS J093242.84+042215.2,UltracoolSheet,L0,143.179,4.3709,14.05,0.00820975,False,,,,,,CatWISE motion S/N 1.4 < pre-filter 3.0
+ULAS J092926.44+110547.3,UltracoolSheet,T2,142.36,11.0974,16.864,0.0422019,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J092608.82+040239.7,UltracoolSheet,T6,141.537,4.04538,16.729,0.089627,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J092608.93+020807.3,UltracoolSheet,T5.0,141.537,2.13414,16.57,0.224931,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J092605.47+083517.0,UltracoolSheet,T4.5,141.523,8.58767,17.096,0.174642,False,,,,,,CatWISE motion S/N 1.4 < pre-filter 3.0
+SDSS J092300.89+052801.5,UltracoolSheet,L0,140.754,5.46706,15.492,0.0161245,False,,,,,,CatWISE motion S/N 1.2 < pre-filter 3.0
+ULAS J091804.71+043949.6,UltracoolSheet,T2.8,139.52,4.66312,17.047,0.106621,False,,,,,,CatWISE motion S/N 1.1 < pre-filter 3.0
+ULAS J095606.72+082115.7,UltracoolSheet,L5,149.028,8.35418,15.326,0.0243311,False,,,,,,CatWISE motion S/N 1.8 < pre-filter 3.0

@@ -1,0 +1,635 @@
+# Version 5 fields. All 90 earlier fields (dev, test-test9, s01-s80) are spent and are v5 TRAINING
+# data (role dev). h01-h12 are the proposed v5 held-out fields at 20 < |b| < 36 (whole circle |b| >= 20),
+# chosen 2026-12-10 by the fixed rule in tools/propose_v5_fields.py BEFORE any v5 tuning or query of them.
+# They stay role: test; the pipeline refuses them until prereg/thresholds.md is frozen.
+# Use with BM_FIELDS=config/fields_v5.yaml.
+status: proposed
+fields:
+  dev:
+    role: dev
+    ra_deg: 159.230769
+    dec_deg: 30.0
+    radius_deg: 5.642
+    note: b=+60.4, ecliptic lat +19.7; 32 known L/T/Y, 23 inside limits
+  test:
+    role: dev
+    ra_deg: 6.315789
+    dec_deg: -18.0
+    radius_deg: 5.642
+    note: b=-79.1, ecliptic lat -19.0; 30 known L/T/Y, 24 inside limits
+  test2:
+    role: dev
+    ra_deg: 213.559322
+    dec_deg: 12.0
+    radius_deg: 5.642
+    note: 'retest field, chosen 2026-12-09 after the first test failed: richest unused
+      grid field (19 known inside the v2 limits) with |b|>30, |ecliptic lat| 9-29,
+      no overlap with dev or test; b=+65.4, ecliptic lat +23.9'
+  test3:
+    role: dev
+    ra_deg: 54.0
+    dec_deg: 6.0
+    radius_deg: 5.642
+    note: 'v3 held-out field, chosen 2026-12-09 by rule before any query: richest
+      unused grid field (17 known inside limits) with |b|>30, |ecliptic lat| 9-29,
+      no overlap with dev/test/test2; b=-38.2, ecliptic lat -13.0'
+  test4:
+    role: dev
+    ra_deg: 12.631579
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: frozen-v3 extra held-out field (other thread), spent; v4 training data
+  test5:
+    role: dev
+    ra_deg: 353.898305
+    dec_deg: 12.0
+    radius_deg: 5.642
+    note: frozen-v3 extra held-out field (other thread), spent; v4 training data
+  test6:
+    role: dev
+    ra_deg: 164.210526
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: frozen-v3 extra held-out field (other thread), spent; v4 training data
+  test7:
+    role: dev
+    ra_deg: 225.763
+    dec_deg: 12.0
+    radius_deg: 5.642
+    note: v4 held-out field; b=+55.7, ecliptic lat +28.0
+  test8:
+    role: dev
+    ra_deg: 164.211
+    dec_deg: -18.0
+    radius_deg: 5.642
+    note: v4 held-out field; b=+37.0, ecliptic lat -22.7
+  test9:
+    role: dev
+    ra_deg: 183.051
+    dec_deg: -12.0
+    radius_deg: 5.642
+    note: v4 held-out field; b=+49.7, ecliptic lat -9.8
+  s01:
+    role: dev
+    ra_deg: 176.0
+    dec_deg: 42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 1: b=+69.7, ecl lat +36.4, 18 known inside limits'
+  s02:
+    role: dev
+    ra_deg: 180.0
+    dec_deg: 6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 2: b=+65.6, ecl lat +5.5, 17 known inside limits'
+  s03:
+    role: dev
+    ra_deg: 208.0
+    dec_deg: 42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 3: b=+70.7, ecl lat +48.8, 16 known inside limits'
+  s04:
+    role: dev
+    ra_deg: 235.636
+    dec_deg: 24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 4: b=+51.5, ecl lat +42.3, 16 known inside limits'
+  s05:
+    role: dev
+    ra_deg: 216.0
+    dec_deg: 60.0
+    radius_deg: 5.642
+    note: 'v4 survey field 5: b=+53.5, ecl lat +65.7, 15 known inside limits'
+  s06:
+    role: dev
+    ra_deg: 42.7119
+    dec_deg: -12.0
+    radius_deg: 5.642
+    note: 'v4 survey field 6: b=-58.2, ecl lat -27.0, 15 known inside limits'
+  s07:
+    role: dev
+    ra_deg: 221.053
+    dec_deg: -18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 7: b=+37.2, ecl lat -2.0, 15 known inside limits'
+  s08:
+    role: dev
+    ra_deg: 346.154
+    dec_deg: -30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 8: b=-66.4, ecl lat -22.1, 15 known inside limits'
+  s09:
+    role: dev
+    ra_deg: 30.0
+    dec_deg: -66.0
+    radius_deg: 5.642
+    note: 'v4 survey field 9: b=-49.7, ecl lat -66.8, 15 known inside limits'
+  s10:
+    role: dev
+    ra_deg: 144.0
+    dec_deg: 6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 10: b=+39.0, ecl lat -7.9, 15 known inside limits'
+  s11:
+    role: dev
+    ra_deg: 176.727
+    dec_deg: 24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 11: b=+75.1, ecl lat +20.6, 14 known inside limits'
+  s12:
+    role: dev
+    ra_deg: 222.0
+    dec_deg: -6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 12: b=+46.5, ecl lat +9.7, 14 known inside limits'
+  s13:
+    role: dev
+    ra_deg: 60.0
+    dec_deg: -60.0
+    radius_deg: 5.642
+    note: 'v4 survey field 13: b=-44.2, ecl lat -75.2, 14 known inside limits'
+  s14:
+    role: dev
+    ra_deg: 225.0
+    dec_deg: 48.0
+    radius_deg: 5.642
+    note: 'v4 survey field 14: b=+57.5, ecl lat +60.5, 14 known inside limits'
+  s15:
+    role: dev
+    ra_deg: 31.5789
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 15: b=-41.4, ecl lat +4.9, 14 known inside limits'
+  s16:
+    role: dev
+    ra_deg: 312.0
+    dec_deg: -42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 16: b=-38.8, ecl lat -23.2, 14 known inside limits'
+  s17:
+    role: dev
+    ra_deg: 221.538
+    dec_deg: 30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 17: b=+64.7, ecl lat +43.4, 14 known inside limits'
+  s18:
+    role: dev
+    ra_deg: 192.0
+    dec_deg: 42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 18: b=+75.1, ecl lat +42.5, 14 known inside limits'
+  s19:
+    role: dev
+    ra_deg: 246.316
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 19: b=+40.2, ecl lat +39.0, 13 known inside limits'
+  s20:
+    role: dev
+    ra_deg: 207.458
+    dec_deg: -12.0
+    radius_deg: 5.642
+    note: 'v4 survey field 20: b=+48.4, ecl lat -0.7, 13 known inside limits'
+  s21:
+    role: dev
+    ra_deg: 138.947
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 21: b=+39.8, ecl lat +2.0, 13 known inside limits'
+  s22:
+    role: dev
+    ra_deg: 257.143
+    dec_deg: 54.0
+    radius_deg: 5.642
+    note: 'v4 survey field 22: b=+36.6, ecl lat +76.0, 13 known inside limits'
+  s23:
+    role: dev
+    ra_deg: 198.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v4 survey field 23: b=+62.4, ecl lat +7.1, 13 known inside limits'
+  s24:
+    role: dev
+    ra_deg: 44.0816
+    dec_deg: -36.0
+    radius_deg: 5.642
+    note: 'v4 survey field 24: b=-62.1, ecl lat -49.7, 13 known inside limits'
+  s25:
+    role: dev
+    ra_deg: 14.6939
+    dec_deg: -36.0
+    radius_deg: 5.642
+    note: 'v4 survey field 25: b=-81.0, ecl lat -38.4, 13 known inside limits'
+  s26:
+    role: dev
+    ra_deg: 180.0
+    dec_deg: 66.0
+    radius_deg: 5.642
+    note: 'v4 survey field 26: b=+50.3, ecl lat +56.9, 13 known inside limits'
+  s27:
+    role: dev
+    ra_deg: 255.0
+    dec_deg: 66.0
+    radius_deg: 5.642
+    note: 'v4 survey field 27: b=+35.9, ecl lat +84.0, 13 known inside limits'
+  s28:
+    role: dev
+    ra_deg: 152.0
+    dec_deg: 42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 28: b=+53.6, ecl lat +28.4, 13 known inside limits'
+  s29:
+    role: dev
+    ra_deg: 333.818
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 29: b=-54.8, ecl lat -12.3, 12 known inside limits'
+  s30:
+    role: dev
+    ra_deg: 138.462
+    dec_deg: 30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 30: b=+42.6, ecl lat +13.3, 12 known inside limits'
+  s31:
+    role: dev
+    ra_deg: 12.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v4 survey field 31: b=-62.9, ecl lat -4.7, 12 known inside limits'
+  s32:
+    role: dev
+    ra_deg: 42.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v4 survey field 32: b=-51.0, ecl lat -15.4, 12 known inside limits'
+  s33:
+    role: dev
+    ra_deg: 347.368
+    dec_deg: -18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 33: b=-64.8, ecl lat -11.6, 12 known inside limits'
+  s34:
+    role: dev
+    ra_deg: 154.286
+    dec_deg: 54.0
+    radius_deg: 5.642
+    note: 'v4 survey field 34: b=+51.1, ecl lat +39.9, 12 known inside limits'
+  s35:
+    role: dev
+    ra_deg: 151.579
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 35: b=+51.0, ecl lat +5.9, 12 known inside limits'
+  s36:
+    role: dev
+    ra_deg: 150.0
+    dec_deg: -6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 36: b=+37.0, ecl lat -17.1, 12 known inside limits'
+  s37:
+    role: dev
+    ra_deg: 195.789
+    dec_deg: -18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 37: b=+44.8, ecl lat -10.4, 12 known inside limits'
+  s38:
+    role: dev
+    ra_deg: 202.105
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 38: b=+77.5, ecl lat +25.2, 12 known inside limits'
+  s39:
+    role: dev
+    ra_deg: 39.2727
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 39: b=-66.0, ecl lat -37.1, 12 known inside limits'
+  s40:
+    role: dev
+    ra_deg: 132.0
+    dec_deg: 60.0
+    radius_deg: 5.642
+    note: 'v4 survey field 40: b=+37.7, ecl lat +40.3, 11 known inside limits'
+  s41:
+    role: dev
+    ra_deg: 162.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v4 survey field 41: b=+49.8, ecl lat -7.1, 11 known inside limits'
+  s42:
+    role: dev
+    ra_deg: 249.796
+    dec_deg: 36.0
+    radius_deg: 5.642
+    note: 'v4 survey field 42: b=+41.4, ecl lat +57.3, 11 known inside limits'
+  s43:
+    role: dev
+    ra_deg: 174.857
+    dec_deg: 54.0
+    radius_deg: 5.642
+    note: 'v4 survey field 43: b=+60.0, ecl lat +46.2, 11 known inside limits'
+  s44:
+    role: dev
+    ra_deg: 61.0169
+    dec_deg: -12.0
+    radius_deg: 5.642
+    note: 'v4 survey field 44: b=-42.5, ecl lat -32.1, 11 known inside limits'
+  s45:
+    role: dev
+    ra_deg: 65.4545
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 45: b=-42.8, ecl lat -44.7, 11 known inside limits'
+  s46:
+    role: dev
+    ra_deg: 0.0
+    dec_deg: -78.0
+    radius_deg: 5.642
+    note: 'v4 survey field 46: b=-38.8, ecl lat -63.8, 10 known inside limits'
+  s47:
+    role: dev
+    ra_deg: 0.0
+    dec_deg: -30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 47: b=-78.4, ecl lat -27.3, 10 known inside limits'
+  s48:
+    role: dev
+    ra_deg: 64.0
+    dec_deg: -42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 48: b=-46.1, ecl lat -61.6, 10 known inside limits'
+  s49:
+    role: dev
+    ra_deg: 135.0
+    dec_deg: 48.0
+    radius_deg: 5.642
+    note: 'v4 survey field 49: b=+41.0, ecl lat +29.6, 10 known inside limits'
+  s50:
+    role: dev
+    ra_deg: 314.182
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 50: b=-37.5, ecl lat -6.5, 10 known inside limits'
+  s51:
+    role: dev
+    ra_deg: 30.0
+    dec_deg: -6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 51: b=-63.3, ecl lat -17.1, 10 known inside limits'
+  s52:
+    role: dev
+    ra_deg: 52.3636
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 52: b=-54.4, ecl lat -41.4, 10 known inside limits'
+  s53:
+    role: dev
+    ra_deg: 354.0
+    dec_deg: -6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 53: b=-62.3, ecl lat -3.1, 10 known inside limits'
+  s54:
+    role: dev
+    ra_deg: 330.0
+    dec_deg: -6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 54: b=-44.1, ecl lat +5.8, 10 known inside limits'
+  s55:
+    role: dev
+    ra_deg: 312.0
+    dec_deg: -60.0
+    radius_deg: 5.642
+    note: 'v4 survey field 55: b=-37.7, ecl lat -40.3, 10 known inside limits'
+  s56:
+    role: dev
+    ra_deg: 0.0
+    dec_deg: -60.0
+    radius_deg: 5.642
+    note: 'v4 survey field 56: b=-56.0, ecl lat -52.6, 9 known inside limits'
+  s57:
+    role: dev
+    ra_deg: 18.0
+    dec_deg: -48.0
+    radius_deg: 5.642
+    note: 'v4 survey field 57: b=-68.7, ecl lat -49.8, 9 known inside limits'
+  s58:
+    role: dev
+    ra_deg: 210.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v4 survey field 58: b=+58.3, ecl lat +11.5, 9 known inside limits'
+  s59:
+    role: dev
+    ra_deg: 193.846
+    dec_deg: 30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 59: b=+87.0, ecl lat +32.8, 9 known inside limits'
+  s60:
+    role: dev
+    ra_deg: 207.692
+    dec_deg: 30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 60: b=+76.7, ecl lat +38.2, 9 known inside limits'
+  s61:
+    role: dev
+    ra_deg: 25.2632
+    dec_deg: -18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 61: b=-75.4, ecl lat -26.4, 9 known inside limits'
+  s62:
+    role: dev
+    ra_deg: 183.273
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 62: b=+38.0, ecl lat -20.6, 9 known inside limits'
+  s63:
+    role: dev
+    ra_deg: 27.6923
+    dec_deg: -30.0
+    radius_deg: 5.642
+    note: 'v4 survey field 63: b=-76.7, ecl lat -38.2, 9 known inside limits'
+  s64:
+    role: dev
+    ra_deg: 351.0
+    dec_deg: -48.0
+    radius_deg: 5.642
+    note: 'v4 survey field 64: b=-63.1, ecl lat -39.8, 9 known inside limits'
+  s65:
+    role: dev
+    ra_deg: 227.368
+    dec_deg: 72.0
+    radius_deg: 5.642
+    note: 'v4 survey field 65: b=+41.3, ecl lat +74.4, 9 known inside limits'
+  s66:
+    role: dev
+    ra_deg: 180.0
+    dec_deg: 78.0
+    radius_deg: 5.642
+    note: 'v4 survey field 66: b=+38.8, ecl lat +63.8, 8 known inside limits'
+  s67:
+    role: dev
+    ra_deg: 335.593
+    dec_deg: 12.0
+    radius_deg: 5.642
+    note: 'v4 survey field 67: b=-36.7, ecl lat +20.6, 8 known inside limits'
+  s68:
+    role: dev
+    ra_deg: 42.7119
+    dec_deg: 12.0
+    radius_deg: 5.642
+    note: 'v4 survey field 68: b=-41.3, ecl lat -4.2, 8 known inside limits'
+  s69:
+    role: dev
+    ra_deg: 342.0
+    dec_deg: -6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 69: b=-53.8, ecl lat +1.5, 8 known inside limits'
+  s70:
+    role: dev
+    ra_deg: 234.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v4 survey field 70: b=+42.1, ecl lat +18.8, 8 known inside limits'
+  s71:
+    role: dev
+    ra_deg: 336.0
+    dec_deg: -60.0
+    radius_deg: 5.642
+    note: 'v4 survey field 71: b=-48.7, ecl lat -45.5, 8 known inside limits'
+  s72:
+    role: dev
+    ra_deg: 24.0
+    dec_deg: 6.0
+    radius_deg: 5.642
+    note: 'v4 survey field 72: b=-55.2, ecl lat -3.7, 8 known inside limits'
+  s73:
+    role: dev
+    ra_deg: 209.455
+    dec_deg: -24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 73: b=+36.4, ecl lat -11.2, 8 known inside limits'
+  s74:
+    role: dev
+    ra_deg: 336.0
+    dec_deg: -42.0
+    radius_deg: 5.642
+    note: 'v4 survey field 74: b=-56.5, ecl lat -29.6, 7 known inside limits'
+  s75:
+    role: dev
+    ra_deg: 235.102
+    dec_deg: 36.0
+    radius_deg: 5.642
+    note: 'v4 survey field 75: b=+53.2, ecl lat +53.4, 7 known inside limits'
+  s76:
+    role: dev
+    ra_deg: 189.474
+    dec_deg: 18.0
+    radius_deg: 5.642
+    note: 'v4 survey field 76: b=+80.4, ecl lat +20.2, 7 known inside limits'
+  s77:
+    role: dev
+    ra_deg: 0.0
+    dec_deg: 24.0
+    radius_deg: 5.642
+    note: 'v4 survey field 77: b=-37.4, ecl lat +21.9, 7 known inside limits'
+  s78:
+    role: dev
+    ra_deg: 36.0
+    dec_deg: -48.0
+    radius_deg: 5.642
+    note: 'v4 survey field 78: b=-62.4, ecl lat -57.0, 6 known inside limits'
+  s79:
+    role: dev
+    ra_deg: 195.429
+    dec_deg: 54.0
+    radius_deg: 5.642
+    note: 'v4 survey field 79: b=+63.1, ecl lat +53.6, 5 known inside limits'
+  s80:
+    role: dev
+    ra_deg: 317.288
+    dec_deg: -12.0
+    radius_deg: 5.642
+    note: 'v4 survey field 80: b=-35.9, ecl lat +4.2, 4 known inside limits'
+  h01:
+    role: test
+    ra_deg: 302.97
+    dec_deg: -33.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-30.3, ecl
+      lat -12.7, 8 known inside v4 limits; not queried'
+  h02:
+    role: test
+    ra_deg: 32.0792
+    dec_deg: 33.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-27.2, ecl
+      lat +18.8, 6 known inside v4 limits; not queried'
+  h03:
+    role: test
+    ra_deg: 11.134
+    dec_deg: 36.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-26.9, ecl
+      lat +28.5, 6 known inside v4 limits; not queried'
+  h04:
+    role: test
+    ra_deg: 104.516
+    dec_deg: 75.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=+26.6, ecl
+      lat +51.9, 10 known inside v4 limits; not queried'
+  h05:
+    role: test
+    ra_deg: 185.567
+    dec_deg: -36.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=+26.5, ecl
+      lat -30.5, 13 known inside v4 limits; not queried'
+  h06:
+    role: test
+    ra_deg: 85.1613
+    dec_deg: -39.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-29.8, ecl
+      lat -62.3, 6 known inside v4 limits; not queried'
+  h07:
+    role: test
+    ra_deg: 315.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-28.3, ecl
+      lat +16.3, 5 known inside v4 limits; not queried'
+  h08:
+    role: test
+    ra_deg: 126.186
+    dec_deg: 36.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=+33.6, ecl
+      lat +16.2, 7 known inside v4 limits; not queried'
+  h09:
+    role: test
+    ra_deg: 271.011
+    dec_deg: 42.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=+26.2, ecl
+      lat +65.4, 5 known inside v4 limits; not queried'
+  h10:
+    role: test
+    ra_deg: 66.0
+    dec_deg: 0.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-32.3, ecl
+      lat -21.3, 5 known inside v4 limits; not queried'
+  h11:
+    role: test
+    ra_deg: 113.684
+    dec_deg: 51.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=+27.4, ecl
+      lat +28.9, 7 known inside v4 limits; not queried'
+  h12:
+    role: test
+    ra_deg: 75.6303
+    dec_deg: -9.0
+    radius_deg: 5.642
+    note: 'v5 held-out PROPOSAL (tools/propose_v5_fields.py, seed 5): b=-28.3, ecl
+      lat -31.6, 6 known inside v4 limits; not queried'

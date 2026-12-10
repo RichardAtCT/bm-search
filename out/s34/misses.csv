@@ -1,0 +1,13 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+G 196-3B,UltracoolSheet,L3: VL-G,151.085,50.3823,11.134,0.246236,True,,,,,,no CatWISE2020 detection within the search radius
+SDSS J100942.68+580217.6,UltracoolSheet,L3,152.429,58.0384,13.991,0.103992,True,1523p575_b0-001290,13.98900032043457,0.09233536364273276,0.2129993438720703,pm_min,CatWISE motion below the cut
+2MASS J10224821+5825453,UltracoolSheet,L1: FLD-G,155.694,58.4261,11.516,1.09511,True,1555p590_b0-000347,12.095000267028809,1.1182228574406148,0.2989997863769531,chain,one of a chain of nearby movers (solar-system trail or streak)
+2MASS J10511900+5613086,UltracoolSheet,L0.8,162.827,56.2177,11.278,0.3891,True,1626p560_b0-000176,11.293000221252441,0.4078084354241985,0.26200008392333984,flags;bright_nb,artefact/contamination flag set (ab_flags or cc_flags)
+CWISE J105512.11+544328.3,UltracoolSheet,Y0 (pec),163.8,54.7245,14.371,1.53494,True,1634p545_b0-018995,15.317000389099121,1.522024764387043,2.8289995193481445,w2_snr,W2 S/N below threshold
+SDSS J100435.88+565757.4,UltracoolSheet,L0,151.15,56.9659,14.775,0.0116619,False,,,,,,CatWISE motion S/N 1.1 < pre-filter 3.0
+SDSS J103115.68+525853.5,UltracoolSheet,L0,157.815,52.9814,14.337,0.034144,False,1578p530_b0-001616,14.354000091552734,0.04221814299402276,0.2049999237060547,pm_min;pm_snr,CatWISE motion below the cut
+CFBDS J104209.98+580856.6,UltracoolSheet,T6.5,160.541,58.1489,15.405,0.05,False,,,,,,CatWISE motion S/N 2.6 < pre-filter 3.0
+CWISEP J104756.81+545741.6,UltracoolSheet,Y0,161.987,54.9617,16.177,0.455412,False,1608p545_b0-049743,16.267000198364258,0.5832134038333849,3.2420005798339844,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+SDSS J105251.02+531147.1,UltracoolSheet,L0,163.212,53.1965,14.261,0.0797003,False,1627p530_b0-001314,14.26200008392334,0.09414459753565432,0.2460002899169922,pm_min,CatWISE motion below the cut
+J101054.58+571400.2,BackyardWorlds2026,L4,152.727,57.2334,15.583,0.0184716,False,,,,,,CatWISE motion S/N 2.7 < pre-filter 3.0
+J102241.93+501958.0,BackyardWorlds2026,T0,155.675,50.3328,15.279,0.0529834,False,,,,,,CatWISE motion S/N 2.5 < pre-filter 3.0

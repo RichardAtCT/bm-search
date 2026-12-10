@@ -1,0 +1,2 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASS J20135152-2806020,UltracoolSheet,L0: VL-G,303.465,-28.1009,12.17,0.0810339,False,3034m288_b0-001126,12.170000076293945,0.09561093643989262,0.3579998016357422,pm_min,CatWISE motion below the cut

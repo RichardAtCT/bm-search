@@ -185,7 +185,16 @@ def load_refs(cfg: dict) -> pd.DataFrame:
 
 
 def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> np.ndarray:
-    """Index into cw for each known object, or -1.
+    """Index into cw for each known object, or -1 (the best single match)."""
+    return match_refs_to_catwise_all(known, cw, cfg)[0]
+
+
+def match_refs_to_catwise_all(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict):
+    """(best index into cw or -1, list of all matching cw indices) for each known object.
+
+    CatWISE often splits a fast mover into several rows (nb>1), so every row that
+    matches a known object is kept: the object is recovered if any of them survives,
+    and none of them is counted as an unknown candidate.
 
     Pass 1: ref positions moved to the CatWISE epoch, radius = base + 1 yr of motion.
     Pass 2 (unmatched only): radius widened to cover the whole epoch gap (in case a
@@ -197,8 +206,9 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
     mu = C.total_pm(known["pmra_arcsec_yr"], known["pmdec_arcsec_yr"])
     mu = np.nan_to_num(mu)
     idx = np.full(len(known), -1)
+    allm: list[list[int]] = [[] for _ in range(len(known))]
     if not len(known) or not len(cw):
-        return idx
+        return idx, allm
     from astropy.coordinates import SkyCoord
     import astropy.units as u
 
@@ -218,6 +228,7 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
         g1 = grp[grp["sep"] <= r1[k]]
         if len(g1):
             idx[k] = int(g1.loc[g1["sep"].idxmin(), "c"])
+            allm[k] = [int(c) for c in g1.sort_values("sep")["c"]]
             continue
         g2 = grp[grp["sep"] <= r2[k]]
         if len(g2) and mu[k] > 0:
@@ -225,7 +236,9 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
                            cw_pmdec[g2["c"]] - known["pmdec_arcsec_yr"].iat[k])
             ok = dpm < max(0.1, 0.3 * mu[k])
             if ok.any():
-                idx[k] = int(g2["c"].to_numpy()[ok][np.argmin(g2["sep"].to_numpy()[ok])])
+                cs, ss = g2["c"].to_numpy()[ok], g2["sep"].to_numpy()[ok]
+                idx[k] = int(cs[np.argmin(ss)])
+                allm[k] = [int(c) for c in cs[np.argsort(ss)]]
 
     # Pass 3: references with no motion of their own. Move nearby CatWISE sources back
     # to the reference epoch with the CatWISE motion and match at the base radius.
@@ -240,9 +253,11 @@ def match_refs_to_catwise(known: pd.DataFrame, cw: pd.DataFrame, cfg: dict) -> n
             ra_b, de_b = C.propagate(cw["ra_deg"].to_numpy()[cands], cw["dec_deg"].to_numpy()[cands],
                                      cw_pmra[cands], cw_pmdec[cands], known["epoch_jyear"].iat[k] - jyear)
             s = C.angsep_deg(ra_b, de_b, known["ra_deg"].iat[k], known["dec_deg"].iat[k]) * 3600
-            if np.nanmin(s) <= base:
+            ok = np.isfinite(s) & (s <= base)
+            if ok.any():
                 idx[k] = int(cands[np.nanargmin(s)])
-    return idx
+                allm[k] = [int(c) for c in cands[ok][np.argsort(s[ok])]]
+    return idx, allm
 
 
 # ------------------------------------------------------------------ misses
@@ -252,19 +267,36 @@ PREFILTER_REASON = "not in pre-filtered CatWISE download (fails pm S/N>=3 or W1-
 REASON_TEXT = {
     "flags": "artefact/contamination flag set (ab_flags or cc_flags)",
     "blend": "blended fit (nb>1 or na>0)",
-    "w2_limit": "W2 fainter than the limit",
+    "w2_limit": "W2 outside the limits (fainter than the cut, or saturated)",
     "w2_snr": "W2 S/N below threshold",
     "pm_min": "CatWISE motion below the cut",
     "pm_snr": "CatWISE motion S/N below the cut",
     "colour": "W1-W2 bluer than the cut",
     "gaia_star": "Gaia match looks like an ordinary star",
+    "bright_nb": "inside the halo of a bright Gaia star",
+    "chain": "one of a chain of nearby movers (solar-system trail or streak)",
 }
 
 
 def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
     jyear = float(C.mjd_to_jyear(cfg["epochs"]["catwise_mjd"]))
     known = refs_in_field(refs, field, jyear)
-    idx = match_refs_to_catwise(known, cuts_df, cfg)
+    idx, allm = match_refs_to_catwise_all(known, cuts_df, cfg)
+    surv_flag = cuts_df["survivor"].to_numpy(bool)
+    # CatWISE may split one object into several rows: if any matching row survives,
+    # the object is recovered and that row is reported
+    for k, cs in enumerate(allm):
+        s_cs = [c for c in cs if surv_flag[c]]
+        if s_cs:
+            idx[k] = s_cs[0]
+    known["n_catwise_rows"] = [len(cs) for cs in allm]
+    # every matched CatWISE row belongs to a known object (built before collapsing)
+    sid = cuts_df["source_id"].to_numpy()
+    name_map, spt_map = {}, {}
+    for k, cs in enumerate(allm):
+        for c in cs:
+            name_map.setdefault(sid[c], known["ref_name"].iat[k])
+            spt_map.setdefault(sid[c], known["spt"].iat[k])
     # one CatWISE source = one known object: collapse duplicate reference rows
     # (same object in both lists not caught by merge_refs, binary components)
     known["also_matched"] = ""
@@ -276,6 +308,7 @@ def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
             keep[rows[1:]] = False
     if (~keep).any():
         print(f"collapsed {int((~keep).sum())} duplicate reference rows sharing a CatWISE counterpart")
+    allm = [cs for cs, kp in zip(allm, keep) if kp]
     known, idx = known[keep].reset_index(drop=True), idx[keep]
     known["catwise_source_id"] = pd.Series(np.where(idx >= 0, cuts_df["source_id"].to_numpy()[np.maximum(idx, 0)], None), dtype=object)
     cw_cols = ["pm_arcsec_yr", "w2mpro", "w1w2", "survivor", "first_failed_cut", "failed_cuts"]
@@ -290,7 +323,8 @@ def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
     w2_for_limit = np.where(np.isfinite(known["ref_w2_mag"]), known["ref_w2_mag"],
                             pd.to_numeric(known["cw_w2mpro"], errors="coerce"))
     known["limit_pm_arcsec_yr"], known["limit_w2_mag"] = pm_for_limit, w2_for_limit
-    known["inside_limits"] = (w2_for_limit <= lim["w2_max"]) & (pm_for_limit >= lim["pm_min_arcsec_yr"])
+    known["inside_limits"] = (w2_for_limit <= lim["w2_max"]) & (w2_for_limit >= lim.get("w2_min", -np.inf)) \
+        & (pm_for_limit >= lim["pm_min_arcsec_yr"])
     known["recovered"] = known["cw_survivor"].fillna(False).astype(bool)
 
     reasons = []
@@ -305,10 +339,7 @@ def score(field: dict, cfg: dict, refs: pd.DataFrame, cuts_df: pd.DataFrame):
 
     # label survivors
     surv = cuts_df[cuts_df["survivor"]].copy()
-    known_ids = set(known.loc[known["catwise_source_id"].notna(), "catwise_source_id"])
-    surv["label"] = np.where(surv["source_id"].isin(known_ids), "known", "unknown")
-    name_map = dict(zip(known["catwise_source_id"], known["ref_name"]))
-    spt_map = dict(zip(known["catwise_source_id"], known["spt"]))
+    surv["label"] = np.where(surv["source_id"].isin(name_map), "known", "unknown")
     surv["ref_name"] = surv["source_id"].map(name_map)
     surv["ref_spt"] = surv["source_id"].map(spt_map)
     surv = surv.sort_values(["h_w2", "w1w2"], ascending=[False, False]).reset_index(drop=True)

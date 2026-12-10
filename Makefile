@@ -6,9 +6,9 @@ export BM_DATA ?= data
 export BM_OUT ?= out
 export BM_FIELDS ?= config/fields.yaml
 
-.PHONY: all venv query crossmatch select truth vet report inject test demo propose-fields freeze-hashes
+.PHONY: all venv query crossmatch untimely select truth vet report inject test demo propose-fields freeze-hashes
 
-all: query crossmatch select truth vet report
+all: query crossmatch untimely select truth vet report
 
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -17,6 +17,8 @@ query:
 	$(PY) src/query_catwise.py --field $(FIELD)
 crossmatch:
 	$(PY) src/crossmatch_gaia.py --field $(FIELD)
+untimely:
+	$(PY) src/untimely_pm.py --field $(FIELD)
 select:
 	$(PY) src/select_candidates.py --field $(FIELD)
 truth:
@@ -32,7 +34,7 @@ propose-fields:
 
 # lines to paste into prereg/thresholds.md when freezing
 freeze-hashes:
-	@$(PY) -c "import hashlib; [print(f, 'sha256:', hashlib.sha256(open(f,'rb').read()).hexdigest()) for f in ('config/pipeline.yaml', 'config/fields.yaml')]"
+	@$(PY) -c "import hashlib, os; fs = ['config/pipeline.yaml', 'config/fields.yaml'] + ([os.environ['BM_FIELDS']] if os.environ.get('BM_FIELDS', 'config/fields.yaml') != 'config/fields.yaml' else []); [print(f, 'sha256:', hashlib.sha256(open(f, 'rb').read()).hexdigest()) for f in fs]"
 
 test:
 	$(PY) -m pytest -q tests

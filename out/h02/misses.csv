@@ -1,0 +1,7 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASSW J0147334+345311,UltracoolSheet,L1.0,26.8896,34.8861,12.919,0.0711591,False,0274p348_b0-001276,12.923999786376953,0.089248075871805,0.2720003128051758,pm_min,CatWISE motion below the cut
+HIP 9269B,UltracoolSheet,L6,29.7962,33.2072,,0.427863,False,,,,,,no CatWISE2020 detection within the search radius
+2MASS J02132062+3648506C,UltracoolSheet,T3,33.3329,36.8107,13.43,0.0921367,False,,,,,,no CatWISE2020 detection within the search radius
+J014746.23+302003.7,BackyardWorlds2026,L1,26.9426,30.3344,14.594,0.0354193,False,0260p302_b0-003530,14.586000442504883,0.07631299347199798,0.3019990921020508,pm_min;pm_snr,CatWISE motion below the cut
+J021010.24+331140.9,BackyardWorlds2026,L8,32.5427,33.1947,14.498,0.0679424,False,0323p333_b0-004443,14.501999855041504,0.059293381947560994,0.4890003204345703,pm_min;pm_snr,CatWISE motion below the cut
+J022443.96+290658.3,BackyardWorlds2026,T5,36.1832,29.1162,15.881,0.188822,False,0360p287_b0-027469,15.895999908447266,0.28278058965045,1.5,pm_snr,CatWISE motion S/N below the cut

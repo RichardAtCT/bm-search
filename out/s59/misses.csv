@@ -1,0 +1,12 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J130404.84+341202.5,BackyardWorlds2026,L8,196.02,34.2007,15.49,0.235109,True,1955p348_b0-004227,15.512999534606934,0.23705825228005556,0.3410005569458008,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+SDSS J123517.23+315815.6,UltracoolSheet,L0,188.822,31.9709,14.787,0.0830664,False,1888p318_b0-001447,14.812999725341797,0.09442522893034126,0.13700008392333984,pm_min,CatWISE motion below the cut
+ULAS J125359.78+265855.5,UltracoolSheet,T4.5,193.5,26.9819,,0.139517,False,,,,,,no CatWISE2020 detection within the search radius
+SDSS J125437.60+293832.7,UltracoolSheet,L0,193.657,29.6423,13.504,0.0753523,False,1930p302_b0-000686,13.498000144958496,0.07715831126447795,0.2649993896484375,pm_min,CatWISE motion below the cut
+SDSS J125459.33+263107.2,UltracoolSheet,L1,193.747,26.5186,14.592,0.0276586,False,1943p272_b0-001827,14.600000381469727,0.04492254772540279,0.2719993591308594,pm_min;pm_snr,CatWISE motion below the cut
+ULAS J125939.44+293322.4,UltracoolSheet,T5,194.914,29.5567,16.496,0.152643,False,,,,,,CatWISE motion S/N 2.1 < pre-filter 3.0
+ULAS J130444.26+310112.3,UltracoolSheet,T7.0,196.185,31.0202,16.321,0.0301496,False,,,,,,CatWISE motion S/N 0.6 < pre-filter 3.0
+ULAS J130716.63+332523.8,UltracoolSheet,T5.0,196.82,33.4246,13.624,0.0130384,False,,,,,,W1-W2 -0.05 < pre-filter 0.1
+ULAS J131313.57+265433.8,UltracoolSheet,T4.6,198.307,26.9085,16.841,0.227079,False,,,,,,CatWISE motion S/N 1.1 < pre-filter 3.0
+J124749.31+314608.6,BackyardWorlds2026,L2.5,191.955,31.7691,16.171,0.221744,False,1923p318_b0-010814,16.15999984741211,0.2494091713127047,0.4139995574951172,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J125653.27+301132.1,BackyardWorlds2026,L2.5,194.222,30.1922,16.211,0.164286,False,1947p302_b0-010347,16.2450008392334,0.15779414815643636,0.28800010681152344,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

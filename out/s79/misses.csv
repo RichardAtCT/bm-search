@@ -1,0 +1,14 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+SDSS J130234.71+512600.9,UltracoolSheet,L0,195.646,51.4331,13.925,0.241345,True,1954p514_b0-001066,13.937999725341797,0.24362258271299006,0.2350006103515625,chain,one of a chain of nearby movers (solar-system trail or streak)
+SDSS J124555.66+490210.9,UltracoolSheet,M7.8:,191.482,49.0365,14.562,0.0439547,False,,,,,,CatWISE motion S/N 2.9 < pre-filter 3.0
+SDSS J124921.22+541340.1,UltracoolSheet,L0,192.338,54.2275,13.047,0.0894862,False,1914p545_b0-000557,13.043999671936035,0.09382621022246239,0.23099994659423828,pm_min,CatWISE motion below the cut
+SDSS J130148.19+584104.1,UltracoolSheet,L1,195.451,58.6845,14.171,0.028013,False,1958p590_b0-001384,14.170000076293945,0.052480721878508364,0.28999996185302734,pm_min;pm_snr,CatWISE motion below the cut
+SDSS J131633.79+573549.1,UltracoolSheet,L0,199.141,57.5971,12.427,0.0515761,False,1993p575_b0-000394,12.427000045776367,0.051698003253381024,0.2910003662109375,flags;pm_min,artefact/contamination flag set (ab_flags or cc_flags)
+SDSS J132926.03+531733.9,UltracoolSheet,L1,202.358,53.2926,14.952,0.0921792,False,2021p530_b0-002518,14.970000267028809,0.08865432296047027,0.2670001983642578,pm_min;pm_snr,CatWISE motion below the cut
+J122742.08+530309.2,BackyardWorlds2026,T7.5,186.925,53.0526,16.461,0.324959,False,,,,,,CatWISE motion S/N 2.3 < pre-filter 3.0
+J124206.85+510713.6,BackyardWorlds2026,T5.5,190.529,51.1204,15.927,0.132286,False,,,,,,CatWISE motion S/N 2.4 < pre-filter 3.0
+J124955.82+584056.7,BackyardWorlds2026,T1,192.483,58.6824,15.502,0.142133,False,1929p590_b0-006617,15.524999618530273,0.15188322258739245,0.48999977111816406,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J125601.58+592005.4,BackyardWorlds2026,T9.5,194.007,59.3348,16.302,0.32048,False,1929p590_b0-045231,16.329999923706055,0.3680296355240119,3.5260009765625,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J131721.35+550422.0,BackyardWorlds2026,L3.5,199.339,55.0728,15.571,0.203725,False,1991p545_b0-004685,15.57699966430664,0.22236754779922654,0.24400043487548828,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J132231.29+553411.6,BackyardWorlds2026,L4,200.63,55.5699,15.643,0.128416,False,1999p560_b0-004892,15.642999649047852,0.1403973348069474,0.15000057220458984,w2_limit;bright_nb,"W2 outside the limits (fainter than the cut, or saturated)"
+J133633.31+563437.2,BackyardWorlds2026,L6,204.139,56.577,15.961,0.216708,False,2053p560_b0-007186,15.940999984741211,0.23629921415642965,0.11800003051757812,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
