@@ -1,0 +1,7 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASS J22282889-4310262,UltracoolSheet,T6,337.121,-43.1753,13.364,0.305754,True,3371m440_b0-002271,13.388999938964844,0.36564437349544243,1.7899999618530273,bright_nb,inside the halo of a bright Gaia star
+2MASS J22351658-3844154,UltracoolSheet,L1.4 VL-G,338.819,-38.738,12.67,0.103449,True,3387m394_b0-000639,12.675999641418457,0.13267950282269983,0.3470001220703125,bright_nb,inside the halo of a bright Gaia star
+J220414.23-390525.2,BackyardWorlds2026,L2,331.059,-39.0903,15.438,0.138537,True,,,,,,W1-W2 0.06 < pre-filter 0.1
+J215820.09-444353.7,BackyardWorlds2026,L0.5,329.584,-44.7316,15.792,0.107288,False,3301m455_b0-009156,15.767999649047852,0.14633041754024137,0.29199981689453125,w2_limit;pm_snr;bright_nb,"W2 outside the limits (fainter than the cut, or saturated)"
+J222445.55-380628.2,BackyardWorlds2026,T0,336.19,-38.1078,15.822,0.141103,False,3353m379_b0-011780,15.784000396728516,0.16806520456870194,0.6840000152587891,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J223043.64-401114.6,BackyardWorlds2026,T8,337.682,-40.1874,16.238,0.382212,False,3382m409_b0-045079,16.163000106811523,0.3545240402287094,3.437000274658203,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

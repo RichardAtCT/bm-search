@@ -1,0 +1,8 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J123004.06-251859.5,BackyardWorlds2026,L7.5,187.517,-25.3165,14.51,0.173137,True,1883m258_b0-003655,14.529000282287598,0.21423944462932434,0.43599987030029297,chain,one of a chain of nearby movers (solar-system trail or streak)
+J120320.25-220511.1,BackyardWorlds2026,T4,180.834,-22.0864,16.128,0.255516,False,,,,,,CatWISE motion S/N 2.7 < pre-filter 3.0
+J120836.63-211831.7,BackyardWorlds2026,T4.5,182.153,-21.3088,16.136,0.130858,False,,,,,,CatWISE motion S/N 2.6 < pre-filter 3.0
+J121640.90-274555.5,BackyardWorlds2026,L0,184.17,-27.7654,13.908,0.034577,False,,,,,,CatWISE motion S/N 2.6 < pre-filter 3.0
+J122523.78-204827.3,BackyardWorlds2026,L2,186.349,-20.8076,15.513,0.0929144,False,1856m213_b0-007938,15.520000457763672,0.15440813363628778,0.4009990692138672,blend;w2_limit;pm_snr,blended fit (nb>1 or na>0)
+J122903.69-265417.7,BackyardWorlds2026,L2,187.265,-26.9049,15.215,0.0981147,False,1876m273_b0-005869,15.234000205993652,0.11322550833192636,0.20800018310546875,chain,one of a chain of nearby movers (solar-system trail or streak)
+J123336.08-210953.1,BackyardWorlds2026,L8,188.4,-21.1647,15.534,0.222074,False,1888m213_b0-008345,15.467000007629395,0.20493135607375276,0.3599996566772461,flags,artefact/contamination flag set (ab_flags or cc_flags)

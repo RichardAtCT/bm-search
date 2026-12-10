@@ -1,0 +1,18 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASS J12565688+0146163,UltracoolSheet,L1.6,194.236,1.77103,12.08,0.210927,True,1936p015_b0-000311,12.093999862670898,0.223876456268,0.23999977111816406,chain,one of a chain of nearby movers (solar-system trail or streak)
+ULAS J131610.13+031205.5,UltracoolSheet,T3:,199.042,3.20151,13.931,0.222501,True,1996p030_b0-001423,13.958999633789062,0.2426405357739984,0.6310005187988281,blend,blended fit (nb>1 or na>0)
+SDSS J133148.92-011651.4,UltracoolSheet,L6:,202.952,-1.28535,13.162,1.12065,True,2026m016_b0-001141,13.61299991607666,1.165459597537783,0.26300048828125,bright_nb,inside the halo of a bright Gaia star
+SIMP J13174922+0448149,UltracoolSheet,L2.5:,199.455,4.80389,13.694,0.142678,True,1989p045_b0-000988,13.694000244140625,0.17437078784286372,0.25299930572509766,flags,artefact/contamination flag set (ab_flags or cc_flags)
+2MASS J13204427+0409045,UltracoolSheet,L2.5,200.182,4.15218,13.038,0.54575,True,2005p045_b0-000738,13.442000389099121,0.643251262784483,0.32199954986572266,chain,one of a chain of nearby movers (solar-system trail or streak)
+SDSSp J131415.52-000848.1,UltracoolSheet,L3.5:,198.565,-0.146362,14.588,0.0790569,False,1981p000_b0-001994,14.604999542236328,0.07053828449249058,0.2110004425048828,pm_min;pm_snr,CatWISE motion below the cut
+ULAS J131106.96-013742.3,UltracoolSheet,L3:,197.779,-1.62849,16.03,0.0304138,False,1981m016_b0-011229,16.10099983215332,0.19548034277098691,0.24200057983398438,w2_limit;w2_snr;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+ULAS J130303.54+001627.7,UltracoolSheet,T5.5,195.765,0.273028,16.783,0.274263,False,,,,,,CatWISE motion S/N 1.0 < pre-filter 3.0
+SDSSp J125737.26-011336.1,UltracoolSheet,L5,194.406,-1.22681,13.239,0.0860233,False,1951m016_b0-000778,13.230999946594238,0.07525940225508214,0.28999996185302734,pm_min,CatWISE motion below the cut
+ULAS J132410.21+025040.6,UltracoolSheet,L2,201.043,2.8445,16.353,0.122066,False,,,,,,CatWISE motion S/N 2.6 < pre-filter 3.0; W1-W2 0.01 < pre-filter 0.1
+ULAS J125835.97+030736.1,UltracoolSheet,T5,194.649,3.12497,16.735,0.173787,False,,,,,,no CatWISE2020 detection within the search radius
+J130916.03+035743.8,BackyardWorlds2026,L2.5,197.317,3.96217,15.875,0.150467,False,,,,,,W1-W2 0.09 < pre-filter 0.1
+J130958.26-020950.1,BackyardWorlds2026,T4,197.493,-2.16392,15.628,0.306772,False,1981m016_b0-017180,15.64900016784668,0.31375628941864186,1.2000007629394531,flags;w2_limit;pm_snr,artefact/contamination flag set (ab_flags or cc_flags)
+J132014.00+014440.0,BackyardWorlds2026,T5,200.058,1.74444,15.946,0.0264273,False,,,,,,CatWISE motion S/N 2.9 < pre-filter 3.0
+J132037.14+031042.2,BackyardWorlds2026,L7.5,200.155,3.17839,14.717,0.0561918,False,1996p030_b0-002439,14.722000122070312,0.0955502975920694,0.3789997100830078,pm_min,CatWISE motion below the cut
+J132543.90-022337.3,BackyardWorlds2026,T4,201.433,-2.39369,16.326,0.105999,False,,,,,,CatWISE motion S/N 2.1 < pre-filter 3.0
+J132948.09-021346.1,BackyardWorlds2026,T7,202.45,-2.22947,16.139,0.232902,False,,,,,,CatWISE motion S/N 2.8 < pre-filter 3.0

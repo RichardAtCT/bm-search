@@ -1,0 +1,8 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASSI J0104075-005328,UltracoolSheet,L5.8:,16.0335,-0.89136,14.411,0.472208,True,0166m016_b0-001712,14.479000091552734,0.4669040755277318,0.23099994659423828,chain,one of a chain of nearby movers (solar-system trail or streak)
+SDSS J002800.37+010252.0,UltracoolSheet,L0,7.002,1.04772,16.231,0.123976,False,,,,,,W1-W2 0.07 < pre-filter 0.1
+ULAS J003716.06-005404.7,UltracoolSheet,L3:,9.31724,-0.901457,15.933,0.1,False,0090m016_b0-007713,15.96399974822998,0.12227691190509281,0.21200084686279297,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+ULAS J005038.20-000336.6,UltracoolSheet,L2:,12.6591,-0.0603118,15.768,0.0461736,False,,,,,,CatWISE motion S/N 1.4 < pre-filter 3.0
+SDSS J005349.11-011354.4,UltracoolSheet,L0,13.4552,-1.23184,16.232,0.145774,False,,,,,,W1-W2 0.03 < pre-filter 0.1
+SDSS J005636.22-011131.9,UltracoolSheet,L1.5,14.1509,-1.19281,15.754,0.174909,False,0136m016_b0-006565,15.788999557495117,0.15680752354369565,0.17100048065185547,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J004421.69+033834.7,BackyardWorlds2026,L0.5,11.0904,3.64297,15.758,0.0842312,False,0105p030_b0-006322,15.75100040435791,0.13592362271084246,0.25999927520751953,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

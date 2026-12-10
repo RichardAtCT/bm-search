@@ -1,0 +1,8 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+PSO J342.3797-16.4665,UltracoolSheet,L5:,342.38,-16.4664,13.751,0.404031,True,3427m167_b0-001437,13.793999671936035,0.4164938960622374,0.32000064849853516,blend,blended fit (nb>1 or na>0)
+2MASS J23211254-1326282,UltracoolSheet,L1,350.305,-13.4419,12.605,0.566306,True,3506m137_b0-000601,12.965999603271484,0.6622566862833539,0.28299999237060547,chain,one of a chain of nearby movers (solar-system trail or streak)
+WISEA J232219.45-140726.2,UltracoolSheet,L1 pec (blue),350.582,-14.1243,14.373,0.449639,True,,,,,,no CatWISE2020 detection within the search radius
+J233058.20-175510.9,BackyardWorlds2026,L0.5,352.743,-17.9197,14.889,0.172867,True,3520m182_b0-002801,14.904999732971191,0.2062406201296518,0.2740001678466797,bright_nb,inside the halo of a bright Gaia star
+J225422.84-173531.4,BackyardWorlds2026,L0,343.595,-17.5921,15.562,0.252481,False,3441m182_b0-005964,15.557999610900879,0.25328231466742723,0.27100086212158203,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"
+J230710.43-211113.8,BackyardWorlds2026,L0.5,346.793,-21.1872,15.194,0.0681589,False,3470m213_b0-003944,15.182000160217285,0.1099534542474809,0.16499996185302734,pm_snr,CatWISE motion S/N below the cut
+J232105.18-212608.5,BackyardWorlds2026,T2.5,350.272,-21.4357,15.128,0.0617664,False,3503m213_b0-007033,15.121999740600586,0.09284948937327282,1.0240001678466797,pm_min;pm_snr,CatWISE motion below the cut

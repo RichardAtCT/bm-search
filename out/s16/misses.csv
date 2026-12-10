@@ -1,0 +1,4 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J203302.23-452509.1,BackyardWorlds2026,L5,308.259,-45.4192,14.833,0.31622,True,3088m455_b0-005614,14.85099983215332,0.3089999861037159,0.22700023651123047,flags,artefact/contamination flag set (ab_flags or cc_flags)
+J211551.29-403216.1,BackyardWorlds2026,L0.5,318.964,-40.5378,14.952,0.164285,True,3184m409_b0-004720,14.963000297546387,0.18073921932487433,0.18200016021728516,bright_nb,inside the halo of a bright Gaia star
+J203927.33-404159.9,BackyardWorlds2026,L7.5,309.864,-40.7,13.925,0.0651887,False,3105m409_b0-003311,13.92199993133545,0.07748728321629321,0.4549999237060547,pm_min,CatWISE motion below the cut

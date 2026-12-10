@@ -1,0 +1,4 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J101205.76-092130.4,BackyardWorlds2026,T6,153.024,-9.35844,14.966,0.169141,True,1531m091_b0-012181,14.95199966430664,0.12028937333647685,1.940999984741211,pm_snr,CatWISE motion S/N below the cut
+ULAS J095829.86-003932.0,UltracoolSheet,T5.5,149.622,-0.656891,16.699,0.0590339,False,,,,,,no CatWISE2020 detection within the search radius
+ULAS J100759.90-010031.1,UltracoolSheet,T5.5,151.999,-1.00828,16.337,0.269898,False,,,,,,CatWISE motion S/N 2.2 < pre-filter 3.0

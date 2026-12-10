@@ -1,0 +1,11 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+VHS J125601.92-125723.9 b,UltracoolSheet,L7:: VL-G,194.006,-12.9582,12.282,0.332314,True,1939m137_b0-000641,12.180999755859375,0.2856163648134045,0.6350002288818359,flags,artefact/contamination flag set (ab_flags or cc_flags)
+J124918.02-171759.2,BackyardWorlds2026,L7.5,192.325,-17.2998,14.559,0.164748,True,1917m167_b0-003017,14.576000213623047,0.07191829942202967,0.3969993591308594,chain,one of a chain of nearby movers (solar-system trail or streak)
+J124150.61-202824.8,BackyardWorlds2026,T7,190.461,-20.4736,16.104,0.477575,False,,,,,,CatWISE motion S/N 1.4 < pre-filter 3.0
+J124504.50-212621.4,BackyardWorlds2026,L7.5,191.269,-21.4393,14.421,0.0866335,False,1904m213_b0-003223,14.437000274658203,0.06957568926904556,0.42099952697753906,pm_min;pm_snr,CatWISE motion below the cut
+J125027.45-194732.8,BackyardWorlds2026,T7,192.614,-19.7924,16.447,0.372713,False,1920m197_b0-065003,16.427000045776367,0.38712782414584357,3.145000457763672,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J130331.28-225637.7,BackyardWorlds2026,T1,195.88,-22.9438,15.821,0.275474,False,1954m228_b0-017853,15.847999572753906,0.2657839571099476,0.6700000762939453,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J130625.92-183540.4,BackyardWorlds2026,T6,196.608,-18.5946,15.67,0.0998793,False,,,,,,CatWISE motion S/N 2.2 < pre-filter 3.0
+J131748.91-181640.2,BackyardWorlds2026,T8.5,199.454,-18.2778,16.049,0.264643,False,1998m182_b0-045165,16.06800079345703,0.2876868508111337,2.5849990844726562,w2_limit;pm_snr;bright_nb,"W2 outside the limits (fainter than the cut, or saturated)"
+J131907.41-173805.3,BackyardWorlds2026,L0.5,199.781,-17.6348,14.72,0.07618,False,1998m182_b0-003385,14.717000007629395,0.09388532352784275,0.30500030517578125,pm_min;pm_snr,CatWISE motion below the cut
+J132320.48-204446.0,BackyardWorlds2026,L5.5,200.835,-20.7461,15.15,0.0889891,False,2001m213_b0-005395,15.175999641418457,0.113913546119233,0.3039999008178711,pm_snr,CatWISE motion S/N below the cut
