@@ -22,6 +22,9 @@ query:
   prefilter_pm_snr: 3.0      # loose pre-filter, SPEC step 2
   prefilter_w1w2: 0.1        # loose pre-filter (was 0.2: lost early L dwarfs at W1-W2 0.18 on dev)
   keep_w1_dropouts: true     # keep W1-null sources (Y dwarfs) through the pre-filter
+  red:                       # v5: second query, red sources with NO motion pre-filter (query_catwise.py --red)
+    w2_max: 16.5
+    w1w2_min: 0.8            # or W1 missing
 
 epochs:
   catwise_mjd: 57170.0       # ra_pm/dec_pm epoch (CatWISE2020 SIS)
@@ -91,6 +94,13 @@ untimely:
   min_epochs: 6                   # fewer matched epoch-band detections -> no fit
   bands: [1, 2]                   # W1 and W2 epochs (v4 training: W2 alone rescued 1 of 6 motion misses)
   pos_floor_arcsec: 0.1           # added in quadrature to crowdsource dx/dy
+  red:                            # v5: untimely_pm.py --red, every red source of query.red
+    w2_max: 16.5
+    w1w2_min: 0.8                 # or W1 missing
+    w2snr_min: 4.0
+    bands: [2]                    # cold sources are faint in W1
+    cache_radius_arcsec: 10.0     # one cache file per coadd tile (data/raw/untimely_red/)
+    min_epochs: 6
 
 score:
   # recovery is measured on known L/T/Y dwarfs inside these limits

@@ -55,6 +55,59 @@ def targets(xm: pd.DataFrame, cuts: dict, ut: dict) -> pd.DataFrame:
     return df[m]
 
 
+def red_targets(xm: pd.DataFrame, red: dict, done_ids) -> pd.DataFrame:
+    """v5: every red source to red.w2_max, whatever CatWISE says about its motion."""
+    w1w2 = xm["w1mpro"] - xm["w2mpro"]
+    m = ((w1w2 >= red["w1w2_min"]) | xm["w1mpro"].isna()) & (xm["w2mpro"] <= red["w2_max"])
+    m &= xm["w2snr"] >= red.get("w2snr_min", 0)
+    return xm[m & ~xm["source_id"].isin(done_ids)]
+
+
+def cached_tile_red(base: str, tile: str, files: list[str], anchors: pd.DataFrame, radius_arcsec: float) -> pd.DataFrame:
+    """All epoch files of one tile, detections near the red anchors, one cache file per tile."""
+    d = C.raw_dir("untimely_red")
+    pq, meta = d / f"{tile}.parquet", d / f"{tile}.json"
+    if pq.exists() and meta.exists():
+        return pd.read_parquet(pq)
+    if os.environ.get("BM_OFFLINE") == "1":
+        raise RuntimeError(f"Offline and no cache for untimely_red/{tile}")
+    import requests
+    from astropy.io import fits
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    ca = SkyCoord(anchors["ra_deg"].to_numpy(float) * u.deg, anchors["dec_deg"].to_numpy(float) * u.deg)
+    parts, n_in = [], 0
+    for fname in files:
+        url = f"{base}/{tile[:3]}/{tile}/{fname}"
+        for attempt in range(4):
+            try:
+                r = requests.get(url, timeout=300)
+                r.raise_for_status()
+                break
+            except Exception:
+                if attempt == 3:
+                    raise
+        with fits.open(io.BytesIO(gzip.decompress(r.content))) as h:
+            t = h[1].data
+            cat = pd.DataFrame({c: np.asarray(t[c]).astype(np.float64) for c in KEEP_COLS})
+        n_in += len(cat)
+        cat = cat.rename(columns={"MJDMEAN": "mjd"})
+        cat["band"] = 1 if "_w1_" in fname else 2
+        if len(cat) and len(anchors):
+            cd = SkyCoord(cat["ra"].to_numpy() * u.deg, cat["dec"].to_numpy() * u.deg)
+            i_det, _, _, _ = ca.search_around_sky(cd, radius_arcsec * u.arcsec)
+            parts.append(cat.iloc[np.unique(i_det)])
+    out = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=KEEP_COLS + ["band"])
+    out.to_parquet(pq, index=False)
+    meta.write_text(json.dumps({
+        "query": f"GET {base}/{tile[:3]}/{tile}/ files {files}; keep detections within {radius_arcsec} arcsec "
+                 f"of {len(anchors)} red CatWISE sources of tile {tile}",
+        "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "rows": int(len(out)), "rows_in_files": int(n_in),
+    }, indent=2))
+    return out
+
+
 def tile_epoch_files(base: str, tile: str, bands=(2,)) -> list[str]:
     import requests
     url = f"{base}/{tile[:3]}/{tile}/"
@@ -170,12 +223,15 @@ def fit_motion(src: pd.Series, det: pd.DataFrame, ut: dict) -> dict:
 def main() -> None:
     p = C.field_arg_parser(__doc__.splitlines()[0])
     p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--red", action="store_true", help="v5: every red source (untimely.red), W2 epochs")
     args = p.parse_args()
     cfg = C.load_pipeline_config()
     ut = cfg["untimely"]
     field = C.get_field(args.field)
     C.guard_test_field(field)
     d = C.derived_dir(field["name"])
+    if args.red:
+        return main_red(cfg, ut, d, args.workers)
     xm = pd.read_parquet(d / "catwise.parquet")  # targets need no Gaia: runs beside crossmatch
     tg = targets(xm, cfg["cuts"], ut)
     xm["tile"] = xm["source_id"].astype(str).str[:8]
@@ -205,6 +261,46 @@ def main() -> None:
     res.to_parquet(d / "untimely_pm.parquet", index=False)
     ok = res["ut_n_epochs"] >= ut["min_epochs"]
     print(f"wrote {d / 'untimely_pm.parquet'}: {int(ok.sum())}/{len(res)} fitted; "
+          f"{int((ok & (res['ut_pm_arcsec_yr'] >= cfg['cuts']['pm_min_arcsec_yr'])).sum())} with motion >= cut")
+
+
+def main_red(cfg: dict, ut: dict, d, workers: int) -> None:
+    """Red sources (main pre-filter and catwise_red.parquet) not already fitted by the main step."""
+    red = ut["red"]
+    xm = pd.concat([pd.read_parquet(d / "catwise.parquet"), pd.read_parquet(d / "catwise_red.parquet")],
+                   ignore_index=True)
+    done = pd.read_parquet(d / "untimely_pm.parquet", columns=["source_id"])["source_id"] \
+        if (d / "untimely_pm.parquet").exists() else []
+    tg = red_targets(xm, red, set(done))
+    tg = tg.assign(tile=tg["source_id"].astype(str).str[:8])
+    tiles = sorted(tg["tile"].unique())
+    print(f"{len(tg)} red targets in {len(tiles)} unTimely tiles", flush=True)
+    base = cfg["archives"]["untimely_url"].rstrip("/")
+    ut_fit = dict(ut, min_epochs=red.get("min_epochs", ut["min_epochs"]))
+
+    def do_tile(tile: str) -> pd.DataFrame:
+        files = tile_epoch_files(base, tile, red["bands"])
+        anchors = tg[tg["tile"] == tile]
+        det = cached_tile_red(base, tile, files, anchors, red["cache_radius_arcsec"])
+        det = det.sort_values("dec").reset_index(drop=True)
+        dec_arr = det["dec"].to_numpy()
+        rows = []
+        w = red["cache_radius_arcsec"] / 3600.0
+        for _, s in anchors.iterrows():
+            lo, hi = np.searchsorted(dec_arr, [s["dec_deg"] - w, s["dec_deg"] + w])
+            rows.append(dict(source_id=s["source_id"], **fit_motion(s, det.iloc[lo:hi], ut_fit)))
+        return pd.DataFrame(rows)
+
+    out = []
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for k, res in enumerate(ex.map(do_tile, tiles)):
+            out.append(res)
+            if (k + 1) % 10 == 0 or k + 1 == len(tiles):
+                print(f"  tile {k + 1}/{len(tiles)} done", flush=True)
+    res = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["source_id"])
+    res.to_parquet(d / "untimely_red.parquet", index=False)
+    ok = res["ut_n_epochs"] >= ut_fit["min_epochs"]
+    print(f"wrote {d / 'untimely_red.parquet'}: {int(ok.sum())}/{len(res)} fitted; "
           f"{int((ok & (res['ut_pm_arcsec_yr'] >= cfg['cuts']['pm_min_arcsec_yr'])).sum())} with motion >= cut")
 
 

@@ -281,16 +281,27 @@ def rank(surv: pd.DataFrame) -> pd.DataFrame:
     return surv
 
 
+def load_xmatch(d, red: bool = True) -> pd.DataFrame:
+    """xmatch.parquet (+ v5 xmatch_red.parquet) with unTimely motions merged in where measured."""
+    xm = pd.read_parquet(d / "xmatch.parquet")
+    if red and (d / "xmatch_red.parquet").exists():
+        xm = pd.concat([xm.assign(red_query=False), pd.read_parquet(d / "xmatch_red.parquet").assign(red_query=True)],
+                       ignore_index=True)
+    uts = [pd.read_parquet(d / n) for n in ("untimely_pm.parquet", "untimely_red.parquet")
+           if (d / n).exists() and (red or n == "untimely_pm.parquet")]
+    if uts:  # v4: re-measured motions for borderline sources; v5: every red source
+        ut = pd.concat(uts, ignore_index=True).drop_duplicates("source_id")
+        xm = xm.merge(ut, on="source_id", how="left")
+    return xm
+
+
 def main() -> None:
     args = C.field_arg_parser(__doc__.splitlines()[0]).parse_args()
     cfg = C.load_pipeline_config()
     field = C.get_field(args.field)
     C.guard_test_field(field)
     d = C.derived_dir(field["name"])
-    xm = pd.read_parquet(d / "xmatch.parquet")
-    ut = d / "untimely_pm.parquet"
-    if ut.exists():  # v4: re-measured motions for borderline sources (untimely_pm.py)
-        xm = xm.merge(pd.read_parquet(ut), on="source_id", how="left")
+    xm = load_xmatch(d, red=cfg["cuts"].get("use_red_query", False))
     df = apply_cuts(xm, cfg["cuts"])
     df.to_parquet(d / "cuts.parquet", index=False)
     surv = rank(df[df["survivor"]])

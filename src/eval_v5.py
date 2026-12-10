@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 import common as C
-from select_candidates import apply_cuts
+from select_candidates import apply_cuts, load_xmatch
 import truth as T
 
 V4 = {"split_merge_arcsec": 0.0, "halo_mover_pm_min_arcsec_yr": None}
@@ -28,16 +28,13 @@ for w2c in [16.0, 16.5]:
             VARIANTS[f"cold_w2{w2c}_c{col}_snr{int(snr)}"] = {"w2_max_cold": w2c, "w1w2_cold": col, "w2snr_min_cold": snr}
 
 
-def load(name):
+def load(name, red=False):
     cfg = C.load_pipeline_config()
     f = C.get_field(name)
     if f.get("role") != "dev":
         raise SystemExit(f"{name} is not role: dev")
     C.guard_test_field(f)
-    xm = pd.read_parquet(C.derived_dir(name) / "xmatch.parquet")
-    ut = C.derived_dir(name) / "untimely_pm.parquet"
-    if ut.exists():
-        xm = xm.merge(pd.read_parquet(ut), on="source_id", how="left")
+    xm = load_xmatch(C.derived_dir(name), red=red)
     # rows that can never survive any variant: fail the cheap per-row cuts at their loosest
     loose = dict(cfg["cuts"], chain_radius_arcsec=0, split_merge_arcsec=0, pm_snr_min=5.0, w2_max=16.5, w2snr_min=4.0,
                  w1w2_min=0.0, max_nb=4, max_nb_fast=4)
@@ -60,10 +57,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fields", nargs="*")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--red", action="store_true")
     a = ap.parse_args()
     names = a.fields or [n for n, f in C.load_fields()["fields"].items() if f.get("role") == "dev"]
     with ProcessPoolExecutor(a.workers) as ex:
-        data = list(ex.map(load, names))
+        data = list(ex.map(load, names, [a.red] * len(names)))
         jobs = [(n, f, xm, v, o) for n, f, xm in data for v, o in VARIANTS.items()]
         res = list(ex.map(score_one, jobs))
     K = pd.concat([r[2] for r in res], ignore_index=True)

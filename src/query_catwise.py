@@ -65,6 +65,23 @@ def build_query(cfg: dict, field: dict, tile: dict) -> str:
     )
 
 
+def build_query_red(cfg: dict, field: dict, tile: dict) -> str:
+    """v5: red sources to a fainter W2 limit with NO motion pre-filter (config query.red).
+
+    CatWISE motions of faint T dwarfs are often below S/N 3, so the main pre-filter loses
+    them before unTimely can re-measure them. This query keeps every red source; their
+    motions come from untimely_pm.py --red.
+    """
+    r = cfg["query"]["red"]
+    return (
+        f"SELECT {', '.join(COLUMNS)} FROM {cfg['archives']['catwise_table']} "
+        f"WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {field['ra_deg']}, "
+        f"{field['dec_deg']}, {field['radius_deg']})) = 1 "
+        f"AND {C.ra_box_condition('ra', 'dec', tile)} "
+        f"AND w2mpro <= {r['w2_max']} AND ((w1mpro - w2mpro) >= {r['w1w2_min']} OR w1mpro IS NULL)"
+    )
+
+
 def tidy(df: pd.DataFrame) -> pd.DataFrame:
     df = df.rename(columns=RENAME)
     for c in ("ab_flags", "cc_flags", "source_name", "source_id"):
@@ -74,7 +91,9 @@ def tidy(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    args = C.field_arg_parser(__doc__.splitlines()[0]).parse_args()
+    ap = C.field_arg_parser(__doc__.splitlines()[0])
+    ap.add_argument("--red", action="store_true", help="v5 red query without motion pre-filter")
+    args = ap.parse_args()
     cfg = C.load_pipeline_config()
     field = C.get_field(args.field)
     C.guard_test_field(field)
@@ -87,8 +106,9 @@ def main() -> None:
         check_columns(cfg)
     parts = []
     for i, t in enumerate(tiles):
-        q = build_query(cfg, qf, t)
-        df = C.cached_query("catwise", q, lambda q=q: C.tap_query(cfg["archives"]["irsa_tap"], q),
+        q = build_query_red(cfg, qf, t) if args.red else build_query(cfg, qf, t)
+        df = C.cached_query("catwise_red" if args.red else "catwise", q,
+                            lambda q=q: C.tap_query(cfg["archives"]["irsa_tap"], q),
                             name=f"{field['name']}_{i:03d}")
         parts.append(df)
         print(f"  tile {i + 1}/{len(tiles)}: {len(df)} rows", flush=True)
@@ -98,6 +118,10 @@ def main() -> None:
     df = df[C.in_field(df["ra_deg"], df["dec_deg"], field)]
     df["w1w2"] = df["w1mpro"] - df["w2mpro"]
     out = C.derived_dir(field["name"]) / "catwise.parquet"
+    if args.red:  # only rows the main pre-filter did not already keep
+        main_ids = set(pd.read_parquet(out, columns=["source_id"])["source_id"])
+        df = df[~df["source_id"].isin(main_ids)]
+        out = out.with_name("catwise_red.parquet")
     df.to_parquet(out, index=False)
     print(f"wrote {out} ({len(df)} sources)")
 

@@ -172,16 +172,19 @@ def bright_neighbour(out: pd.DataFrame, gaia: pd.DataFrame, cfg: dict):
 
 
 def main() -> None:
-    args = C.field_arg_parser(__doc__.splitlines()[0]).parse_args()
+    ap = C.field_arg_parser(__doc__.splitlines()[0])
+    ap.add_argument("--red", action="store_true", help="v5: catwise_red.parquet -> xmatch_red.parquet")
+    args = ap.parse_args()
     cfg = C.load_pipeline_config()
     field = C.get_field(args.field)
     C.guard_test_field(field)
     d = C.derived_dir(field["name"])
-    cw = pd.read_parquet(d / "catwise.parquet")
-    gaia = fetch_gaia(cfg, field)
+    stem = "_red" if args.red else ""
+    cw = pd.read_parquet(d / f"catwise{stem}.parquet")
+    gaia = fetch_gaia(cfg, field)  # same cached Gaia tiles as the main run
     out = crossmatch(cw, gaia, cfg)
-    out.to_parquet(d / "xmatch.parquet", index=False)
-    print(f"wrote {d / 'xmatch.parquet'}: {int(out['gaia_match'].sum())}/{len(out)} with a Gaia match "
+    out.to_parquet(d / f"xmatch{stem}.parquet", index=False)
+    print(f"wrote {d / f'xmatch{stem}.parquet'}: {int(out['gaia_match'].sum())}/{len(out)} with a Gaia match "
           f"({int(out['gaia_pm_mismatch'].sum())} motion mismatches)")
 
 
