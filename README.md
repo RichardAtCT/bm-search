@@ -5,8 +5,11 @@ CatWISE2020, cross-matched with Gaia DR3, and scored against known brown dwarfs
 (UltracoolSheet v2.1.0 and the Backyard Worlds L/T candidates of Schneider et al. 2026).
 `SPEC.md` is the source of truth for scope and success criteria.
 
-**Status (2026-12-08):** pipeline built and tested offline on synthetic data.
-Not yet run on real data: the fields are still proposals and the thresholds are not frozen.
+**Status (2026-12-11):** run on real data. Frozen v5 cuts recover 70 of 84 known L/T dwarfs on
+12 held-out fields; the earlier v4 cuts recover 721 of 895 over 80 fields. The vetted leads are
+ultracool dwarf candidates, mostly near the M/L boundary. None is a confirmed brown dwarf.
+See `CHANGELOG.md`, `prereg/` and `paper/rnaas/` for the frozen thresholds, results and candidate table.
+Analysis code was written and run with Claude (Anthropic), an AI coding assistant, under the author's direction.
 
 ## Run it
 
@@ -56,3 +59,7 @@ Unlisted candidates are leads, not discoveries.
 ## Results
 
 None yet on real data. See `CHANGELOG.md` for decisions and open questions.
+
+## Licence
+
+Code: MIT (see `LICENSE`). Archive data belong to their providers (IRSA/CatWISE2020, ESA Gaia, 2MASS, Pan-STARRS1) and are not redistributed beyond derived tables.
