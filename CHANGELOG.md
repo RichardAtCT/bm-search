@@ -372,3 +372,11 @@ J044322.24-083802.0 (Gaia DR4 plx 25.0 +/- 2.4 mas). h01-h12 are now spent.
 Operational: h07's Gaia tiles filled with tools/gaia_split_fill.py (same rows, original query
 text); oldest 6 GB of the spent fields' unTimely cache deleted for disk space (re-downloadable);
 survey cuts.parquet files deleted (regenerable). Details: out/v5_heldout/summary.md.
+
+## 2026-12-11: wide-companion search (prereg/companions.md, version C1)
+
+- Frozen at cd76e3a on Richard's approval; held-out half scored once: 55/74 in scope (74%).
+- Added after the freeze, without changing the frozen cuts or the score: `candidates.py`, `simbad_check.py`,
+  `vet.py` (vetting flags), `misses.py` (miss reasons via IRSA cones), `plot_completeness.py`.
+  Vetting choices (separation < 7" blend flag, host M_G > 15 flag, shared-source rule) were made while looking
+  at candidates and at known pairs from both halves; they only shape the candidate list.
