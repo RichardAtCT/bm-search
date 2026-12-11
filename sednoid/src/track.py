@@ -28,25 +28,43 @@ STATIC_SNR = 15.0  # template matched-filter S/N above which pixels are masked
 EDGE = 15  # heliocentric distance range searched (au)  # per-exposure difference clip (sigma) against cosmic rays/artefacts
 
 
-def load(files):
+def _ext(f):
+    try: return int(os.path.basename(f).split('_')[1].split('.')[0])
+    except Exception: return None
+
+
+def load(files, target=None):
+    """Read binned CCD images grouped by exposure (file names md5_EXT.fits.fz).
+    Each exposure gets a list of (image, wcs) pairs, so dithered exposures can fill the
+    reference CCD footprint from neighbouring CCDs. meta['wcs'] is the target CCD's WCS (or None)."""
+    groups = {}
+    for f in files: groups.setdefault(os.path.basename(f).split('_')[0], []).append(f)
     ims, meta = [], []
-    for f in files:
-        with fits.open(f) as h:
-            p, c = h[0].header, h[1].header
-            d = h[1].data.astype(np.float32)
-        ny, nx = d.shape
-        d = d[:ny//BIN*BIN, :nx//BIN*BIN].reshape(ny//BIN, BIN, nx//BIN, BIN).sum(axis=(1, 3))  # sum keeps total flux
-        mjd = p['MJD-OBS'] + p['EXPTIME']/2/86400
-        scale = 10**(0.4*(ZP - p['MAGZERO'])) if p.get('MAGZERO') else np.nan
-        ims.append(d); meta.append(dict(file=os.path.basename(f), mjd=mjd, exptime=p['EXPTIME'],
-                                        magzero=p.get('MAGZERO'), fwhm_unb=c.get('FWHM'), scale=scale,
-                                        wcs=WCS(c), sat=c.get('SATURATA', 4e4), band=str(p.get('FILTER', 'r')).split()[0]))
+    for md5, fl in groups.items():
+        fl = sorted(fl, key=lambda f: _ext(f) != target)  # target CCD first
+        parts, m = [], None
+        for f in fl:
+            with fits.open(f) as h:
+                p, c = h[0].header, h[1].header
+                d = h[1].data.astype(np.float32)
+            ny, nx = d.shape
+            d = d[:ny//BIN*BIN, :nx//BIN*BIN].reshape(ny//BIN, BIN, nx//BIN, BIN).sum(axis=(1, 3))  # sum keeps total flux
+            if len(fl) > 1: d -= np.nanmedian(d[::4, ::4])  # per-CCD sky before combining CCDs
+            w = WCS(c); parts.append((d, w))
+            if m is None:
+                mjd = p['MJD-OBS'] + p['EXPTIME']/2/86400
+                scale = 10**(0.4*(ZP - p['MAGZERO'])) if p.get('MAGZERO') else np.nan
+                is_t = (target is None) or (_ext(f) == target)
+                m = dict(file=os.path.basename(f), mjd=mjd, exptime=p['EXPTIME'], magzero=p.get('MAGZERO'),
+                         fwhm_unb=c.get('FWHM'), scale=scale, wcs=w if is_t else None, shape=d.shape,
+                         sat=c.get('SATURATA', 4e4), band=str(p.get('FILTER', 'r')).split()[0])
+        ims.append(parts); meta.append(m)
     return ims, meta
 
 
 def align(ims, meta, iref):
-    """Resample every binned image onto the binned pixel grid of exposure iref."""
-    ny, nx = ims[iref].shape
+    """Resample every exposure (all its CCDs) onto the binned pixel grid of the target CCD in exposure iref."""
+    ny, nx = meta[iref]['shape']
     wref = meta[iref]['wcs']
     gy = np.arange(0, ny + 32, 32).clip(max=ny-1); gx = np.arange(0, nx + 32, 32).clip(max=nx-1)
     GX, GY = np.meshgrid(gx, gy)
@@ -54,13 +72,17 @@ def align(ims, meta, iref):
     yy, xx = np.mgrid[0:ny, 0:nx]
     pts = np.c_[yy.ravel(), xx.ravel()]
     out = []
-    for im, m in zip(ims, meta):
-        X, Y = m['wcs'].all_world2pix(ra, dec, 0)
-        Xb, Yb = (X - 0.5)/BIN, (Y - 0.5)/BIN
-        fx = RegularGridInterpolator((gy, gx), Xb); fy = RegularGridInterpolator((gy, gx), Yb)
-        mx = fx(pts).reshape(ny, nx); my = fy(pts).reshape(ny, nx)
-        a = ndimage.map_coordinates(im, [my, mx], order=1, cval=np.nan, mode='constant')
-        out.append(a.astype(np.float32))
+    for parts in ims:
+        acc = np.full((ny, nx), np.nan, np.float32)
+        for im, w in parts:
+            X, Y = w.all_world2pix(ra, dec, 0)
+            Xb, Yb = (X - 0.5)/BIN, (Y - 0.5)/BIN
+            if Xb.max() < -2 or Yb.max() < -2 or Xb.min() > im.shape[1]+1 or Yb.min() > im.shape[0]+1: continue
+            fx = RegularGridInterpolator((gy, gx), Xb); fy = RegularGridInterpolator((gy, gx), Yb)
+            mx = fx(pts).reshape(ny, nx); my = fy(pts).reshape(ny, nx)
+            a = ndimage.map_coordinates(im, [my, mx], order=1, cval=np.nan, mode='constant')
+            fill = np.isnan(acc); acc[fill] = a[fill]
+        out.append(acc)
     return np.array(out)
 
 
@@ -110,17 +132,24 @@ def shift_stack(D, W, t_hr, v, pad):
     return S, Ws
 
 
-def prepare(files, nfake=25, seed=0):
+def prepare(files, nfake=25, seed=0, target=None):
     t0 = time.time()
-    ims, meta = load(files)
+    ims, meta = load(files, target)
     relmode = not any(np.isfinite(m['scale']) for m in meta)  # old CP versions: no MAGZERO
     if not relmode:
         good = [i for i, m in enumerate(meta) if np.isfinite(m['scale'])]
         ims = [ims[i] for i in good]; meta = [meta[i] for i in good]
     order = np.argsort([m['mjd'] for m in meta]); ims = [ims[i] for i in order]; meta = [meta[i] for i in order]
     mjd = np.array([m['mjd'] for m in meta]); tmid = mjd.mean(); t_hr = (mjd - tmid)*24
-    iref = int(np.argmin(abs(mjd - tmid)))
+    has_t = np.array([m['wcs'] is not None for m in meta])
+    iref = int(np.argmin(np.where(has_t, abs(mjd - tmid), np.inf)))
     cube = align(ims, meta, iref); del ims
+    cov = np.isfinite(cube).mean(axis=(1, 2))
+    keep = cov > 0.2
+    if not keep.all():
+        iref_t = meta[iref]['file']
+        cube = cube[keep]; meta = [m for m, k in zip(meta, keep) if k]
+        mjd = mjd[keep]; t_hr = t_hr[keep]; iref = [m['file'] for m in meta].index(iref_t)
     if relmode:
         # relative photometric scale from bright unsaturated star pixels vs the reference frame,
         # absolute level from a nominal DECam per-second ADU zero point (approximate, +-0.2 mag)
@@ -182,24 +211,48 @@ def prepare(files, nfake=25, seed=0):
         bad[k] |= ndimage.binary_dilation(cr)
     # pixels with excess temporal scatter (bad columns, persistence, bleed trails)
     Dn = np.where(bad, np.nan, D/sd[:, None, None])
-    tsd = 1.4826*np.nanmedian(np.abs(Dn), axis=0); del Dn
+    # low percentile of |D| so that a slow mover sitting on a pixel for part of the night does not
+    # mark it hot; bad pixels/columns are high in most exposures (30th pct of |N(0,1)| = 0.385)
+    tsd = np.nanpercentile(np.abs(Dn), 30, axis=0)/0.385; del Dn
     colfrac = np.nanmean(tsd > 1.5, axis=0)
     # column rule relative to the typical column (the noise in tsd itself scales as 1/sqrt(n))
     colthr = max(0.15, 3*float(np.nanmedian(colfrac)))
-    hot = ~(tsd < 2.5) | ndimage.binary_dilation(colfrac > colthr, iterations=1)[None, :]
-    bad |= hot[None]
     # mask around bright/saturated template stars (poor subtraction)
     Tsd = 1.4826*np.nanmedian(np.abs(T - np.nanmedian(T)))
     bright = ndimage.binary_dilation(np.nan_to_num(T) > 3000*Tsd, iterations=6)
-    # static sources: zero the weight where the template has a significant source (poor-subtraction zone)
+    # static sources: zero the weight where the template has a significant source (poor-subtraction zone).
+    # A slow mover is in the median template too, so only call a source static if it is in both
+    # the early-third and late-third templates (movers shift by >~FWHM between them)
     Ts = ndimage.gaussian_filter(np.nan_to_num(T), sig)/Tsd*np.sqrt(4*np.pi*sig**2)
-    static = ndimage.binary_dilation(Ts > STATIC_SNR, iterations=2) | bright
+    K3 = len(D)//3
+    if K3 >= 3:
+        def _ts(sl):
+            Tk = T + np.nanmedian(D[sl], axis=0)
+            return ndimage.gaussian_filter(np.nan_to_num(Tk, nan=0), sig)/Tsd*np.sqrt(4*np.pi*sig**2), np.isfinite(Tk)
+        Te, fe = _ts(slice(0, K3)); Tl, fl = _ts(slice(len(D)-K3, len(D)))
+        both = fe & fl
+        Tmin = np.where(both, np.minimum(Te, Tl), np.where(fe, Te, np.where(fl, Tl, Ts)))
+    else:
+        Tmin = Ts
+    st = Tmin > STATIC_SNR
+    static = ndimage.binary_dilation(st, iterations=2) | bright
+    nearsrc = ndimage.binary_dilation(Tmin > 5, iterations=2) | bright
+    # noisy pixels: only compact hot pixels are masked (a bright slow mover also makes a patch noisy);
+    # noisy patches around static sources are down-weighted below via tv
+    hp = ~(tsd < 2.5)
+    lab, n = ndimage.label(hp)
+    if n:
+        sz = ndimage.sum(hp, lab, index=np.arange(1, n+1))
+        hp = np.isin(lab, np.nonzero(sz <= 3)[0] + 1)
+    hot = hp | ndimage.binary_dilation(colfrac > colthr, iterations=1)[None, :]
+    bad |= hot[None]
     bad |= static[None]
     edge = np.zeros_like(static); edge[:EDGE] = edge[-EDGE:] = True; edge[:, :EDGE] = edge[:, -EDGE:] = True
     w = (1/sd**2).astype(np.float32)
     # fast movers (main-belt asteroids, satellites): single-exposure detections that do not persist
     # in the neighbouring exposures are masked. Slow movers (<~5"/hr) persist between consecutive exposures.
     g2_ = 1/(4*np.pi*sig**2)
+    vmax_px_hr = float(np.hypot(*np.asarray(rates).T).max())
     det = []
     for k in range(len(D)):
         dk = np.where(bad[k], 0, np.nan_to_num(D[k]))
@@ -208,7 +261,10 @@ def prepare(files, nfake=25, seed=0):
     for k in range(len(D)):
         nbr = np.zeros_like(det[k])
         for j in (k-1, k+1):
-            if 0 <= j < len(D): nbr |= ndimage.binary_dilation(det[j], iterations=PERSIST_PX)
+            if 0 <= j < len(D):
+                # allow for the motion of the fastest searched rate between the two exposures
+                rp = PERSIST_PX + int(np.ceil(vmax_px_hr*abs(t_hr[j] - t_hr[k])))
+                nbr |= ndimage.binary_dilation(det[j], iterations=rp)
         lab, n = ndimage.label(det[k])
         if n == 0: continue
         pers = ndimage.maximum(nbr, lab, index=np.arange(1, n+1)).astype(bool)
@@ -216,14 +272,14 @@ def prepare(files, nfake=25, seed=0):
         bad[k] |= ndimage.binary_dilation(fast, iterations=3)
     del det
     # per-pixel temporal scatter inflates the variance near sources (seeing-dependent residuals)
-    tv = np.clip(np.nan_to_num(tsd, nan=1.0), 1.0, None).astype(np.float32)**2
+    tv = np.where(nearsrc, np.clip(np.nan_to_num(tsd, nan=1.0), 1.0, None), 1.0).astype(np.float32)**2
     W = np.where(bad, 0, w[:, None, None]/tv[None]).astype(np.float32)
     D = np.where(bad, 0, D*w[:, None, None]/tv[None]).astype(np.float32)
     return locals()
 
 
-def run(files, outprefix, nfake=25, seed=0, snr_keep=5.0):
-    P = prepare(files, nfake, seed)
+def run(files, outprefix, nfake=25, seed=0, snr_keep=5.0, target=None):
+    P = prepare(files, nfake, seed, target)
     globals().update({})
     t0, D, W, w, t_hr, rates, step, sig, T, Tsd, static, bright, edge, hot = (P[k] for k in
         ['t0', 'D', 'W', 'w', 't_hr', 'rates', 'step', 'sig', 'T', 'Tsd', 'static', 'bright', 'edge', 'hot'])

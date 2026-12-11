@@ -12,4 +12,4 @@ sequences from the NOIRLab Astro Data Archive, aimed at very distant, slow Solar
 - `src/summary.py`: area, stack depth and fake-recovery completeness per field.
 
 Anything this code finds that is not a known object is a lead to check, not a discovery.
-Paths assume the working root `/home/user/sed` (set `ROOT` in each script).
+Scripts locate the working root from their own path (`ROOT`); data and outputs go under `data/` and `out/` there.
