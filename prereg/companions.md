@@ -1,6 +1,9 @@
 # Pre-registration: wide ultracool companion search (version C1)
 
-STATUS: DRAFT (not frozen; needs Richard's approval)
+STATUS: FROZEN
+
+Frozen 2026-12-11 ~11:00 UTC on Richard's approval (decision card: "Freeze and score held-out").
+After this point, any change that affects held-out scoring goes in CHANGELOG.md with the reason.
 
 Scope doc: https://claude.ai/artifact/RuEN31TVBavjQCj2caTZPb. Code: `src/companions/`.
 Cuts are the `CUTS` dict in `src/companions/select_pairs.py`; the file hashes below are
@@ -63,4 +66,12 @@ lost it (`misses.csv`). No pass/fail number. Candidate list: every passing pair 
 is not in the truth list, with the control's chance rate for its separation and latitude bin.
 Unlisted objects are candidate companions only.
 
-## File hashes (filled in at the freeze)
+## File hashes
+
+src/companions/chance_rates.py sha256: 7b41606d2deab91493558cc54d018e1200ef27559451f3d74a12b86b434780c8
+src/companions/comp_common.py sha256: c3d17a59ecea9b214b910885cc79850d975b25c9f42f917bb91f6c90030c13cf
+src/companions/gaia_pull.py sha256: 192a5f93fd90c24010f0c87abcba3dc20d28d525790289f4cb8d64fe839221b1
+src/companions/irsa_join.py sha256: dfd1a720f543215a1a05ff25b9f9cdddd867bfd68062558890d6989910ccbd8e
+src/companions/score.py sha256: 97289f4938daaa9f944d13ce615037510a37469d464f414b3714d7ec6e0ff271
+src/companions/select_pairs.py sha256: 9b18fc28ad41eef97eab316ddba7446820ae5de6c9947b41c54e9489838c8623
+src/companions/truth_pairs.py sha256: 4e388f16fcd74637531bb90dde1dde7c60976221fb1db73c00e8f2ea7da769c3
