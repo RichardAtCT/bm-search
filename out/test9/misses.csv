@@ -1,0 +1,11 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+SIMP J12184982-1332525,UltracoolSheet,L4:: pec (blue),184.706,-13.5476,14.586,0.270542,True,1846m137_b0-002732,14.607999801635742,0.2930275459449408,0.29400062561035156,bright_nb,inside the halo of a bright Gaia star
+J120832.53-081820.0,BackyardWorlds2026,L4.5,182.136,-8.30556,14.369,0.10265,True,1815m076_b0-002046,14.37399959564209,0.08977908908339376,0.35500049591064453,pm_min;pm_snr,CatWISE motion below the cut
+J121656.87-153931.5,BackyardWorlds2026,L9,184.237,-15.6587,15.289,0.18193,True,1846m152_b0-006224,15.3100004196167,0.22300027260586713,0.5959997177124023,chain,one of a chain of nearby movers (solar-system trail or streak)
+J121712.39-153147.9,BackyardWorlds2026,L5,184.302,-15.53,15.328,0.193706,True,1846m152_b0-004608,15.357999801635742,0.21894722059505664,0.19500064849853516,chain,one of a chain of nearby movers (solar-system trail or streak)
+NTTDF J1205-0744,UltracoolSheet,T6:,181.334,-7.7336,,,False,,,,,,no CatWISE2020 detection within the search radius
+PSO J183.9318-09.7914,UltracoolSheet,L0,183.932,-9.79151,14.144,0.0781089,False,1838m091_b0-001632,14.144000053405762,0.09324613355865409,0.30900001525878906,pm_min,CatWISE motion below the cut
+J115453.69-085043.3,BackyardWorlds2026,T4.5,178.724,-8.84536,16.005,0.176508,False,1792m091_b0-020314,16.023000717163086,0.1985529307539742,1.0450000762939453,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J121645.23-155651.4,BackyardWorlds2026,L9.5,184.188,-15.9476,16.269,0.24497,False,1839m167_b0-023979,16.26099967956543,0.28198253628829684,1.1630001068115234,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J122014.58-165907.6,BackyardWorlds2026,L7.5,185.061,-16.9854,15.857,0.196289,False,1855m167_b0-011444,15.86299991607666,0.20563104889115275,0.4439992904663086,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J122805.04-154537.1,BackyardWorlds2026,T8.5,187.021,-15.7603,16.005,0.743385,False,1862m152_b0-045509,16.049999237060547,0.7215299444160049,3.349000930786133,w2_limit,"W2 outside the limits (fainter than the cut, or saturated)"

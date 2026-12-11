@@ -1,0 +1,11 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+SIMP J04005763-1322024,UltracoolSheet,L7::,60.2394,-13.3681,13.614,0.222749,True,0605m137_b0-001299,13.616999626159668,0.22215800712763595,0.3390007019042969,bright_nb,inside the halo of a bright Gaia star
+2MASSI J0415195-093506,UltracoolSheet,T8,63.842,-9.58281,12.305,2.27823,True,0643m091_b0-003115,13.567999839782715,2.24073080389531,2.810000419616699,chain,one of a chain of nearby movers (solar-system trail or streak)
+J040633.62-170849.6,BackyardWorlds2026,T5,61.6401,-17.1471,15.317,0.298588,True,0613m167_b0-017422,15.307999610900879,0.22700614096484384,1.140000343322754,flags;pm_snr;bright_nb,artefact/contamination flag set (ab_flags or cc_flags)
+2MASS J03511847-1149326,UltracoolSheet,L2,57.8269,-11.8256,14.236,0.0371618,False,0571m122_b0-001727,14.232999801635742,0.031225966352791578,0.18799972534179688,pm_min;pm_snr,CatWISE motion below the cut
+J035040.87-133218.5,BackyardWorlds2026,L1.5,57.6703,-13.5385,16.172,0.103426,False,,,,,,CatWISE motion S/N 2.5 < pre-filter 3.0
+J035042.85-093238.9,BackyardWorlds2026,L2,57.6785,-9.54414,16.047,0.102907,False,0582m091_b0-011750,16.051000595092773,0.17491046951293499,0.4739990234375,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J035155.86-125520.2,BackyardWorlds2026,L2,57.9828,-12.9223,16.095,0.177705,False,0574m137_b0-010715,16.155000686645508,0.18885957448602003,0.14299964904785156,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J035252.55-132658.4,BackyardWorlds2026,T2,58.219,-13.4496,15.299,0.0708972,False,0589m137_b0-008509,15.295999526977539,0.13574696535526648,0.8830013275146484,pm_snr,CatWISE motion S/N below the cut
+J041034.64-110938.5,BackyardWorlds2026,L6,62.6443,-11.1607,14.237,0.064431,False,0630m107_b0-002203,14.236000061035156,0.07855550698068826,0.39099979400634766,pm_min;pm_snr,CatWISE motion below the cut
+J041818.71-140252.2,BackyardWorlds2026,L1.5,64.578,-14.0478,15.655,0.152718,False,0651m137_b0-007776,15.63700008392334,0.15607876287277064,0.3450002670288086,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

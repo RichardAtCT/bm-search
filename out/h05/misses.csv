@@ -1,0 +1,9 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASSW J1155395-372735,UltracoolSheet,L2.3,178.915,-37.4633,10.837,0.792266,True,1781m379_b0-000532,11.335000038146973,0.8642603003883188,0.25,chain,one of a chain of nearby movers (solar-system trail or streak)
+J120855.14-314126.7,BackyardWorlds2026,L6.5,182.23,-31.6908,15.076,0.220476,True,1817m319_b0-007885,15.055999755859375,0.17669139203752834,0.4140005111694336,chain,one of a chain of nearby movers (solar-system trail or streak)
+J123302.11-394120.4,BackyardWorlds2026,L6.5,188.259,-39.689,14.614,0.11021,True,,,,,,W1-W2 0.04 < pre-filter 0.1
+2MASS J12074836-3900043,UltracoolSheet,L1: VL-G,181.951,-39.0013,13.241,0.0681558,False,1819m394_b0-002426,13.241999626159668,0.10359693062573078,0.39100074768066406,flags,artefact/contamination flag set (ab_flags or cc_flags)
+J120206.14-345739.4,BackyardWorlds2026,L2,180.526,-34.9609,14.411,0.0665217,False,1809m349_b0-004878,14.404000282287598,0.09524277055369257,0.3529996871948242,pm_min,CatWISE motion below the cut
+J120839.93-360929.4,BackyardWorlds2026,L2,182.166,-36.1582,15.696,0.12321,False,,,,,,W1-W2 0.09 < pre-filter 0.1
+J123056.33-385422.1,BackyardWorlds2026,T8,187.735,-38.9061,16.088,0.211032,False,1877m394_b0-064067,16.145999908447266,0.34578371721179396,3.052000045776367,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J123438.99-334959.8,BackyardWorlds2026,L5.5,188.662,-33.8333,14.7,0.0987041,False,1889m334_b0-005487,14.673999786376953,0.08080951810497662,0.3100004196166992,pm_min;pm_snr;bright_nb,CatWISE motion below the cut

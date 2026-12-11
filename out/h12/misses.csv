@@ -1,0 +1,7 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+PSO J071.8769-12.2713,UltracoolSheet,T2:,71.8767,-12.2714,14.366,0.0993001,False,0726m122_b0-003652,14.385000228881836,0.12200243126461421,0.5830001831054688,flags;bright_nb,artefact/contamination flag set (ab_flags or cc_flags)
+J044702.78-122736.8,BackyardWorlds2026,L5,71.7616,-12.4602,14.156,0.0462494,False,0710m122_b0-002455,14.168999671936035,0.029604925274465704,0.32000064849853516,pm_min;pm_snr,CatWISE motion below the cut
+J044931.34-114541.7,BackyardWorlds2026,T4.5,72.3806,-11.7616,16.175,0.11031,False,,,,,,CatWISE motion S/N 2.0 < pre-filter 3.0
+J045019.20-080015.3,BackyardWorlds2026,L7,72.58,-8.00425,14.667,0.064192,False,0732m076_b0-004766,14.656000137329102,0.10556732275121979,0.5170001983642578,pm_snr,CatWISE motion S/N below the cut
+J050429.03-060659.4,BackyardWorlds2026,T7,76.121,-6.1165,16.452,0.174214,False,,,,,,CatWISE motion S/N 2.2 < pre-filter 3.0
+J050442.34-120950.3,BackyardWorlds2026,L7,76.1764,-12.164,13.816,0.0867696,False,0757m122_b0-002472,13.8100004196167,0.07786269697481957,0.48599910736083984,pm_min,CatWISE motion below the cut

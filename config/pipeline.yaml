@@ -1,0 +1,127 @@
+# Pipeline settings and candidate cuts. Starting proposals from SPEC.md;
+# tune on the dev field only, then copy into prereg/thresholds.md and freeze.
+
+archives:
+  irsa_tap: https://irsa.ipac.caltech.edu/TAP
+  catwise_table: catwise_2020
+  gaia_tap: https://gea.esac.esa.int/tap-server/tap
+  gaia_table: gaiadr4.gaia_source   # v4: Gaia DR4 (released 2026-12-02); was gaiadr3.gaia_source
+  gaia_cache_kind: gaia_dr4         # data/raw/<this>/; DR3 results stay in data/raw/gaia/
+  simbad_tap: https://simbad.cfa.harvard.edu/simbad/sim-tap   # CDS mirror; simbad.cds.unistra.fr TAP returned 404 on 2026-12-08
+  unwise_cutout: https://unwise.me/cutout_fits
+  # unTimely time-domain unWISE catalogue (Meisner+2023), not in any TAP service
+  untimely_url: https://portal.nersc.gov/project/cosmo/data/unwise/neo7/untimely-catalog
+  ultracoolsheet_url: "https://zenodo.org/records/15802304/files/UltracoolSheet%20-%20Main.csv?download=1"
+  # Schneider et al. 2026 Table: only published as the AJ machine-readable table.
+  # Download it by hand from the article page and save it to this path
+  # (CDS/MRT format or CSV with the same column names).
+  byw_table_path: data/external/schneider2026_table1.txt
+
+query:
+  tile_deg: 2.0              # queries split into tiles of this size, each cached
+  prefilter_pm_snr: 3.0      # loose pre-filter, SPEC step 2
+  prefilter_w1w2: 0.1        # loose pre-filter (was 0.2: lost early L dwarfs at W1-W2 0.18 on dev)
+  keep_w1_dropouts: true     # keep W1-null sources (Y dwarfs) through the pre-filter
+  red:                       # v5: second query, red sources with NO motion pre-filter (query_catwise.py --red)
+    w2_max: 16.5
+    w1w2_min: 0.8            # or W1 missing
+
+epochs:
+  catwise_mjd: 57170.0       # ra_pm/dec_pm epoch (CatWISE2020 SIS)
+  gaia_jyear: 2017.5         # Gaia DR4 ref_epoch (checked by query 2026-12-09); DR3 was 2016.0
+  ultracoolsheet_jyear: 2000.0  # ASSUMED epoch of ra_j2000_formula; verify (see CHANGELOG)
+
+crossmatch:
+  gaia_radius_arcsec: 3.0
+  # Gaia/CatWISE motions disagreeing by more than this are flagged pm_mismatch
+  pm_mismatch_arcsec_yr: 0.1
+  pm_mismatch_nsigma: 5.0
+  # bright-neighbour halo: radius = halo_r0_arcsec * 10^(0.2 (halo_g_ref - G)) for Gaia G <= halo_g_max
+  halo_r0_arcsec: 12.0
+  halo_g_ref: 14.0
+  halo_g_max: 15.0
+  ref_radius_arcsec: 3.0     # base radius for reference-list matching, plus motion term
+
+cuts:
+  pm_min_arcsec_yr: 0.1
+  pm_snr_min: 8.0            # v4 (trained on dev+test+test2+test3 with the unTimely rescue): back to 8.0 (v3 7.0); see CHANGELOG
+  # added in quadrature to each CatWISE motion component before computing S/N,
+  # for the uncorrected per-tile systematic (Marocco+2021: typically <=40 mas/yr)
+  pm_sys_floor_arcsec_yr: 0.0   # dev tuning (was 0.02): S/N>=8 and pm>=0.1 already guard; see CHANGELOG
+  w1w2_min: 0.1              # v3: was 0.15 (0.4 originally); equals the query pre-filter; see CHANGELOG
+  w2_max: 15.5               # stated W2 limit; dev tuning (was 16.5)
+  w2_min: 8.0                # saturation: brighter sources have bad astrometry
+  w2snr_min: 10.0
+  ab_flags_clean: "0+"       # regex, full match: every character "0"
+  cc_flags_clean: "[0PpHh]+" # v4: AllWISE halo flags H/h also clean (v2 added P/p); our own Gaia halo cut covers real halos; see CHANGELOG
+  max_nb: 2                  # nb>1 means a blended fit; fast movers often nb=2-3 (was 1)
+  max_nb_fast: 3             # v4: fast movers (pm >= fast_pm_arcsec_yr) may be split into 3 components
+  fast_pm_arcsec_yr: 0.5
+  max_na: 0
+  # Gaia "ordinary star" rejection (only for matches without pm_mismatch)
+  gaia_plx_snr_min: 5.0
+  gaia_abs_g_star_max: 14.5  # M_G brighter than this with a good parallax -> star
+  gaia_close_sep_arcsec: 2.5     # star even if motions disagree, when this close (dev: 1.0 -> 2.5 removed 10 bright M dwarfs, no known lost)
+  gaia_close_plx_snr_min: 10.0
+  # chain cut: survivors with >= N other survivors within the radius are trail/streak artefacts
+  bright_nb_max_g_minus_w2: 0.0   # v3: halo rejects only if neighbour G < source W2 (spares faint hosts of red companions)
+  bright_nb_min_ratio: 1.0   # reject sources inside a bright star's halo (dev tuning; see CHANGELOG)
+  chain_radius_arcsec: 600.0
+  chain_min_neighbours: 2
+  chain_colour_tol_mag: 0.5  # neighbours count only if W1-W2 within this of the source's
+  split_merge_arcsec: 15.0   # v5: survivor rows within this of each other are one object for the chain count (CatWISE splits fast movers over up to ~15")
+  halo_mover_pm_min_arcsec_yr: 0.5   # v5: inside a bright-star halo, keep a mover this fast ...
+  halo_mover_snr_min: 20.0           # ... at this CatWISE motion S/N ...
+  halo_mover_dpm_min_arcsec_yr: 0.2  # ... whose motion differs from the star's Gaia motion by this much
+  w2_max_cold: 16.0          # v5 cold channel: sources with W1-W2 >= w1w2_cold (or no W1) may go to this W2 ...
+  w1w2_cold: 1.2
+  use_red_query: false       # v5 trial (query.red + untimely.red): not adopted, see prereg/v5-draft.md
+  w2snr_min_cold: 7.0        # ... at this W2 S/N (training: +6 known inside limits, 12/198 fainter T dwarfs, +0.08 unknowns per deg2)
+  gaia_g_rp_star_max: 1.0    # G-RP bluer than this -> star (UCDs have G-RP > ~1.2)
+  gaia_skip_unreliable: true # v4: DR4 matches flagged unreliable_astrometry never reject
+  # v4 companion channel: inside a bright star's halo but moving with it -> kept
+  companion_host_pm_min_arcsec_yr: 0.05
+  companion_dpm_max_arcsec_yr: 0.05
+  companion_dpm_frac: 0.2
+  # v4 unTimely rescue: a source failing CatWISE's motion cuts passes if its
+  # unTimely motion is >= pm_min_arcsec_yr with S/N >= this, from >= ut_min_epochs epochs
+  ut_pm_snr_min: 5.0
+  ut_min_epochs: 8           # epoch-band detections (W1 + W2)
+
+untimely:
+  target_pm_min_arcsec_yr: 0.03   # re-measure sources CatWISE puts at >= this but below the cuts
+  cache_radius_arcsec: 12.0       # detections kept around every pre-filtered source
+  match_radius_arcsec: 3.0        # per epoch, from the position predicted by CatWISE
+  min_epochs: 6                   # fewer matched epoch-band detections -> no fit
+  bands: [1, 2]                   # W1 and W2 epochs (v4 training: W2 alone rescued 1 of 6 motion misses)
+  pos_floor_arcsec: 0.1           # added in quadrature to crowdsource dx/dy
+  red:                            # v5: untimely_pm.py --red, every red source of query.red
+    w2_max: 16.5
+    w1w2_min: 0.8                 # or W1 missing
+    w2snr_min: 4.0
+    bands: [2]                    # cold sources are faint in W1
+    cache_radius_arcsec: 6.0      # one cache file per coadd tile (data/raw/untimely_red/); field "test" was cached at 10"
+    min_epochs: 6
+
+score:
+  # recovery is measured on known L/T/Y dwarfs inside these limits
+  limits_from: reference     # reference list W2 and motion, CatWISE as fallback
+
+vet:
+  simbad_radius_arcsec: 5.0
+  unwise_versions: [allwise, neo2, neo4, neo6]
+  cutout_size_pix: 64
+  # image-based artefact proposals (dev: all 18 known dwarfs have grad S/N < 1 and peak S/N > 17)
+  artefact_grad_snr: 10.0
+  min_peak_snr: 8.0
+  min_concentration: 0.3     # dev: known dwarfs 0.56-0.97, the two galaxy leads 0.18
+
+success:
+  recovery_min: 0.8          # SPEC: >=80% of known L/T/Y inside the limits
+
+inject:
+  n_per_cell: 200
+  w2_edges: [12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5]
+  pm_edges_arcsec_yr: [0.03, 0.05, 0.08, 0.1, 0.15, 0.25, 0.4, 0.7, 1.2, 2.0, 3.0]
+  w1w2_range: [0.6, 2.5]     # true colours drawn uniformly (L/T range)
+  seed: 20261208

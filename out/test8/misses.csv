@@ -1,0 +1,6 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+2MASS J11060459-1907025,UltracoolSheet,L5,166.519,-19.1173,14.334,0.0351283,False,,,,,,CatWISE motion S/N 1.1 < pre-filter 3.0
+2MASS J11124910-2044315,UltracoolSheet,L0.5::,168.205,-20.742,12.953,0.0178676,False,1678m213_b0-000898,12.954000473022461,0.028021833821320254,0.25,pm_min;pm_snr,CatWISE motion below the cut
+J103854.27-195640.4,BackyardWorlds2026,L7,159.726,-19.9446,14.796,0.0937009,False,1600m197_b0-004067,14.765999794006348,0.08085377649824237,0.3559999465942383,pm_min;pm_snr,CatWISE motion below the cut
+J105248.73-150059.8,BackyardWorlds2026,T5,163.203,-15.0166,15.544,0.145249,False,1627m152_b0-018356,15.520999908447266,0.16830585974061685,1.5760002136230469,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J105831.14-153031.8,BackyardWorlds2026,L6,164.63,-15.5088,15.628,0.18885,False,1643m152_b0-007771,15.625,0.213888565563088,0.3959999084472656,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

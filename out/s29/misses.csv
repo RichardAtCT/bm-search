@@ -1,0 +1,4 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+J222358.24-211131.8,BackyardWorlds2026,L5.5,335.993,-21.1922,14.575,0.100672,True,3357m213_b0-003109,14.586999893188477,0.10148766265215035,0.5480003356933594,pm_snr,CatWISE motion S/N below the cut
+J215809.23-225626.3,BackyardWorlds2026,T5.5,329.538,-22.9406,15.629,0.154647,False,3290m228_b0-019431,15.621999740600586,0.2889869353811559,1.5480003356933594,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J221509.61-254811.8,BackyardWorlds2026,T0,333.79,-25.8033,15.691,0.138288,False,3333m258_b0-010057,15.684000015258789,0.17056030097989613,0.5569992065429688,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"

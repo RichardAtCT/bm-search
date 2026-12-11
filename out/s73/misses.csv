@@ -1,0 +1,5 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+PSO J213.3-027.3,UltracoolSheet,L1.3 VL-G,213.374,-27.1461,14.297,0.0610737,False,2129m273_b0-004103,14.312999725341797,0.08106561087734614,0.3380002975463867,pm_min;pm_snr;bright_nb,CatWISE motion below the cut
+J134700.15-262504.8,BackyardWorlds2026,L4,206.751,-26.418,14.329,0.0875585,False,2066m258_b0-003662,14.333000183105469,0.0935820849439025,0.29799938201904297,pm_min,CatWISE motion below the cut
+J134748.68-261656.5,BackyardWorlds2026,T5,206.953,-26.2824,16.466,0.326156,False,,,,,,CatWISE motion S/N 2.9 < pre-filter 3.0
+J141705.13-230624.8,BackyardWorlds2026,L4,214.271,-23.1069,14.909,0.0758117,False,2150m228_b0-005311,14.894000053405762,0.1090091868432977,0.2390003204345703,pm_snr,CatWISE motion S/N below the cut

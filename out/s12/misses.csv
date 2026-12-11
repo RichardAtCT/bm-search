@@ -1,0 +1,10 @@
+ref_name,ref_list,spt,ra_cw_epoch_deg,dec_cw_epoch_deg,limit_w2_mag,limit_pm_arcsec_yr,inside_limits,catwise_source_id,cw_w2mpro,cw_pm_arcsec_yr,cw_w1w2,cw_failed_cuts,miss_reason
+DENIS-P J144137.2-094558,UltracoolSheet,L1: FLD-G,220.404,-9.76659,12.115,0.21087,True,2205m091_b0-000402,12.125,0.2493989875173462,0.22900009155273438,bright_nb,inside the halo of a bright Gaia star
+J145113.83-041610.1,BackyardWorlds2026,L0.5,222.808,-4.26947,14.407,0.120846,True,2232m046_b0-002527,14.395999908447266,0.15812174662430067,0.2709999084472656,chain,one of a chain of nearby movers (solar-system trail or streak)
+WISEA J143422.31-083934.2,UltracoolSheet,T9.0,218.594,-8.66003,16.02,0.554617,False,2190m091_b0-050532,16.058000564575195,0.4775994949408929,3.5799999237060547,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J142706.14-073328.0,BackyardWorlds2026,T6.5,216.776,-7.55778,15.501,0.166258,False,,,,,,CatWISE motion S/N 1.8 < pre-filter 3.0
+J144144.81-081753.6,BackyardWorlds2026,L1,220.437,-8.29822,15.847,0.141761,False,2211m076_b0-009894,15.83899974822998,0.16185708745039226,0.27100086212158203,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J144606.27-002555.7,BackyardWorlds2026,L7.5,221.526,-0.432139,15.771,0.155005,False,2208p000_b0-011485,15.77400016784668,0.15255564719860631,0.5189990997314453,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J144747.68-103222.6,BackyardWorlds2026,T2,221.949,-10.5396,15.578,0.209462,False,2215m107_b0-015341,15.571000099182129,0.22916165928833393,0.9079999923706055,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
+J145107.58-023240.6,BackyardWorlds2026,T4,222.782,-2.54461,16.478,0.195201,False,,,,,,CatWISE motion S/N 2.7 < pre-filter 3.0
+J150209.10-094729.0,BackyardWorlds2026,L5.5,225.538,-9.79139,15.705,0.196467,False,2251m091_b0-012923,15.684000015258789,0.2432749704101381,0.5300006866455078,w2_limit;pm_snr,"W2 outside the limits (fainter than the cut, or saturated)"
