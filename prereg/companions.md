@@ -51,8 +51,9 @@ position moved to the catalogue epoch.
 
 42 of 66 found (64%): channel A 33, channel B 19 (some found by both); extended list adds 3.
 Whole sky: 1,509 channel A pairs (+511 extended), 403 channel B pairs.
-Chance pairs (control, same pixels): about half of channel A at separations > 60", about 12%
-below 30"; channel B 73 control vs 403 pairs.
+Chance pairs (whole-sky control, `src/companions/chance_rates.py`): channel A 767 control vs
+1,509 pairs; purity 86% at 3-30", 52% at 30-60", 51% at 60-120", 30% at 120-300".
+Channel B 73 control vs 403 pairs; purity 100% below 30", 52% at 120-300".
 
 ## What is reported for the held-out half (scored once, after the freeze)
 
