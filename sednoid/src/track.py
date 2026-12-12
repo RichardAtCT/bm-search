@@ -29,8 +29,15 @@ EDGE = 15  # heliocentric distance range searched (au)  # per-exposure differenc
 
 
 def _ext(f):
-    try: return int(os.path.basename(f).split('_')[1].split('.')[0])
+    """CCD (HDU index) of a file: 'path/md5_EXT.fits.fz' or 'path/md5.fz#EXT' (one HDU of a full file)."""
+    try:
+        if '#' in f: return int(f.split('#')[1])
+        return int(os.path.basename(f).split('_')[1].split('.')[0])
     except Exception: return None
+
+
+def _md5(f):
+    return os.path.basename(f.split('#')[0]).split('_')[0].split('.')[0]
 
 
 def load(files, target=None):
@@ -38,15 +45,16 @@ def load(files, target=None):
     Each exposure gets a list of (image, wcs) pairs, so dithered exposures can fill the
     reference CCD footprint from neighbouring CCDs. meta['wcs'] is the target CCD's WCS (or None)."""
     groups = {}
-    for f in files: groups.setdefault(os.path.basename(f).split('_')[0], []).append(f)
+    for f in files: groups.setdefault(_md5(f), []).append(f)
     ims, meta = [], []
     for md5, fl in groups.items():
         fl = sorted(fl, key=lambda f: _ext(f) != target)  # target CCD first
         parts, m = [], None
         for f in fl:
-            with fits.open(f) as h:
-                p, c = h[0].header, h[1].header
-                d = h[1].data.astype(np.float32)
+            path, hx = (f.split('#')[0], int(f.split('#')[1])) if '#' in f else (f, 1)
+            with fits.open(path) as h:
+                p, c = h[0].header, h[hx].header
+                d = h[hx].data.astype(np.float32)
             ny, nx = d.shape
             d = d[:ny//BIN*BIN, :nx//BIN*BIN].reshape(ny//BIN, BIN, nx//BIN, BIN).sum(axis=(1, 3))  # sum keeps total flux
             if len(fl) > 1: d -= np.nanmedian(d[::4, ::4])  # per-CCD sky before combining CCDs

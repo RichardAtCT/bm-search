@@ -21,12 +21,15 @@ C = C[~C.is_fake]
 C['col_art'] = False
 for (n, k), g in C[C.snr >= SNR_MIN].groupby(['night', 'ccd']):
     xs = g.x.values; ys = g.y.values
-    cnt = np.array([((np.abs(xs - x) <= 3) & (np.abs(ys - y) > 20)).sum() for x, y in zip(xs, ys)])
-    C.loc[g.index[cnt >= 3], 'col_art'] = True
+    cnt = np.array([((np.abs(xs - x) <= 1) & (np.abs(ys - y) > 20)).sum() for x, y in zip(xs, ys)])
+    # density-aware: expected chance count in a 3-px-wide strip of a ~1020-px-wide CCD
+    lam = len(xs)*3/1020.
+    thr = max(3, int(np.ceil(lam + 5*np.sqrt(lam))))
+    C.loc[g.index[cnt >= thr], 'col_art'] = True
 if 'snr_far' not in C: C['snr_far'] = 0.0
 C['snr_far'] = C.snr_far.fillna(0)
 C.loc[(C.x < 15) | (C.y < 15), 'good_edge'] = True
-C['good'] = (C.snr >= SNR_MIN) & (C.snr_static < 0.4*C.snr) & (C.snr_far < 0.4*C.snr) & (C.snr_h1 >= HALF_MIN) & (C.snr_h2 >= HALF_MIN) & ~C.col_art
+C['good'] = (C.snr >= SNR_MIN) & (C.snr_static < 0.4*C.snr) & (C.snr_far < 0.4*C.snr) & (C.snr_h1 >= HALF_MIN) & (C.snr_h2 >= HALF_MIN) & (np.minimum(C.snr_h1, C.snr_h2) >= 0.35*C.snr) & ~C.col_art
 G = C[C.good].reset_index(drop=True)
 print('candidates', len(C), 'good', len(G), 'snr>=6 good', (G.snr >= 6).sum())
 

@@ -80,11 +80,10 @@ with cf.ProcessPoolExecutor(a.workers) as pool:
             sd = f'{ROOT}/scratch/{a.field}_{n}'; os.makedirs(sd, exist_ok=True)
             while sum(not f.done() for f in futs) > a.workers + 1: time.sleep(2)
             need = needed(g, c)
-            import concurrent.futures as cf2
-            with cf2.ThreadPoolExecutor(24) as ex:
-                res = list(ex.map(lambda mj: dl.get(mj[0], mj[1], f"{sd}/{mj[0]}_{mj[1]:02d}.fits.fz"), need))
-            files = [p for p in res if p]
-            if sum(p.endswith(f'_{c:02d}.fits.fz') for p in files) >= 3 and len(set(os.path.basename(p)[:32] for p in files)) >= 6:
+            # whole exposures are much faster to fetch than single HDUs (archive-side HDU extraction is slow)
+            have = dl.get_full_many(sorted(set(m for m, _ in need)), sd, threads=8)
+            files = [f"{have[m]}#{j}" for m, j in need if have.get(m)]
+            if sum(f.endswith(f'#{c}') for f in files) >= 3 and len(set(m for m, _ in need if have.get(m))) >= 6:
                 fu = pool.submit(compute, files, prefix, a.dmin, c); fu.night = n; futs.append(fu)
         if last: submitted_all[n] = True
         cleanup(futs)

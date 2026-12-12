@@ -17,9 +17,16 @@ a = ap.parse_args()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ex = pd.read_csv(f'{ROOT}/out/{a.field}/exposures.csv'); ex = ex[ex.caldat == a.night]
 sd_ = f'{ROOT}/scratch/forced_{a.field}_{a.night}_{a.ccd}'
-files = [p for p in dl.get_many(ex.md5sum.tolist(), a.ccd, sd_, threads=16) if p]
+full = f'{ROOT}/scratch/{a.field}_{a.night}'
+if os.path.isdir(full) and all(os.path.exists(f'{full}/{m}.fz') for m in ex.md5sum):
+    # whole exposures already on disk from run_field: use the target CCD plus its neighbours
+    import run_field_needed as rfn
+    need = rfn.needed(ex, a.ccd)
+    files = [f'{full}/{m}.fz#{j}' for m, j in need]
+else:
+    files = [p for p in dl.get_many(ex.md5sum.tolist(), a.ccd, sd_, threads=16) if p]
 track.DMIN = 30
-P = track.prepare(files, nfake=0)
+P = track.prepare(files, nfake=0, target=a.ccd)
 D, W, t, sig, wref, tmid, J = P['D'], P['W'], P['t_hr'], P['sig'], P['wref'], P['tmid'], np.array(P['J'])
 dt = (tmid - a.mjd)*24
 ra = a.ra + a.vE*dt/3600/np.cos(np.radians(a.dec)); de = a.dec + a.vN*dt/3600
