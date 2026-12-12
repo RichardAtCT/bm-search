@@ -451,6 +451,7 @@ function showInfo() {
   }
   box.innerHTML = h;
   $('ix').onclick = () => select(null);
+  if ($('cdel')) $('cdel').onclick = () => removeCand(S.cands[s.k]);
   if ($('ic')) $('ic').onclick = () => { const p = selPos(); if (p) focus(p, Math.max(0.05, Math.min(S.cam.dist, Math.hypot(...p) * 0.6))); };
   if ($('if')) $('if').onclick = () => { S.follow = !S.follow; $('if').classList.toggle('on', S.follow); };
 }
@@ -638,7 +639,7 @@ $('s-go').onclick = async () => {
   try {
     const ref = DB.db.doc('cands/' + DB.uid); const snap = await ref.get();
     const items = snap.exists ? [...(snap.data().items || [])] : [];
-    items.push({ ...pending, id: DB.uid.slice(0, 6) + '-' + Date.now().toString(36), by: DB.uid });
+    items.push({ ...pending, id: 'C' + Date.now().toString(36).toUpperCase().slice(-6), by: DB.uid });
     await ref.set({ by: DB.uid, items: items.slice(-50) });
     $('sres').innerHTML = '<div class="note">Submitted. It now appears in the list above for everyone who can open this page.</div>'; pending = null;
   } catch (err) { $('sres').insertAdjacentHTML('beforeend', `<div class="note warn">That did not save: ${esc(err.message || err)}. You may only have view access to this page.</div>`); }
@@ -653,7 +654,18 @@ function candCard(c) {
     ${c.src ? `<dt>Method</dt><dd>${esc(c.src)}</dd>` : ''}<dt>Nearest known</dt><dd>${(c.near || []).map(n => esc(n.name) + ' ' + n.sep + '′').join(', ') || 'none'}</dd></dl>
     ${c.link && /^https:\/\//.test(c.link) ? `<p><a href="${esc(c.link)}">Images</a></p>` : ''}
     <p><small>Check now: ${checkLinks(d.jd, d.ra, d.dec, 15, c.code || '500')}</small></p>
-    <p><small>Placed in 3D at a distance guessed from its motion, so its position is rough.</small></p>`;
+    <p><small>Placed in 3D at a distance guessed from its motion, so its position is rough.</small></p>
+    ${DB.db && (c.by === DB.uid || DB.owner) ? '<p><button id="cdel">Remove this candidate</button></p>' : ''}`;
+}
+async function removeCand(c) {
+  const b = $('cdel'); if (!c || !DB.db) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Press again to remove'; return; }
+  b.disabled = true;
+  try {
+    const ref = DB.db.doc('cands/' + c.by), snap = await ref.get(); if (!snap.exists) return;
+    const d = snap.data(); await ref.set({ ...d, items: (d.items || []).filter(it => it.id !== c.id) });
+    select(null);
+  } catch (err) { b.textContent = 'Could not remove: ' + (err.message || err); }
 }
 function renderCands() {
   const box = $('clist');
