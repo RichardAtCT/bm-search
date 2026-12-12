@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Everything Orrery</title>
-<meta name="claude:search" content="An interactive 3D orrery that draws every known asteroid, comet and trans-Neptunian object from the Minor Planet Center catalogue, about 1.6 million orbits, moving in real time on a dark starfield. Filter by orbit class, size and orbit shape, search any object, check whether a sky position matches a known body, and submit unconfirmed candidates. Similar to a solar system simulator or asteroid map.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="An interactive 3D orrery that draws every known asteroid, comet and trans-Neptunian object from the Minor Planet Center catalogue, about 1.6 million orbits, moving in real time on a dark starfield, with an all-sky map as seen from Earth. Filter by orbit class, size and orbit shape, search any object, check whether a sky position matches a known body, and submit unconfirmed candidates. Similar to a solar system simulator, planetarium or asteroid map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +27,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
 button:hover{background:rgba(255,255,255,.13)}
 button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input[type=text],input[type=number],input[type=datetime-local],select,textarea{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
 textarea{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:90px}
@@ -84,6 +86,7 @@ th{color:var(--mute);font-weight:500}
 #labels div{position:absolute;font-size:12px;color:rgba(233,237,247,.85);transform:translate(8px,-50%);white-space:nowrap;text-shadow:0 0 4px #000}
 #labels div.p{font-weight:600}
 #labels div.c{color:var(--acc)}
+#labels div.g{color:rgba(160,180,230,.6);font-size:11px}
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;pointer-events:none}
 #load .b{width:260px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;margin:10px auto;overflow:hidden}
 #load .b i{display:block;height:100%;width:0;background:var(--acc)}
@@ -95,7 +98,8 @@ th{color:var(--mute);font-weight:500}
   #bar .acc,#jump,#rev{display:none}
   #bar{gap:6px;padding:6px 8px;flex-wrap:nowrap}
   #bar #date{min-width:0;font-size:13px;flex:1}
-  #bar #now{padding:6px 8px}
+  #bar #now{display:none}
+  #bar #view{padding:6px 8px}
   #menu{display:inline-block}
   #head{left:10px;top:10px;max-width:calc(100vw - 20px)}
   #info{left:8px;right:8px;width:auto;top:auto;bottom:70px;max-height:52vh}
@@ -135,6 +139,7 @@ th{color:var(--mute);font-weight:500}
     <div class="sl"><div><span>Perihelion beyond</span><output id="o-qlo"></output></div><input type="range" id="qlo" min="0" max="80" step="1" value="0"></div>
     <div class="sl"><div><span>Eccentricity up to</span><output id="o-emax"></output></div><input type="range" id="emax" min="0" max="1" step="0.01" value="1"></div>
     <div class="sl"><div><span>Inclination up to</span><output id="o-imax"></output></div><input type="range" id="imax" min="0" max="180" step="1" value="180"></div>
+    <div class="sl" id="vrow" style="display:none"><div><span>Sky view: brighter than</span><output id="o-vmax"></output></div><input type="range" id="vmax" min="8" max="28" step="0.5" value="22"></div>
     <label class="tog"><input type="checkbox" id="f-pha"> Potentially hazardous only</label>
     <label class="tog"><input type="checkbox" id="f-1opp"> Hide single-opposition orbits</label>
     <label class="tog"><input type="checkbox" id="f-only1opp"> Single-opposition orbits only</label>
@@ -191,6 +196,8 @@ th{color:var(--mute);font-weight:500}
     <p>Most new distant objects are too faint to see in any single exposure. <b>Shift-and-stack</b> fixes that: you take many exposures of one field from archive data, shift each one along a guessed motion, and add them. Stars smear out, while a body moving at that rate builds up into a point.</p>
     <h3>The method, step by step</h3>
     <ol id="steps"></ol>
+    <h3>Plan with the sky view</h3>
+    <p>Press <b>Sky view</b> to see the whole sky from Earth at the chosen time. Set <b>Brighter than V</b> to your stack depth to see which known objects fall in your field, and click one to draw its track over three months.</p>
     <div class="note">Expect to find known objects first. That is the proof that your pipeline works. Check every detection here with <b>Is it known?</b> and with the MPC's MPChecker before calling it new.</div>
     <h3>Route to a real discovery</h3>
     <p>Only the Minor Planet Center designates new objects. Report astrometry in ADES or 80-column format through the MPC's submission service: <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/getting-started/">MPC astrometry guide</a> and <a href="https://minorplanetcenter.net/iau/info/TechInfo.html">submission info</a>. Most archival single-night tracklets will not be accepted alone. You need detections on two or more nights.</p>
@@ -215,6 +222,7 @@ th{color:var(--mute);font-weight:500}
   </select>
   <span id="date"></span>
   <button id="now">Today</button>
+  <button id="view">Sky view</button>
   <input type="date" id="jump" aria-label="Jump to date" style="width:auto">
   <span class="acc" id="acc"></span>
 </div>

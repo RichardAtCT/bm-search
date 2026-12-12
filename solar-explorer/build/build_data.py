@@ -12,7 +12,8 @@ Output (in OUT):
   names_NN.txt         readable designations, one per line, same order
   comets.json          comet elements (perihelion form)
 
-Record layout per chunk of N objects (all little endian, columnar):
+Record layout per chunk of N objects (all little endian, columnar; in the PNG each
+multi-byte column is stored byte-plane shuffled: all byte 0s, then all byte 1s, ...):
   a      float32[N]  semimajor axis, au
   e      float32[N]  eccentricity (e < 1 only)
   M      float32[N]  mean anomaly at meta.epoch_jd, degrees (float: 16 bits is too coarse for e ~ 0.85)
@@ -25,7 +26,7 @@ Record layout per chunk of N objects (all little endian, columnar):
   nopp   uint8[N]    number of oppositions, capped at 255
 Angles are J2000 ecliptic, heliocentric, as in MPCORB.
 """
-import gzip, json, math, sys
+import gzip, json, math, struct, sys, zlib
 from pathlib import Path
 import numpy as np
 
@@ -50,6 +51,21 @@ CLASSES = [
     ("other", "Other"),
 ]
 CID = {k: n for n, (k, _) in enumerate(CLASSES)}
+
+
+def png_pack(data: bytes, width=4096) -> bytes:
+    """Wrap raw bytes as an 8-bit greyscale PNG (filter 0 on every row).
+
+    The artifact host serves images but not .bin files, so binary data ships as PNG and the
+    page inflates the IDAT stream itself (DecompressionStream), never through a canvas.
+    """
+    h = max(1, -(-len(data) // width))
+    data = data + b"\0" * (h * width - len(data))
+    raw = b"".join(b"\0" + data[r * width:(r + 1) * width] for r in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, h, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
 def unpack_epoch(s):
@@ -182,10 +198,16 @@ def main():
         sl = slice(s, min(s + CHUNK, k))
         cnt = sl.stop - sl.start
         buf = b"".join(enc[f][sl].tobytes() for f in ("a", "e", "M", "i", "node", "peri", "H", "cls", "U", "nopp"))
-        (OUT / f"orb_{ci:02d}.bin").write_bytes(buf)
-        (OUT / f"names_{ci:02d}.txt").write_text("\n".join(names[sl]) + "\n", encoding="utf-8")
-        chunks.append({"n": cnt, "orb": f"orb_{ci:02d}.bin", "names": f"names_{ci:02d}.txt",
-                       "bytes": len(buf), "Hmax": float(H[sl.stop - 1])})
+        # byte-plane shuffle of each multi-byte column (like HDF5's shuffle filter): deflates ~2x better
+        shuf = b"".join(np.ascontiguousarray(enc[f][sl]).view(np.uint8).reshape(cnt, -1).T.tobytes()
+                        for f in ("a", "e", "M", "i", "node", "peri", "H", "cls", "U", "nopp"))
+        nb = ("\n".join(names[sl]) + "\n").encode("utf-8")
+        po, pn = png_pack(shuf), png_pack(nb)
+        (OUT / f"orb_{ci:02d}.png").write_bytes(po)
+        (OUT / f"names_{ci:02d}.png").write_bytes(pn)
+        chunks.append({"n": cnt, "orb": f"orb_{ci:02d}.png", "names": f"names_{ci:02d}.png",
+                       "bytes": len(buf), "orb_png": len(po), "names_bytes": len(nb), "names_png": len(pn),
+                       "Hmax": float(H[sl.stop - 1])})
 
     famous = []
     want = ["(1) Ceres", "(2) Pallas", "(4) Vesta", "(10) Hygiea", "(16) Psyche", "(433) Eros", "(624) Hektor",

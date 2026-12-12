@@ -18,12 +18,14 @@ const S = {
   showPlanets: true, showComets: true, showLabels: true, showCands: true,
   cam: { tx: 0, ty: 0, tz: 0, yaw: -1.2, pitch: 0.75, dist: 9 }, fly: null,
   sel: null, follow: false, cands: [], namesReady: false,
+  sky: false, sra: 0, sdec: 0, sscale: 1 / Math.PI, vmax: 22,
 };
 
 // ---------- WebGL ----------
 const cv = $('gl');
 const gl = cv.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: false });
-if (!gl) { $('loadt').textContent = 'This page needs WebGL 2, which this browser does not offer.'; throw new Error('no webgl2'); }
+const GLOK = !!gl; // without WebGL 2 the 3D view is off, but search, checks and candidates still work
+if (!GLOK) $('p-explore').insertAdjacentHTML('afterbegin', '<p class="note warn">This browser has no WebGL 2, so the 3D view is off. Search, Is it known? and candidates still work.</p>');
 
 function shader(type, src) {
   const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -47,6 +49,7 @@ layout(location=6) in float aH; layout(location=7) in uint aCls;
 uniform mat4 uMVP; uniform float uDt; uniform uint uMask, uReq, uForbid;
 uniform vec2 uH, uLogA; uniform float uQlo, uEmax, uImax, uSize, uGlow, uPx; uniform int uMode;
 uniform vec3 uPal[13];
+uniform int uSky; uniform vec3 uEarth; uniform vec4 uSkyV; uniform float uVmax; // ra0, dec0 (rad), scale, aspect
 out vec4 vCol;
 const float PI = 3.14159265359, TAU = 6.28318530718;
 vec3 ramp(float t){ t = clamp(t,0.,1.); return clamp(vec3(1.6-abs(4.*t-3.2), 1.4-abs(4.*t-2.), 1.6-abs(4.*t-0.6)), 0., 1.)*0.85+0.15; }
@@ -69,8 +72,20 @@ void main(){
   vec3 P = vec3(x*(cw*cn - sw*sn*ci) - y*(sw*cn + cw*sn*ci),
                 x*(cw*sn + sw*cn*ci) + y*(cw*cn*ci - sw*sn),
                 x*(sw*si) + y*(cw*si));
-  gl_Position = uMVP*vec4(P,1.0);
-  gl_PointSize = uSize*uPx*clamp(3.4 - (H-10.)*0.13, 1.2, 7.0);
+  float sz = 3.4 - (H-10.)*0.13;
+  if (uSky == 1) {
+    vec3 g = P - uEarth; float D = length(g), r = length(P), R = length(uEarth);
+    const float co = 0.917482062, so = 0.397777156;
+    vec3 q = vec3(g.x, g.y*co - g.z*so, g.y*so + g.z*co);
+    float ra = atan(q.y, q.x), dec = asin(q.z/D);
+    float cph = clamp((r*r + D*D - R*R)/(2.*r*D), -1., 1.), t = tan(acos(cph)*0.5);
+    float V = H + 5.*log(r*D)*0.4342944819 - 2.5*log(0.85*exp(-3.33*pow(t,0.63)) + 0.15*exp(-1.87*pow(t,1.22)))*0.4342944819;
+    if (V > uVmax) { gl_Position = vec4(2.,2.,2.,1.); gl_PointSize = 0.; vCol = vec4(0.); return; }
+    float dra = mod(ra - uSkyV.x + 3.0*PI, TAU) - PI;
+    gl_Position = vec4(-dra*uSkyV.z/uSkyV.w, (dec - uSkyV.y)*uSkyV.z, 0., 1.);
+    sz = 1.6 + (uVmax - V)*0.35;
+  } else gl_Position = uMVP*vec4(P,1.0);
+  gl_PointSize = uSize*uPx*clamp(sz, 1.2, 7.0);
   vec3 col = uMode==0 ? uPal[c] : uMode==1 ? ramp(incl/(PI/3.)) : uMode==2 ? ramp(e/0.6) : ramp((H-4.)/20.);
   float al = uGlow*clamp(1.5 - (H-8.)*0.06, 0.35, 1.0);
   vCol = vec4(col, al);
@@ -95,14 +110,14 @@ precision highp float; layout(location=0) in vec3 aP; uniform mat4 uMVP; void ma
 const FS_LINE = `#version 300 es
 precision mediump float; uniform vec4 uCol; out vec4 o; void main(){ o = uCol; }`;
 
-const PA = program(VS_AST, FS_PT), PS = program(VS_SPR, FS_SPR), PL = program(VS_LINE, FS_LINE);
-const PT = program(`#version 300 es
+const PA = GLOK && program(VS_AST, FS_PT), PS = GLOK && program(VS_SPR, FS_SPR), PL = GLOK && program(VS_LINE, FS_LINE);
+const PT = GLOK && program(`#version 300 es
 void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_Position = vec4(p*2.-1., 0., 1.); }`, `#version 300 es
 precision highp float; uniform sampler2D uTex; uniform float uExp; uniform vec3 uBg; out vec4 o;
 void main(){ vec3 c = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0).rgb; float L = max(max(c.r,c.g),c.b);
   vec3 t = L > 0. ? c*(1.-exp(-uExp*L))/L : vec3(0.);
   o = vec4(uBg + (1.-uBg)*t, 1.); }`);
-const HDR = { ok: !!gl.getExtension('EXT_color_buffer_float'), fb: null, tex: null, w: 0, h: 0 };
+const HDR = { ok: GLOK && !!gl.getExtension('EXT_color_buffer_float'), fb: null, tex: null, w: 0, h: 0 };
 function hdrTarget(w, h) {
   if (!HDR.ok) return null;
   if (HDR.w !== w || HDR.h !== h) {
@@ -119,21 +134,24 @@ function hdrTarget(w, h) {
 }
 
 // dynamic sprite buffer: pos3 col4 size1 = 8 floats
-const spr = { vao: gl.createVertexArray(), buf: gl.createBuffer(), data: new Float32Array(8 * 4096), n: 0 };
+const spr = { vao: GLOK && gl.createVertexArray(), buf: GLOK && gl.createBuffer(), data: new Float32Array(8 * 4096), n: 0 };
+const line = { vao: GLOK && gl.createVertexArray(), buf: GLOK && gl.createBuffer() };
+if (GLOK) {
 gl.bindVertexArray(spr.vao); gl.bindBuffer(gl.ARRAY_BUFFER, spr.buf); gl.bufferData(gl.ARRAY_BUFFER, spr.data.byteLength, gl.DYNAMIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
 gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
 gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
-const line = { vao: gl.createVertexArray(), buf: gl.createBuffer() };
 gl.bindVertexArray(line.vao); gl.bindBuffer(gl.ARRAY_BUFFER, line.buf);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
 gl.bindVertexArray(null);
+}
 
 function makeChunk(meta, buf, start) {
   const N = meta.n, c = { n: N, start, buf };
   c.a = new Float32Array(buf, 0, N); c.e = new Float32Array(buf, 4 * N, N); c.M = new Float32Array(buf, 8 * N, N);
   c.i = new Uint16Array(buf, 12 * N, N); c.node = new Uint16Array(buf, 14 * N, N); c.peri = new Uint16Array(buf, 16 * N, N);
   c.H = new Uint8Array(buf, 18 * N, N); c.cls = new Uint8Array(buf, 19 * N, N); c.U = new Uint8Array(buf, 20 * N, N); c.nopp = new Uint8Array(buf, 21 * N, N);
+  if (!GLOK) return c;
   c.vao = gl.createVertexArray(); gl.bindVertexArray(c.vao);
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf), gl.STATIC_DRAW);
   const fl = [[0, 0], [1, 4], [2, 8]]; fl.forEach(([l, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 0, o * N); });
@@ -155,7 +173,13 @@ function lookAt(e, c, u) {
 function mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
 let MVP = null, W = 1, Hh = 1, DPR = 1;
 function camEye() { const c = S.cam, cp = Math.cos(c.pitch); return [c.tx + c.dist * cp * Math.cos(c.yaw), c.ty + c.dist * cp * Math.sin(c.yaw), c.tz + c.dist * Math.sin(c.pitch)]; }
+function skyClip(p) { // heliocentric ecliptic point -> sky-view clip coords
+  const E = S.E || O.earthPos(S.t), [ra, dec] = O.radec(O.eclToEq([p[0] - E[0], p[1] - E[1], p[2] - E[2]]));
+  let dra = (ra * D2R - S.sra) % TAU; if (dra > Math.PI) dra -= TAU; if (dra < -Math.PI) dra += TAU;
+  return [-dra * S.sscale / (W / Hh), (dec * D2R - S.sdec) * S.sscale];
+}
 function project(p) {
+  if (S.sky) { const c = skyClip(p); return [(c[0] * 0.5 + 0.5) * W, (0.5 - c[1] * 0.5) * Hh]; }
   const m = MVP, x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
   if (w <= 0) return null; return [(x / w * 0.5 + 0.5) * W, (0.5 - y / w * 0.5) * Hh];
 }
@@ -197,16 +221,43 @@ async function fetchBytes(url, onProg) {
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg(value.length); }
   const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer;
 }
+// Data ships as greyscale PNGs (the host serves images, not .bin); inflate IDAT ourselves, never via a canvas.
+async function pngBytes(url, onProg, rawLen) {
+  const buf = new Uint8Array(await fetchBytes(url, onProg)), dv = new DataView(buf.buffer), idat = [];
+  let p = 8, w = 0, h = 0;
+  while (p < buf.length) {
+    const len = dv.getUint32(p), type = String.fromCharCode(buf[p + 4], buf[p + 5], buf[p + 6], buf[p + 7]);
+    if (type === 'IHDR') { w = dv.getUint32(p + 8); h = dv.getUint32(p + 12); }
+    else if (type === 'IDAT') idat.push(buf.subarray(p + 8, p + 8 + len));
+    else if (type === 'IEND') break;
+    p += 12 + len;
+  }
+  const raw = new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const out = new Uint8Array(rawLen);
+  for (let r = 0, o = 0; r < h && o < rawLen; r++) { const n = Math.min(w, rawLen - o); out.set(raw.subarray(r * (w + 1) + 1, r * (w + 1) + 1 + n), o); o += n; }
+  return out;
+}
+const COLS = [4, 4, 4, 2, 2, 2, 1, 1, 1, 1];
+function unshuffle(src, N) {
+  const out = new Uint8Array(src.length); let off = 0;
+  for (const k of COLS) {
+    if (k === 1) out.set(src.subarray(off, off + N), off);
+    else for (let b = 0; b < k; b++) { const base = off + b * N; for (let j = 0; j < N; j++) out[off + j * k + b] = src[base + j]; }
+    off += k * N;
+  }
+  return out.buffer;
+}
 async function load() {
   S.meta = await (await fetch('data/meta.json')).json();
-  const m = S.meta, totalB = m.chunks.reduce((s, c) => s + c.bytes, 0); let gotB = 0;
+  const m = S.meta, totalB = m.chunks.reduce((s, c) => s + c.orb_png, 0); let gotB = 0;
   S.comets = await (await fetch('data/comets.json')).json();
   $('ncom').textContent = num(S.comets.length);
   buildClassList(); recount();
   $('src').textContent = `Orbits: ${m.source}, fetched ${m.fetched || 'recently'}. Positions are two-body orbits from the epoch ${O.dateFromJd(m.epoch_jd).toISOString().slice(0, 10)}, accurate to about 1′ within a year of it and drifting by degrees decades away.`;
   let start = 0;
   for (const ch of m.chunks) {
-    const buf = await fetchBytes('data/' + ch.orb, n => { gotB += n; $('loadb').style.width = (100 * gotB / totalB).toFixed(1) + '%'; $('loadn').textContent = `${(gotB / 1e6).toFixed(1)} of ${(totalB / 1e6).toFixed(1)} MB`; });
+    const raw = await pngBytes('data/' + ch.orb, n => { gotB += n; $('loadb').style.width = (100 * gotB / totalB).toFixed(1) + '%'; $('loadn').textContent = `${(gotB / 1e6).toFixed(1)} of ${(totalB / 1e6).toFixed(1)} MB`; }, ch.bytes);
+    const buf = unshuffle(raw, ch.n);
     S.chunks.push(makeChunk(ch, buf, start)); start += ch.n; S.total = start;
     $('loadt').textContent = `${num(S.total)} orbits loaded`;
     recount();
@@ -216,7 +267,7 @@ async function load() {
 }
 async function loadNames() {
   for (let ci = 0; ci < S.chunks.length; ci++) {
-    const txt = await (await fetch('data/' + S.meta.chunks[ci].names)).text();
+    const mc = S.meta.chunks[ci], txt = new TextDecoder().decode(await pngBytes('data/' + mc.names, () => {}, mc.names_bytes));
     const c = S.chunks[ci], off = new Int32Array(c.n + 1); let k = 0; off[0] = 0;
     for (let p = txt.indexOf('\n'); p >= 0 && k < c.n; p = txt.indexOf('\n', p + 1)) off[++k] = p + 1;
     c.txt = txt; c.low = txt.toLowerCase(); c.off = off;
@@ -240,11 +291,12 @@ const SL = {
   hlo: [v => S.hlo = v, v => v.toFixed(1)], hhi: [v => S.hhi = v, v => v.toFixed(1)],
   alo: [v => S.alo = v, v => fmtA(10 ** v)], ahi: [v => S.ahi = v, v => fmtA(10 ** v)],
   qlo: [v => S.qlo = v, v => v ? v + ' au' : 'any'], emax: [v => S.emax = v, v => v.toFixed(2)], imax: [v => S.imax = v, v => v + '°'],
+  vmax: [v => S.vmax = v, v => 'V ' + v.toFixed(1)],
   psize: [v => S.psize = v, v => v.toFixed(1) + '×'], glow: [v => S.glow = v, v => v.toFixed(2) + '×'],
 };
 function fmtA(a) { return a < 10 ? a.toFixed(2) + ' au' : Math.round(a) + ' au'; }
 for (const [id, [set, show]] of Object.entries(SL)) {
-  const el = $(id), upd = () => { set(+el.value); $('o-' + id).textContent = show(+el.value); if (!['psize', 'glow'].includes(id)) recount(); };
+  const el = $(id), upd = () => { set(+el.value); $('o-' + id).textContent = show(+el.value); if (!['psize', 'glow', 'vmax'].includes(id)) recount(); };
   el.oninput = upd; set(+el.value); $('o-' + id).textContent = show(+el.value);
 }
 function setSlider(id, v) { $(id).value = v; $(id).oninput(); }
@@ -285,6 +337,10 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('show', p.id === 'p-' + b.dataset.t));
 });
+$('view').onclick = () => {
+  S.sky = !S.sky; $('view').textContent = S.sky ? '3D view' : 'Sky view'; $('vrow').style.display = S.sky ? '' : 'none';
+  if (S.sky) { const E = O.earthPos(S.t), [ra, dec] = O.radec(O.eclToEq([-E[0], -E[1], -E[2]])); S.sra = ((ra + 180) % 360) * D2R; S.sdec = 0; S.sscale = (W / Hh) / Math.PI; } // start centred on the opposition point
+};
 $('menu').onclick = () => $('panel').classList.toggle('open');
 
 // ---------- time ----------
@@ -302,18 +358,30 @@ cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr
 cv.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
   ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); S.fly = null;
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0) S.cam.dist *= pinch0 / d; pinch0 = d; clampCam(); return; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0) { if (S.sky) S.sscale = Math.max(0.25, Math.min(2000, S.sscale * d / pinch0)); else S.cam.dist *= pinch0 / d; } pinch0 = d; clampCam(); return; }
   if (e.shiftKey || e.buttons === 2 || e.buttons === 4) { pan(dx, dy); return; }
+  if (S.sky) { S.sra += dx * 2 / W * (W / Hh) / S.sscale; S.sdec = Math.max(-1.5, Math.min(1.5, S.sdec + dy * 2 / Hh / S.sscale)); return; }
   S.cam.yaw -= dx * 0.005; S.cam.pitch = Math.max(-1.55, Math.min(1.55, S.cam.pitch + dy * 0.005));
 });
 const up = e => { ptrs.delete(e.pointerId); cv.classList.remove('drag'); if (ptrs.size < 2) pinch0 = 0; if (downAt && moved < 6 && e.type === 'pointerup') pick(e.clientX, e.clientY); downAt = null; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('wheel', e => { e.preventDefault(); S.fly = null; S.cam.dist *= Math.exp(e.deltaY * 0.0012); clampCam(); }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); S.fly = null; if (S.sky) { skyZoom(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0012)); return; } S.cam.dist *= Math.exp(e.deltaY * 0.0012); clampCam(); }, { passive: false });
+function skyZoom(px, py, f) { // zoom the sky map about the cursor
+  const r = cv.getBoundingClientRect(), cx = (px - r.left) / W * 2 - 1, cy = 1 - (py - r.top) / Hh * 2, asp = W / Hh;
+  const ra = S.sra - cx * asp / S.sscale, dec = S.sdec + cy / S.sscale;
+  S.sscale = Math.max(asp / Math.PI * 0.8, Math.min(3000, S.sscale * f));
+  S.sra = ra + cx * asp / S.sscale; S.sdec = Math.max(-1.5, Math.min(1.5, dec - cy / S.sscale));
+}
 function clampCam() { S.cam.dist = Math.max(0.002, Math.min(5000, S.cam.dist)); }
 function pan(dx, dy) {
   S.follow = false; const c = S.cam, k = c.dist * 0.0018, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), sp = Math.sin(c.pitch);
   c.tx += (-sy * -dx + -cy * sp * dy) * k; c.ty += (cy * -dx + -sy * sp * dy) * k; c.tz += Math.cos(c.pitch) * dy * k;
+}
+function focus(p, dist) { // centre the current view on a heliocentric point
+  if (!S.sky) return flyTo(p, dist);
+  const E = O.earthPos(S.t), [ra, dec] = O.radec(O.eclToEq([p[0] - E[0], p[1] - E[1], p[2] - E[2]]));
+  S.sra = ra * D2R; S.sdec = dec * D2R; S.sscale = Math.max(S.sscale, 12);
 }
 function flyTo(p, dist) { S.fly = { from: [S.cam.tx, S.cam.ty, S.cam.tz, S.cam.dist], to: [p[0], p[1], p[2], dist ?? S.cam.dist], t0: performance.now() }; }
 addEventListener('keydown', e => {
@@ -330,7 +398,8 @@ function pick(x, y) {
   if (S.showCands) S.cands.forEach((c, k) => { if (c.pos) test(c.pos, { type: 'cand', k }); });
   if (S.showComets) for (let k = 0; k < S.comets.length; k++) test(cometPos(k, S.t, tmp), { type: 'comet', k });
   const [req, forbid] = reqForbid();
-  for (const c of S.chunks) for (let j = 0; j < c.n; j++) { if (!passes(c, j, req, forbid)) continue; test(posOf(c, j, S.t, tmp), { type: 'mp', c, j }); }
+  const vOK = (c, j, p) => { if (!S.sky) return true; const E = S.E, D = Math.hypot(p[0] - E[0], p[1] - E[1], p[2] - E[2]); return O.vmag(c.H[j] / 8 - 2, 0.15, Math.hypot(...p), D, Math.hypot(...E)) <= S.vmax; };
+  for (const c of S.chunks) for (let j = 0; j < c.n; j++) { if (!passes(c, j, req, forbid)) continue; const p = posOf(c, j, S.t, tmp), sc = project(p); if (!sc || (sc[0] - x) ** 2 + (sc[1] - y) ** 2 >= bd || !vOK(c, j, p)) continue; test(p, { type: 'mp', c, j }); }
   select(best);
 }
 function select(item) { S.sel = item; S.follow = false; $('info').classList.toggle('show', !!item); if (item) showInfo(); }
@@ -382,7 +451,7 @@ function showInfo() {
   }
   box.innerHTML = h;
   $('ix').onclick = () => select(null);
-  if ($('ic')) $('ic').onclick = () => { const p = selPos(); if (p) flyTo(p, Math.max(0.05, Math.min(S.cam.dist, Math.hypot(...p) * 0.6))); };
+  if ($('ic')) $('ic').onclick = () => { const p = selPos(); if (p) focus(p, Math.max(0.05, Math.min(S.cam.dist, Math.hypot(...p) * 0.6))); };
   if ($('if')) $('if').onclick = () => { S.follow = !S.follow; $('if').classList.toggle('on', S.follow); };
 }
 
@@ -413,7 +482,7 @@ function search() {
 $('qres').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const h = S.qhits[+b.dataset.k];
   if (h.type === 'mp') { const k = h.c.cls[h.j] & 31; if (!((S.mask >> k) & 1)) { S.mask |= 1 << k; syncClasses(); recount(); } }
-  select(h); const p = selPos(); if (p) { flyTo(p, Math.max(0.3, Math.hypot(...p) * 0.8)); S.follow = true; showInfo(); $('if')?.classList.add('on'); }
+  select(h); const p = selPos(); if (p) { focus(p, Math.max(0.3, Math.hypot(...p) * 0.8)); S.follow = !S.sky; showInfo(); $('if')?.classList.add('on'); }
   if (innerWidth < 820) $('panel').classList.remove('open');
 };
 
@@ -471,7 +540,7 @@ $('k-go').onclick = () => {
       (hits.length ? `<div class="scroll"><table><tr><th>Object</th><th>Offset</th><th>V</th><th>Rate</th></tr>${S.khits.map((h, k) => `<tr><td><a href="#" data-k="${k}">${esc(itemName(h))}</a></td><td>${fmt(h.sep, 1)}′</td><td>${fmt(h.V, 1)}</td><td>${fmt(h.rate, 1)}″/h</td></tr>`).join('')}</table></div>` : '');
   }, 20);
 };
-$('kres').onclick = e => { const a = e.target.closest('a[data-k]'); if (!a) return; e.preventDefault(); const h = S.khits[+a.dataset.k]; select(h); const p = selPos(); if (p) flyTo(p, Math.max(0.3, Math.hypot(...p) * 0.8)); };
+$('kres').onclick = e => { const a = e.target.closest('a[data-k]'); if (!a) return; e.preventDefault(); const h = S.khits[+a.dataset.k]; select(h); const p = selPos(); if (p) focus(p, Math.max(0.3, Math.hypot(...p) * 0.8)); };
 
 // ---------- candidates ----------
 function parseObs(text) {
@@ -592,7 +661,7 @@ function renderCands() {
   if (!S.cands.length) { box.innerHTML = '<small>No candidates yet. Be the first: use the form below.</small>'; return; }
   box.innerHTML = '<div class="list">' + S.cands.map((c, k) => `<button data-k="${k}"><span>${c.status === 'known' ? esc(c.match) + ' (known)' : 'Lead ' + esc(c.id || '')}${c.credit ? ' · ' + esc(c.credit) : ''}</span><small>${O.dateFromJd(c.dets[0].jd).toISOString().slice(0, 10)}${c.r ? ' · ~' + Math.round(c.r) + ' au' : ''}</small></button>`).join('') + '</div>';
 }
-$('clist').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = +b.dataset.k; select({ type: 'cand', k }); const p = S.cands[k].pos; if (p) flyTo(p, Math.max(0.5, Math.hypot(...p) * 0.7)); };
+$('clist').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = +b.dataset.k; select({ type: 'cand', k }); const p = S.cands[k].pos; if (p) focus(p, Math.max(0.5, Math.hypot(...p) * 0.7)); };
 async function initDB() {
   try {
     if (!globalThis.claude?.use) { renderCands(); return; }
@@ -639,15 +708,27 @@ function orbitPts(sel) {
   else if (sel.type === 'comet') { const c = S.comets[sel.k]; const span = c.e < 1 ? (c.q / (1 - c.e)) ** 1.5 * 365.25 : 3650; for (let k = 0; k <= n; k++) pts.push(...cometPos(sel.k, c.tp - span / 2 + span * k / n, [0, 0, 0])); }
   return new Float32Array(pts);
 }
+const IDENT = [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+// project a list of 3D points to sky clip space, breaking the strip where it wraps round the map edge
+function skyStrips(pts3, col) {
+  const out = [], segs = []; let start = 0, prev = null;
+  for (let k = 0; k < pts3.length; k += 3) {
+    const c = skyClip([pts3[k], pts3[k + 1], pts3[k + 2]]);
+    if (prev && Math.abs(c[0] - prev[0]) > 0.5 * S.sscale * 2) { if (out.length / 3 - start > 1) segs.push({ start, n: out.length / 3 - start, col }); start = out.length / 3; }
+    out.push(c[0], c[1], 0); prev = c;
+  }
+  if (out.length / 3 - start > 1) segs.push({ start, n: out.length / 3 - start, col });
+  return { data: new Float32Array(out), segs };
+}
 function drawLines(data, segs) {
-  gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u.uMVP, false, MVP);
+  gl.useProgram(PL.p); gl.uniformMatrix4fv(PL.u.uMVP, false, S.sky ? IDENT : MVP);
   gl.bindVertexArray(line.vao); gl.bindBuffer(gl.ARRAY_BUFFER, line.buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
   for (const s of segs) { gl.uniform4fv(PL.u.uCol, s.col); gl.drawArrays(gl.LINE_STRIP, s.start, s.n); }
 }
 function sprites(list, ring) {
   if (!list.length) return; const d = spr.data; let n = 0;
-  for (const s of list) { if (n >= 4096) break; d.set([s.p[0], s.p[1], s.p[2], s.c[0], s.c[1], s.c[2], s.c[3], s.s], n * 8); n++; }
-  gl.useProgram(PS.p); gl.uniformMatrix4fv(PS.u.uMVP, false, MVP); gl.uniform1f(PS.u.uPx, DPR); gl.uniform1i(PS.u.uRing, ring ? 1 : 0);
+  for (const s of list) { if (n >= 4096) break; const p = S.sky ? [...skyClip(s.p), 0] : s.p; d.set([p[0], p[1], p[2], s.c[0], s.c[1], s.c[2], s.c[3], s.s], n * 8); n++; }
+  gl.useProgram(PS.p); gl.uniformMatrix4fv(PS.u.uMVP, false, S.sky ? IDENT : MVP); gl.uniform1f(PS.u.uPx, DPR); gl.uniform1i(PS.u.uRing, ring ? 1 : 0);
   gl.bindVertexArray(spr.vao); gl.bindBuffer(gl.ARRAY_BUFFER, spr.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, d.subarray(0, n * 8)); gl.drawArrays(gl.POINTS, 0, n);
 }
 const LBL = $('labels'), lblPool = [];
@@ -660,6 +741,18 @@ function labels(list) {
   }
   for (; k < lblPool.length; k++) lblPool[k].style.display = 'none';
 }
+let gridCache = null;
+function skyGrid(lab) {
+  const E = S.E, far = 1e4, dir = (ra, dec) => { const u = O.eqToEcl([Math.cos(dec * D2R) * Math.cos(ra * D2R), Math.cos(dec * D2R) * Math.sin(ra * D2R), Math.sin(dec * D2R)]); return [E[0] + far * u[0], E[1] + far * u[1], E[2] + far * u[2]]; };
+  const strips = [];
+  for (let ra = 0; ra < 360; ra += 30) { const pts = []; for (let d = -88; d <= 88; d += 4) pts.push(...dir(ra, d)); strips.push(skyStrips(pts, [0.6, 0.7, 0.9, ra === 0 ? 0.35 : 0.14])); }
+  for (let d = -60; d <= 60; d += 30) { const pts = []; for (let ra = 0; ra <= 360; ra += 3) pts.push(...dir(ra, d)); strips.push(skyStrips(pts, [0.6, 0.7, 0.9, d === 0 ? 0.35 : 0.14])); }
+  const ecl = []; for (let l = 0; l <= 360; l += 3) ecl.push(E[0] + far * Math.cos(l * D2R), E[1] + far * Math.sin(l * D2R), E[2]); strips.push(skyStrips(ecl, [1, 0.88, 0.3, 0.45]));
+  for (const st of strips) drawLines(st.data, st.segs);
+  for (let h = 0; h < 24; h += 2) lab.push({ p: dir(h * 15, 0), t: h + 'h', k: 'g' });
+  for (const d of [-60, -30, 30, 60]) lab.push({ p: dir(S.sra / D2R, d), t: (d > 0 ? '+' : '') + d + '°', k: 'g' });
+  lab.push({ p: [E[0] + far * Math.cos((S.sra / D2R + 15) * D2R), E[1] + far * Math.sin((S.sra / D2R + 15) * D2R), E[2]], t: 'ecliptic', k: 'g' });
+}
 let lastInfo = 0;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -667,7 +760,8 @@ function frame(now) {
   if (S.fly) { const f = S.fly, u = Math.min(1, (now - f.t0) / 900), k = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
     S.cam.tx = f.from[0] + (f.to[0] - f.from[0]) * k; S.cam.ty = f.from[1] + (f.to[1] - f.from[1]) * k; S.cam.tz = f.from[2] + (f.to[2] - f.from[2]) * k;
     S.cam.dist = Math.exp(Math.log(f.from[3]) + (Math.log(f.to[3]) - Math.log(f.from[3])) * k); if (u >= 1) S.fly = null; }
-  else if (S.follow) { const p = selPos(); if (p) { S.cam.tx = p[0]; S.cam.ty = p[1]; S.cam.tz = p[2]; } }
+  else if (S.follow) { const p = selPos(); if (p) { if (S.sky) { const E = O.earthPos(S.t), [ra, dec] = O.radec(O.eclToEq([p[0] - E[0], p[1] - E[1], p[2] - E[2]])); S.sra = ra * D2R; S.sdec = dec * D2R; } else { S.cam.tx = p[0]; S.cam.ty = p[1]; S.cam.tz = p[2]; } } }
+  if (!GLOK) { $('date').textContent = O.dateFromJd(S.t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; requestAnimationFrame(frame); return; }
   DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; Hh = cv.clientHeight;
   if (cv.width !== Math.round(W * DPR) || cv.height !== Math.round(Hh * DPR)) { cv.width = Math.round(W * DPR); cv.height = Math.round(Hh * DPR); }
   gl.viewport(0, 0, cv.width, cv.height);
@@ -683,6 +777,8 @@ function frame(now) {
   const [req, forbid] = reqForbid();
   gl.uniform1ui(u.uMask, S.mask); gl.uniform1ui(u.uReq, req); gl.uniform1ui(u.uForbid, forbid);
   gl.uniform2f(u.uH, S.hlo, S.hhi); gl.uniform2f(u.uLogA, S.alo, S.ahi); gl.uniform1f(u.uQlo, S.qlo); gl.uniform1f(u.uEmax, S.emax); gl.uniform1f(u.uImax, S.imax * D2R + 1e-6);
+  S.E = O.earthPos(S.t);
+  gl.uniform1i(u.uSky, S.sky ? 1 : 0); gl.uniform3fv(u.uEarth, S.E); gl.uniform4f(u.uSkyV, S.sra, S.sdec, S.sscale, W / Hh); gl.uniform1f(u.uVmax, S.vmax);
   gl.uniform1f(u.uSize, S.psize); gl.uniform1f(u.uGlow, fb ? 1 : Math.min(1, S.glow * S.auto * 0.25)); gl.uniform1f(u.uPx, DPR); gl.uniform1i(u.uMode, S.cmode); gl.uniform3fv(u.uPal, palFlat);
   for (const ch of S.chunks) { gl.bindVertexArray(ch.vao); gl.drawArrays(gl.POINTS, 0, ch.n); }
   if (fb) {
@@ -694,15 +790,23 @@ function frame(now) {
 
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   const lab = [];
+  if (S.sky) skyGrid(lab);
   if (S.showPlanets) {
     if (!planetLines) buildPlanetLines();
-    drawLines(planetLines.data, planetLines);
+    if (!S.sky) drawLines(planetLines.data, planetLines);
     const sp = [{ p: [0, 0, 0], c: [1, 0.93, 0.75, 1], s: 14 }];
     O.PLANETS.forEach(pl => { const p = O.planetPos(pl, S.t); sp.push({ p, c: [...hex3(pl[3]), 1], s: 8 }); lab.push({ p, t: pl[0], k: 'p' }); });
     lab.push({ p: [0, 0, 0], t: 'Sun', k: 'p' });
+    if (S.sky) sp.splice(3, 1), lab.splice(lab.findIndex(l => l.t === 'Earth'), 1);
     sprites(sp, false);
   }
-  if (S.sel && S.sel.type !== 'cand') drawLines(orbitPts(S.sel), [{ start: 0, n: 513, col: [1, 0.88, 0.3, 0.85] }]);
+  if (S.sel && S.sel.type !== 'cand') {
+    if (!S.sky) drawLines(orbitPts(S.sel), [{ start: 0, n: 513, col: [1, 0.88, 0.3, 0.85] }]);
+    else { // sky track over +-90 days, as seen from where Earth is now (approximate)
+      const pts = []; for (let k = -90; k <= 90; k += 2) { const p = selPos(S.t + k), E = O.earthPos(S.t + k); pts.push(p[0] - E[0] + S.E[0], p[1] - E[1] + S.E[1], p[2] - E[2] + S.E[2]); }
+      const st = skyStrips(pts, [1, 0.88, 0.3, 0.7]); drawLines(st.data, st.segs);
+    }
+  }
   if (S.showComets && S.comets.length) {
     const cs = []; for (let k = 0; k < S.comets.length; k++) { const p = cometPos(k, S.t, [0, 0, 0]); const r = Math.hypot(...p); cs.push({ p, c: [0.55, 1, 0.95, r < 6 ? 0.9 : 0.3], s: r < 6 ? 4 : 2 }); }
     sprites(cs, false);
