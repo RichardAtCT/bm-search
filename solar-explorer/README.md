@@ -5,16 +5,15 @@ minor planets in the MPC's MPCORB file plus its ~1,000 comets, moved along their
 orbits on the GPU (WebGL 2), with filters, search, an "Is it known?" sky-position
 check, and a shared list of community candidates.
 
-## Build the data
+## Build the data and run locally
 
 ```
-mkdir -p /tmp/sse/raw && cd /tmp/sse/raw
-curl -o MPCORB.DAT.gz https://minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz && date -u > MPCORB.fetched
-curl -o CometEls.txt https://minorplanetcenter.net/iau/MPCORB/CometEls.txt
-python3 build/build_data.py /tmp/sse/raw /tmp/sse/site/data
-ln -sfn /tmp/sse/site/data site/data
+pip install numpy
+bash tools/fetch_mpc.sh          # downloads the MPC files once into .mpc/, builds site/data
 cd site && python3 -m http.server 8765
 ```
+
+Hosting on GitHub Pages with issue-based submissions: see `deploy/github/README.md`.
 
 The data files (~60 MB) stay out of git. Format notes are in `build/build_data.py`.
 

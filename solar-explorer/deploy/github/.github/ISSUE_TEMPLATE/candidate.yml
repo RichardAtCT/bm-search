@@ -1,0 +1,50 @@
+name: Submit a candidate
+description: Share an unconfirmed moving-object detection. A bot checks it against every known orbit.
+title: "Candidate: "
+labels: ["candidate"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A candidate is a lead, not a discovery. Only the Minor Planet Center can confirm and designate a new object.
+        Everything you post here is public.
+  - type: textarea
+    id: detections
+    attributes:
+      label: Detections
+      description: "At least two detections of the same object, one per line: `YYYY-MM-DD HH:MM:SS  RA  Dec  mag` (degrees or sexagesimal with colons), or MPC 80-column lines."
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: obscode
+    attributes:
+      label: Observatory code
+      description: MPC observatory code (500 = geocentre if unknown)
+      value: "500"
+  - type: input
+    id: band
+    attributes:
+      label: Band
+      value: "r"
+  - type: input
+    id: credit
+    attributes:
+      label: Credit as
+      description: Name or handle to show with the candidate
+  - type: input
+    id: method
+    attributes:
+      label: Data source and method
+      placeholder: e.g. DECam archive, shift-and-stack, 3 nights
+  - type: input
+    id: link
+    attributes:
+      label: Link to images (https)
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Before you submit
+      options:
+        - label: I checked these positions with MPChecker or SkyBoT, and I understand this will be listed as an unconfirmed lead.
+          required: true

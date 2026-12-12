@@ -1,0 +1,39 @@
+# Builds the orbit data from the MPC's current files and deploys the site to GitHub Pages.
+# Runs monthly (fresh orbits), on pushes to main, by hand, and when a candidate is accepted.
+name: Build and deploy site
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: "17 3 1 * *" }]
+  workflow_dispatch:
+  issues:
+    types: [labeled, unlabeled, closed]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: read
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  build:
+    if: github.event_name != 'issues' || github.event.label.name == 'accepted' || github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install numpy==2.1.3
+      - run: FRESH=1 bash tools/fetch_mpc.sh
+      - name: Accepted candidates
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: node tools/export_candidates.js site/data
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

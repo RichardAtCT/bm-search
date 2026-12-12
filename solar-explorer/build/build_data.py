@@ -26,7 +26,7 @@ multi-byte column is stored byte-plane shuffled: all byte 0s, then all byte 1s, 
   nopp   uint8[N]    number of oppositions, capped at 255
 Angles are J2000 ecliptic, heliocentric, as in MPCORB.
 """
-import gzip, json, math, struct, sys, zlib
+import gzip, json, math, os, struct, sys, zlib
 from pathlib import Path
 import numpy as np
 
@@ -236,7 +236,7 @@ def main():
         "classes": [{"key": key, "label": lab, "count": counts[key]} for key, lab in CLASSES],
         "pha": int(np.sum(cls & 32 > 0)), "neo": int(np.sum(cls & 64 > 0)),
         "single_opp": int(np.sum(cls & 128 > 0)), "comets": len(comets),
-        "chunks": chunks, "famous": famous, "source": "MPC MPCORB.DAT + CometEls.txt", "fetched": fetched,
+        "chunks": chunks, "famous": famous, "github": os.environ.get("ORRERY_REPO", ""), "source": "MPC MPCORB.DAT + CometEls.txt", "fetched": fetched,
     }
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     (OUT / "comets.json").write_text(json.dumps(comets, separators=(",", ":")))

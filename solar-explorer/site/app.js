@@ -1,6 +1,7 @@
 {
 'use strict';
 const O = globalThis.Orbit, D2R = O.D2R, TAU = Math.PI * 2;
+const { parseAngle, parseObs, motion, mpc80, judge, unshuffle } = globalThis.Core;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (x, d = 2) => Number.isFinite(x) ? x.toFixed(d) : '–';
@@ -248,21 +249,11 @@ async function pngBytes(url, onProg, rawLen) {
   for (let r = 0, o = 0; r < h && o < rawLen; r++) { const n = Math.min(w, rawLen - o); out.set(raw.subarray(r * (w + 1) + 1, r * (w + 1) + 1 + n), o); o += n; }
   return out;
 }
-const COLS = [4, 4, 4, 2, 2, 2, 1, 1, 1, 1];
-function unshuffle(src, N) {
-  const out = new Uint8Array(src.length); let off = 0;
-  for (const k of COLS) {
-    if (k === 1) out.set(src.subarray(off, off + N), off);
-    else for (let b = 0; b < k; b++) { const base = off + b * N; for (let j = 0; j < N; j++) out[off + j * k + b] = src[base + j]; }
-    off += k * N;
-  }
-  return out.buffer;
-}
 async function load() {
-  S.meta = await (await fetch('data/meta.json')).json();
+  S.meta = await (await fetch('data/meta.json')).json(); metaReady(S.meta);
   const m = S.meta, totalB = m.chunks.reduce((s, c) => s + c.orb_png, 0); let gotB = 0;
   S.comets = await (await fetch('data/comets.json')).json();
-  WK?.postMessage({ op: 'init', epoch: m.epoch_jd, comets: S.comets });
+  Core.init(m.epoch_jd, S.comets); WK?.postMessage({ op: 'init', epoch: m.epoch_jd, comets: S.comets });
   $('ncom').textContent = num(S.comets.length);
   buildClassList(); recount();
   $('src').textContent = `Orbits: ${m.source}, fetched ${m.fetched || 'recently'}. Positions are two-body orbits from the epoch ${O.dateFromJd(m.epoch_jd).toISOString().slice(0, 10)}, accurate to about 1′ within a year of it and drifting by degrees decades away.`;
@@ -536,15 +527,6 @@ $('qres').onclick = e => {
 };
 
 // ---------- "is it known?" ----------
-function parseAngle(s, isRA) {
-  s = String(s).trim(); if (!s) return NaN;
-  if (/[:\sh]/.test(s)) {
-    const neg = /^-|^−/.test(s), p = s.replace(/^[-+−]/, '').split(/[:\shdms°'"′″]+/).filter(Boolean).map(Number);
-    const v = (p[0] || 0) + (p[1] || 0) / 60 + (p[2] || 0) / 3600; return (neg ? -v : v) * (isRA ? 15 : 1);
-  }
-  return Number(s.replace('−', '-'));
-}
-// returns objects within radius (arcmin) of ra/dec at time t (JD UTC)
 function conesearch(t, ra, dec, rArc, vmax = 99) {
   const tt = t + 69.184 / 86400, E = O.earthPos(tt), rE = Math.hypot(...E), out = [], p = [0, 0, 0];
   const cand = (pos, lt, info) => {
@@ -560,8 +542,8 @@ function conesearch(t, ra, dec, rArc, vmax = 99) {
     let pa = Math.atan2((c2.ra - c.ra) * Math.cos(c.dec * D2R), c2.dec - c.dec) / D2R; if (pa < 0) pa += 360;
     out.push({ ...info, sep: c.s, V, r, delta, rate, pa });
   };
-  for (const c of S.chunks) for (let j = 0; j < c.n; j++) consider((t2, o) => posOf(c, j, t2, o), c.H[j] / 8 - 2, 0.15, { type: 'mp', c, j });
-  S.comets.forEach((cm, k) => consider((t2, o) => cometPos(k, t2, o), cm.H, 0.15, { type: 'comet', k }));
+  for (const c of S.chunks) for (let j = 0; j < c.n; j++) consider((t2, o) => posOf(c, j, t2, o), c.H[j] / 8 - 2, 0.15, { type: 'mp', c, j, a: c.a[j], key: 'm' + c.start + '_' + j });
+  S.comets.forEach((cm, k) => consider((t2, o) => cometPos(k, t2, o), cm.H, 0.15, { type: 'comet', k, a: cm.e < 1 ? cm.q / (1 - cm.e) : 1e4, key: 'c' + k }));
   return out.sort((a, b) => a.sep - b.sep);
 }
 function itemName(h) { return h.type === 'mp' ? nameOf(h.c, h.j) : S.comets[h.k].n; }
@@ -592,66 +574,18 @@ $('k-go').onclick = () => {
 $('kres').onclick = e => { const a = e.target.closest('a[data-k]'); if (!a) return; e.preventDefault(); const h = S.khits[+a.dataset.k]; select(h); const p = selPos(); if (p) focus(p, Math.max(0.3, Math.hypot(...p) * 0.8)); };
 
 // ---------- candidates ----------
-function parseObs(text) {
-  const dets = [], bad = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const L = raw.replace(/\s+$/, ''); if (!L.trim()) continue;
-    if (L.length >= 77 && /^\d{4} \d\d \d\d\.\d+$/.test(L.slice(15, 32).trim())) { // MPC 80-column
-      const y = +L.slice(15, 19), mo = +L.slice(20, 22), dd = +L.slice(23, 32);
-      const jd = O.jdFromDate(new Date(Date.UTC(y, mo - 1, 1))) + dd - 1;
-      dets.push({ jd, ra: parseAngle(L.slice(32, 44), true), dec: parseAngle(L.slice(44, 56), false), mag: parseFloat(L.slice(65, 70)) || null, band: L.slice(70, 71).trim(), code: L.slice(77, 80).trim() });
-      continue;
-    }
-    const tk = L.trim().split(/\s+/); let jd, rest;
-    if (/^\d{7}(\.\d+)?$/.test(tk[0])) { jd = +tk[0]; rest = tk.slice(1); }
-    else if (/^\d{4}-\d\d-\d\d[T ]?/.test(tk[0])) {
-      let ds = tk[0]; rest = tk.slice(1); if (!ds.includes('T') && rest[0] && /^\d\d:\d\d/.test(rest[0])) ds += 'T' + rest.shift();
-      if (!ds.includes('T')) ds += 'T00:00:00'; jd = O.jdFromDate(new Date(ds.replace(/Z?$/, 'Z')));
-    } else { bad.push(raw); continue; }
-    const ra = parseAngle(rest[0], /:/.test(rest[0] || '')) , dec = parseAngle(rest[1], false);
-    if (!Number.isFinite(jd) || !Number.isFinite(ra) || !Number.isFinite(dec)) { bad.push(raw); continue; }
-    dets.push({ jd, ra, dec, mag: rest[2] ? parseFloat(rest[2]) : null });
-  }
-  dets.sort((a, b) => a.jd - b.jd);
-  return { dets, bad };
-}
-function motion(dets) {
-  const a = dets[0], b = dets[dets.length - 1], hrs = (b.jd - a.jd) * 24;
-  const rate = O.sep(a.ra, a.dec, b.ra, b.dec) * 3600 / hrs;
-  let pa = Math.atan2(((b.ra - a.ra + 540) % 360 - 180) * Math.cos(a.dec * D2R), b.dec - a.dec) / D2R; if (pa < 0) pa += 360;
-  const E = O.earthPos(a.jd), sunG = O.eclToEq([-E[0], -E[1], -E[2]]), [sra, sdec] = O.radec(sunG);
-  const elong = O.sep(a.ra, a.dec, sra, sdec);
-  const r = O.distFromRate(rate);
-  return { rate, pa, hrs, elong, r };
-}
 function candPos(c) { // rough heliocentric position: distance from rate, direction from first detection
   if (!c.r) return null; const d = c.dets[0], E = O.earthPos(d.jd), delta = Math.max(0.05, c.r - 1);
   const u = O.eqToEcl([Math.cos(d.dec * D2R) * Math.cos(d.ra * D2R), Math.cos(d.dec * D2R) * Math.sin(d.ra * D2R), Math.sin(d.dec * D2R)]);
   return [E[0] + u[0] * delta, E[1] + u[1] * delta, E[2] + u[2] * delta];
 }
 async function checkCandidate(dets) {
-  const m = motion(dets), first = dets[0], last = dets[dets.length - 1], yrs = Math.abs(first.jd - S.meta.epoch_jd) / 365.25, rad = yrs > 1.5 ? 30 : 10;
+  const first = dets[0], last = dets[dets.length - 1], rad = Math.abs(first.jd - S.meta.epoch_jd) > 550 ? 30 : 10;
   const [h1, h2] = await Promise.all([coneAsync(first.jd, first.ra, first.dec, rad), coneAsync(last.jd, last.ra, last.dec, rad)]);
-  const key = h => h.type === 'mp' ? 'm' + (h.c.start + h.j) : 'c' + h.k;
-  const tol = h => 2 + yrs * ((h.type === 'mp' ? h.c.a[h.j] : 3) < 6 ? 6 : 0.5); // arcmin: 2-body drift grows with time from epoch
-  const both = h1.map(h => ({ h, h2: h2.find(x => key(x) === key(h)) })).filter(x => x.h2);
-  const ok = x => x.h.sep < tol(x.h) && x.h2.sep < tol(x.h) && Math.abs(x.h.rate - m.rate) < Math.max(0.3, 0.3 * m.rate) && Math.abs(((x.h.pa - m.pa + 540) % 360) - 180) < 25;
-  const match = both.find(ok);
-  const close = h1.find(h => h.sep < Math.min(2, tol(h)));
-  return { m, rad, near: h1.slice(0, 3).map(h => ({ name: itemName(h), sep: +h.sep.toFixed(2), rate: +h.rate.toFixed(2), V: Number.isFinite(h.V) ? +h.V.toFixed(1) : null })),
-    match: match ? itemName(match.h) : null, matchSep: match ? +match.h.sep.toFixed(2) : null, close: !match && close ? { name: itemName(close), sep: +close.sep.toFixed(2), rate: +close.rate.toFixed(2) } : null };
-}
-function mpc80(dets, code, band, tmp = 'ORRY001') {
-  const p2 = n => String(n).padStart(2, '0');
-  return dets.map(d => {
-    const dt = O.dateFromJd(d.jd), day = dt.getUTCDate() + (dt.getUTCHours() * 3600 + dt.getUTCMinutes() * 60 + dt.getUTCSeconds() + dt.getUTCMilliseconds() / 1000) / 86400;
-    const rs = Math.round(((d.ra % 360 + 360) % 360) / 15 * 3600 * 1000) / 1000, H = Math.floor(rs / 3600) % 24, M = Math.floor(rs % 3600 / 60), s = rs % 60;
-    const as = Math.round(Math.abs(d.dec) * 3600 * 100) / 100, D = Math.floor(as / 3600), DM = Math.floor(as % 3600 / 60), ds = as % 60;
-    const date = `${dt.getUTCFullYear()} ${p2(dt.getUTCMonth() + 1)} ${day.toFixed(6).padStart(9, '0')}`;
-    const ra = `${p2(H)} ${p2(M)} ${s.toFixed(3).padStart(6, '0')}`, de = `${d.dec < 0 ? '-' : '+'}${p2(D)} ${p2(DM)} ${ds.toFixed(2).padStart(5, '0')}`;
-    const mag = d.mag ? d.mag.toFixed(1).padStart(5) : '     ';
-    return `     ${tmp.padEnd(7)}  C${date} ${ra} ${de}         ${mag}${(band || ' ').slice(0, 1)}      ${(code || '500').padEnd(3).slice(0, 3)}`;
-  }).join('\n');
+  const J = judge(dets, h1, h2);
+  return { m: J.m, rad, near: h1.slice(0, 3).map(h => ({ name: itemName(h), sep: +h.sep.toFixed(2), rate: +h.rate.toFixed(2), V: Number.isFinite(h.V) ? +h.V.toFixed(1) : null })),
+    match: J.match ? itemName(J.match) : null, matchSep: J.match ? +J.match.sep.toFixed(2) : null,
+    close: J.close ? { name: itemName(J.close), sep: +J.close.sep.toFixed(2), rate: +J.close.rate.toFixed(2) } : null };
 }
 let pending = null;
 $('s-check').onclick = () => {
@@ -675,8 +609,9 @@ $('s-check').onclick = () => {
       <p class="row"><button id="s-copy">Copy MPC lines</button></p>
       <p><small>Check the columns against the MPC format before you send anything. The MPC now prefers ADES. Only detections on two or more nights are likely to be accepted.</small></p>`;
     $('s-copy').onclick = async () => { try { await navigator.clipboard.writeText(mpc); $('s-copy').textContent = 'Copied'; } catch { $('s-copy').textContent = 'Copy refused: select the text instead'; } };
-    $('s-go').disabled = !DB.db;
-    if (!DB.db) $('sres').insertAdjacentHTML('beforeend', '<div class="note warn">Sharing candidates needs the page opened on claude.ai while signed in.</div>');
+    $('s-go').disabled = !DB.db && !GH.repo;
+    if (!DB.db && GH.repo) { $('s-go').style.display = 'none'; $('sres').insertAdjacentHTML('beforeend', `<p><a class="ghlink" href="${esc(ghIssueUrl(pending, $('s-obs').value))}">Submit on GitHub</a></p><p><small>This opens a pre-filled public issue. A bot checks it against every known orbit and replies. You need a GitHub account.</small></p>`); }
+    else if (!DB.db) $('sres').insertAdjacentHTML('beforeend', '<div class="note warn">Sharing candidates needs the page opened on claude.ai while signed in, or on the GitHub-hosted site.</div>');
   }, 20);
 };
 
@@ -700,7 +635,7 @@ function candCard(c) {
     <dt>Detections</dt><dd>${c.dets.length} over ${fmt((c.dets[c.dets.length - 1].jd - d.jd) * 24, 1)} h</dd><dt>Motion</dt><dd>${fmt(c.rate, 2)}″/h, PA ${fmt(c.pa, 0)}°</dd>
     <dt>Distance guess</dt><dd>${c.r ? '~' + fmt(c.r, c.r < 10 ? 1 : 0) + ' au' : '–'}</dd><dt>Credit</dt><dd>${esc(c.credit || 'Anonymous')}</dd>
     ${c.src ? `<dt>Method</dt><dd>${esc(c.src)}</dd>` : ''}<dt>Nearest known</dt><dd>${(c.near || []).map(n => esc(n.name) + ' ' + n.sep + '′').join(', ') || 'none'}</dd></dl>
-    ${c.link && /^https:\/\//.test(c.link) ? `<p><a href="${esc(c.link)}">Images</a></p>` : ''}
+    ${c.link && /^https:\/\//.test(c.link) ? `<p><a href="${esc(c.link)}">Images</a></p>` : ''}${c.url && /^https:\/\/github\.com\//.test(c.url) ? `<p><a href="${esc(c.url)}">Discussion on GitHub ${esc(c.id || '')}</a></p>` : ''}
     <p><small>Check now: ${checkLinks(d.jd, d.ra, d.dec, 15, c.code || '500')}</small></p>
     <p><small>Placed in 3D at a distance guessed from its motion, so its position is rough.</small></p>
     ${DB.db && (c.by === DB.uid || DB.owner) ? '<p><button id="cdel">Remove this candidate</button></p>' : ''}`;
@@ -717,18 +652,36 @@ async function removeCand(c) {
 }
 function renderCands() {
   const box = $('clist');
-  if (!DB.db) { box.innerHTML = '<small>The shared list appears when this page is opened on claude.ai while signed in.</small>'; return; }
+  if (!DB.db && !GH.repo) { box.innerHTML = '<small>The shared list appears when this page is opened on claude.ai while signed in.</small>'; return; }
   if (!S.cands.length) { box.innerHTML = '<small>No candidates yet. Be the first: use the form below.</small>'; return; }
   box.innerHTML = '<div class="list">' + S.cands.map((c, k) => `<button data-k="${k}"><span>${c.status === 'known' ? esc(c.match) + ' (known)' : 'Lead ' + esc(c.id || '')}${c.credit ? ' · ' + esc(c.credit) : ''}</span><small>${O.dateFromJd(c.dets[0].jd).toISOString().slice(0, 10)}${c.r ? ' · ~' + Math.round(c.r) + ' au' : ''}</small></button>`).join('') + '</div>';
 }
 $('clist').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = +b.dataset.k; select({ type: 'cand', k }); const p = S.cands[k].pos; if (p) focus(p, Math.max(0.5, Math.hypot(...p) * 0.7)); };
+let metaReady; const metaP = new Promise(r => metaReady = r);
+// Off claude.ai (e.g. GitHub Pages): candidates come from data/candidates.json and are submitted as GitHub issues.
+const GH = { repo: '' };
+async function ghMode() {
+  const meta = await metaP; GH.repo = /^[\w.-]+\/[\w.-]+$/.test(meta.github || '') ? meta.github : '';
+  if (!GH.repo) { renderCands(); return; }
+  $('s-go').textContent = 'Submit on GitHub';
+  try {
+    const r = await fetch('data/candidates.json'); const all = r.ok ? await r.json() : [];
+    all.forEach(c => c.pos = candPos(c)); S.cands = all.sort((a, b) => (b.created || 0) - (a.created || 0));
+  } catch {}
+  renderCands();
+}
+function ghIssueUrl(p, text) {
+  const q = new URLSearchParams({ template: 'candidate.yml', title: `Candidate: ${O.dateFromJd(p.dets[0].jd).toISOString().slice(0, 10)} RA ${p.dets[0].ra.toFixed(3)} Dec ${p.dets[0].dec.toFixed(3)}`,
+    detections: text.trim(), obscode: p.code, band: p.band, credit: p.credit, method: p.src, link: p.link });
+  return `https://github.com/${GH.repo}/issues/new?${q}`;
+}
 async function initDB() {
   try {
-    if (!globalThis.claude?.use) { renderCands(); return; }
+    if (!globalThis.claude?.use) { ghMode(); return; }
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
     DB.db = db; DB.user = user;
     if (user) { try { DB.uid = await user.id(); DB.owner = (await user.isOwner()) ?? false; } catch {} }
-    if (!db) { renderCands(); return; }
+    if (!db) { ghMode(); return; }
     const t = setTimeout(() => { if (!S.cands.length) $('clist').innerHTML = '<small>The shared list is slow to answer. It will appear when it loads.</small>'; }, 10000);
     db.collection('cands').onSnapshot(snap => {
       clearTimeout(t); const all = [];
@@ -736,7 +689,7 @@ async function initDB() {
       all.sort((a, b) => (b.created || 0) - (a.created || 0));
       all.forEach(c => c.pos = candPos(c)); S.cands = all; renderCands();
     }, err => { clearTimeout(t); $('clist').innerHTML = `<small>Could not read the shared list: ${esc(err.message || err)}</small>`; });
-  } catch (err) { renderCands(); }
+  } catch (err) { ghMode(); }
 }
 
 // ---------- hunt steps ----------
@@ -884,7 +837,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-globalThis.__orrery = { S, conesearch, coneAsync, project, posOf, locate, nameOf, itemName, parseObs, checkCandidate, mpc80 };
+globalThis.__orrery = { S, conesearch, coneAsync, project, posOf, locate, loadNames, nameOf, itemName, parseObs, checkCandidate, mpc80 };
 load().catch(err => { $('loadt').textContent = 'Could not load the orbit data: ' + err.message; });
 initDB();
 }
