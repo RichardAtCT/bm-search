@@ -221,6 +221,17 @@ async function fetchBytes(url, onProg) {
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg(value.length); }
   const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out.buffer;
 }
+// ---------- background worker (picking, cone search) ----------
+let WK = null; const WKP = new Map(); let wkId = 0;
+try { WK = new Worker('worker.js'); WK.onmessage = e => { const r = WKP.get(e.data.id); if (r) { WKP.delete(e.data.id); r(e.data.res); } }; WK.onerror = () => { WK = null; WKP.forEach(r => r(undefined)); WKP.clear(); }; } catch { WK = null; }
+function work(msg) { return new Promise(res => { if (!WK) return res(undefined); const id = ++wkId; WKP.set(id, res); WK.postMessage({ ...msg, id }); }); }
+function filt() { const [req, forbid] = reqForbid(); return { mask: S.mask, hlo: S.hlo, hhi: S.hhi, alo: S.alo, ahi: S.ahi, qlo: S.qlo, emax: S.emax, imax: S.imax, req, forbid, vmax: S.vmax }; }
+async function coneAsync(t, ra, dec, r, vmax = 99) {
+  const res = await work({ op: 'cone', t, ra, dec, r, vmax });
+  if (res === undefined) return conesearch(t, ra, dec, r, vmax);
+  return res.map(h => h.type === 'mp' ? { ...h, c: S.chunks[h.ci] } : h);
+}
+
 // Data ships as greyscale PNGs (the host serves images, not .bin); inflate IDAT ourselves, never via a canvas.
 async function pngBytes(url, onProg, rawLen) {
   const buf = new Uint8Array(await fetchBytes(url, onProg)), dv = new DataView(buf.buffer), idat = [];
@@ -251,6 +262,7 @@ async function load() {
   S.meta = await (await fetch('data/meta.json')).json();
   const m = S.meta, totalB = m.chunks.reduce((s, c) => s + c.orb_png, 0); let gotB = 0;
   S.comets = await (await fetch('data/comets.json')).json();
+  WK?.postMessage({ op: 'init', epoch: m.epoch_jd, comets: S.comets });
   $('ncom').textContent = num(S.comets.length);
   buildClassList(); recount();
   $('src').textContent = `Orbits: ${m.source}, fetched ${m.fetched || 'recently'}. Positions are two-body orbits from the epoch ${O.dateFromJd(m.epoch_jd).toISOString().slice(0, 10)}, accurate to about 1′ within a year of it and drifting by degrees decades away.`;
@@ -259,18 +271,22 @@ async function load() {
     const raw = await pngBytes('data/' + ch.orb, n => { gotB += n; $('loadb').style.width = (100 * gotB / totalB).toFixed(1) + '%'; $('loadn').textContent = `${(gotB / 1e6).toFixed(1)} of ${(totalB / 1e6).toFixed(1)} MB`; }, ch.bytes);
     const buf = unshuffle(raw, ch.n);
     S.chunks.push(makeChunk(ch, buf, start)); start += ch.n; S.total = start;
+    if (WK) { const cp = buf.slice(0); WK.postMessage({ op: 'chunk', ci: S.chunks.length - 1, n: ch.n, buf: cp }, [cp]); }
     $('loadt').textContent = `${num(S.total)} orbits loaded`;
     recount();
   }
   $('load').style.display = 'none'; S.t = O.jdFromDate(new Date());
-  loadNames();
+  if (location.hash.length > 1) openHash();
 }
-async function loadNames() {
+let namesP = null;
+function loadNames() { return namesP || (namesP = loadNames1()); } // names (~10 MB) only when someone needs them
+async function loadNames1() {
   for (let ci = 0; ci < S.chunks.length; ci++) {
     const mc = S.meta.chunks[ci], txt = new TextDecoder().decode(await pngBytes('data/' + mc.names, () => {}, mc.names_bytes));
     const c = S.chunks[ci], off = new Int32Array(c.n + 1); let k = 0; off[0] = 0;
     for (let p = txt.indexOf('\n'); p >= 0 && k < c.n; p = txt.indexOf('\n', p + 1)) off[++k] = p + 1;
     c.txt = txt; c.low = txt.toLowerCase(); c.off = off;
+    if (S.sel?.type === 'mp' && S.sel.c === c) { showInfo(); setHash(); }
   }
   S.namesReady = true; if ($('q').value) search();
   if (S.sel) showInfo();
@@ -392,17 +408,48 @@ addEventListener('keydown', e => {
 
 // ---------- picking ----------
 const tmp = [0, 0, 0];
-function pick(x, y) {
-  if (!MVP) return; let best = null, bd = 14 * 14;
+let picking = false;
+async function pick(x, y) {
+  if (!MVP || picking) return; let best = null, bd = 14 * 14;
   const test = (p, item) => { const s = project(p); if (!s) return; const d = (s[0] - x) ** 2 + (s[1] - y) ** 2; if (d < bd) { bd = d; best = item; } };
   if (S.showCands) S.cands.forEach((c, k) => { if (c.pos) test(c.pos, { type: 'cand', k }); });
   if (S.showComets) for (let k = 0; k < S.comets.length; k++) test(cometPos(k, S.t, tmp), { type: 'comet', k });
+  picking = true; cv.style.cursor = 'progress';
+  const r = await work({ op: 'pick', t: S.t, sky: S.sky, E: S.E || O.earthPos(S.t), sra: S.sra, sdec: S.sdec, sscale: S.sscale, W, H: Hh, MVP, x, y, bd, f: filt() });
+  picking = false; cv.style.cursor = '';
+  if (r !== undefined) { if (r) best = { type: 'mp', c: S.chunks[r.ci], j: r.j }; select(best); return; }
   const [req, forbid] = reqForbid();
   const vOK = (c, j, p) => { if (!S.sky) return true; const E = S.E, D = Math.hypot(p[0] - E[0], p[1] - E[1], p[2] - E[2]); return O.vmag(c.H[j] / 8 - 2, 0.15, Math.hypot(...p), D, Math.hypot(...E)) <= S.vmax; };
   for (const c of S.chunks) for (let j = 0; j < c.n; j++) { if (!passes(c, j, req, forbid)) continue; const p = posOf(c, j, S.t, tmp), sc = project(p); if (!sc || (sc[0] - x) ** 2 + (sc[1] - y) ** 2 >= bd || !vOK(c, j, p)) continue; test(p, { type: 'mp', c, j }); }
   select(best);
 }
-function select(item) { S.sel = item; S.follow = false; $('info').classList.toggle('show', !!item); if (item) showInfo(); }
+function select(item) {
+  S.sel = item; S.follow = false; $('info').classList.toggle('show', !!item);
+  if (item) { showInfo(); if (item.type === 'mp' && !S.namesReady) loadNames().then(() => { if (S.sel === item) { showInfo(); setHash(); } }); }
+  setHash();
+}
+// shareable links: #sedna, #2012-vp113, #c-2023-a3
+const slug = n => n.replace(/^\((\d+)\)\s*/, '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function setHash() {
+  const s = S.sel; let h = '';
+  if (s?.type === 'mp' && s.c.txt) h = slug(nameOf(s.c, s.j)); else if (s?.type === 'comet') h = slug(S.comets[s.k].n);
+  if (('#' + h) !== location.hash && (h || location.hash)) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+}
+async function openHash() {
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if (!h || (S.sel && setHashName() === h)) return;
+  const ck = S.comets.findIndex(c => slug(c.n) === h);
+  if (ck >= 0) { select({ type: 'comet', k: ck }); const p = selPos(); if (p) focus(p, Math.max(0.3, Math.hypot(...p) * 0.8)); return; }
+  await loadNames(); const q = h.replace(/-/g, ' ');
+  for (const c of S.chunks) {
+    for (let p = c.low.indexOf(q); p >= 0; p = c.low.indexOf(q, p + 1)) {
+      let lo = 0, hi = c.n; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (c.off[m] <= p) lo = m; else hi = m - 1; }
+      if (slug(nameOf(c, lo)) === h) { const k = c.cls[lo] & 31; if (!((S.mask >> k) & 1)) { S.mask |= 1 << k; syncClasses(); recount(); }
+        select({ type: 'mp', c, j: lo }); const pp = selPos(); if (pp) { focus(pp, Math.max(0.3, Math.hypot(...pp) * 0.8)); S.follow = !S.sky; } return; }
+    }
+  }
+}
+function setHashName() { const s = S.sel; return s?.type === 'mp' && S.namesReady ? slug(nameOf(s.c, s.j)) : s?.type === 'comet' ? slug(S.comets[s.k].n) : ''; }
+addEventListener('hashchange', () => { if (S.chunks.length === S.meta?.chunks.length) openHash(); });
 
 function selPos(t = S.t) {
   const s = S.sel; if (!s) return null;
@@ -458,11 +505,12 @@ function showInfo() {
 
 // ---------- search ----------
 let qTimer = 0;
+$('q').onfocus = () => loadNames();
 $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(search, 150); };
 function search() {
   const q = $('q').value.trim().toLowerCase(), out = $('qres');
   if (q.length < 2) { out.innerHTML = ''; return; }
-  if (!S.namesReady) { out.innerHTML = '<small>Names are still loading…</small>'; return; }
+  if (!S.namesReady) { out.innerHTML = '<small>Loading 1.6 million names…</small>'; loadNames(); return; }
   const hits = [];
   // comets
   S.comets.forEach((c, k) => { if (c.n.toLowerCase().includes(q)) hits.push({ type: 'comet', k, name: c.n, score: 1 }); });
@@ -534,8 +582,8 @@ $('k-go').onclick = () => {
   const t = O.jdFromDate(new Date($('k-t').value + 'Z')), ra = parseAngle($('k-ra').value, true), dec = parseAngle($('k-dec').value, false), r = +$('k-r').value || 15;
   if (!Number.isFinite(t) || !Number.isFinite(ra) || !Number.isFinite(dec)) { $('kres').innerHTML = '<div class="note warn">Give a time, an RA and a Dec.</div>'; return; }
   $('kres').innerHTML = '<small>Moving 1.6 million orbits to that moment…</small>';
-  setTimeout(() => {
-    const t0 = performance.now(), hits = conesearch(t, ra, dec, r, +$('k-v').value || 99), ms = performance.now() - t0;
+  setTimeout(async () => {
+    await loadNames(); const t0 = performance.now(), hits = await coneAsync(t, ra, dec, r, +$('k-v').value || 99), ms = performance.now() - t0;
     S.khits = hits.slice(0, 50);
     $('kres').innerHTML = driftNote(t) + `<p><small>${hits.length} known object${hits.length === 1 ? '' : 's'} within ${r}′ (${Math.round(ms)} ms). Confirm with ${checkLinks(t, ra, dec, r)}.</small></p>` +
       (hits.length ? `<div class="scroll"><table><tr><th>Object</th><th>Offset</th><th>V</th><th>Rate</th></tr>${S.khits.map((h, k) => `<tr><td><a href="#" data-k="${k}">${esc(itemName(h))}</a></td><td>${fmt(h.sep, 1)}′</td><td>${fmt(h.V, 1)}</td><td>${fmt(h.rate, 1)}″/h</td></tr>`).join('')}</table></div>` : '');
@@ -581,9 +629,9 @@ function candPos(c) { // rough heliocentric position: distance from rate, direct
   const u = O.eqToEcl([Math.cos(d.dec * D2R) * Math.cos(d.ra * D2R), Math.cos(d.dec * D2R) * Math.sin(d.ra * D2R), Math.sin(d.dec * D2R)]);
   return [E[0] + u[0] * delta, E[1] + u[1] * delta, E[2] + u[2] * delta];
 }
-function checkCandidate(dets) {
+async function checkCandidate(dets) {
   const m = motion(dets), first = dets[0], last = dets[dets.length - 1], yrs = Math.abs(first.jd - S.meta.epoch_jd) / 365.25, rad = yrs > 1.5 ? 30 : 10;
-  const h1 = conesearch(first.jd, first.ra, first.dec, rad), h2 = conesearch(last.jd, last.ra, last.dec, rad);
+  const [h1, h2] = await Promise.all([coneAsync(first.jd, first.ra, first.dec, rad), coneAsync(last.jd, last.ra, last.dec, rad)]);
   const key = h => h.type === 'mp' ? 'm' + (h.c.start + h.j) : 'c' + h.k;
   const tol = h => 2 + yrs * ((h.type === 'mp' ? h.c.a[h.j] : 3) < 6 ? 6 : 0.5); // arcmin: 2-body drift grows with time from epoch
   const both = h1.map(h => ({ h, h2: h2.find(x => key(x) === key(h)) })).filter(x => x.h2);
@@ -610,8 +658,8 @@ $('s-check').onclick = () => {
   const { dets, bad } = parseObs($('s-obs').value);
   if (dets.length < 2) { $('sres').innerHTML = `<div class="note warn">I could read ${dets.length} detection${dets.length === 1 ? '' : 's'}. Give at least two, with times at least 15 minutes apart.${bad.length ? ' Lines not understood: ' + bad.length + '.' : ''}</div>`; $('s-go').disabled = true; return; }
   $('sres').innerHTML = '<small>Checking against every known orbit…</small>';
-  setTimeout(() => {
-    const chk = checkCandidate(dets), m = chk.m;
+  setTimeout(async () => {
+    await loadNames(); const chk = await checkCandidate(dets), m = chk.m;
     pending = { dets, code: $('s-code').value.trim() || '500', band: $('s-band').value.trim(), credit: $('s-credit').value.trim(), src: $('s-src').value.trim(),
       link: /^https:\/\//.test($('s-link').value.trim()) ? $('s-link').value.trim() : '', rate: +m.rate.toFixed(3), pa: +m.pa.toFixed(1), elong: +m.elong.toFixed(1), r: m.r ? +m.r.toFixed(1) : null,
       near: chk.near, match: chk.match, close: chk.close, status: chk.match ? 'known' : 'lead', created: Date.now() };
@@ -836,7 +884,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-globalThis.__orrery = { S, conesearch, nameOf, itemName, parseObs, checkCandidate, mpc80 };
+globalThis.__orrery = { S, conesearch, coneAsync, project, posOf, locate, nameOf, itemName, parseObs, checkCandidate, mpc80 };
 load().catch(err => { $('loadt').textContent = 'Could not load the orbit data: ' + err.message; });
 initDB();
 }
