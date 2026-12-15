@@ -39,3 +39,9 @@ gc_ambiguous, gc_harris, dwarf_all), the eight Gaia DR4 passes of Wechsler (2026
 3. Legacy Survey image cutout.
 4. arXiv/ADS/Skydex search by position and name.
 A survivor is a candidate (lead), never a discovery.
+
+## Amendment 1 (2026-12-15, from the field-peak control only, before any candidate was tested)
+The first 120 field peaks gave 3 passes (2.5%). One was a single Gaia star where all 300 comparison
+apertures had zero (p = 1/301 by construction). PASS now also requires N_grp >= 4.
+One field pass (77.47, -26.56; DM 16, 46 vs 11 co-moving) lies 3.4 deg from NGC 1904 (M79, DM ~15.6) and is
+probably its extratidal debris; passes within 5 deg of a Harris globular cluster at a similar distance are flagged, not dropped.
