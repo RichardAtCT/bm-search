@@ -5,7 +5,7 @@ from astroquery.vizier import Vizier
 from astroquery.simbad import Simbad
 Vizier.VIZIER_SERVER = "vizier.cfa.harvard.edu"
 S = pd.read_parquet("/tmp/mws/streams_tracks.parquet"); Sc = SkyCoord(S.ra.values*u.deg, S.dec.values*u.deg)
-CL = {"redmapper": "J/ApJS/224/1/cat_dr8", "whl12": "J/ApJS/199/34/table1", "zou21": "J/ApJS/253/56/table3", "wen24": "J/ApJS/272/39/table2"}
+CL = {"redmapper": "J/ApJS/224/1", "whl12": "J/ApJS/199/34", "zou21": "J/ApJS/253/56", "wen24": "J/ApJS/272/39", "abell": "VII/110A"}
 def vet(ra, dec, dm, ap):
     c = SkyCoord(ra*u.deg, dec*u.deg); out = {}
     out["b"] = c.galactic.b.deg; out["l"] = c.galactic.l.deg
@@ -17,7 +17,7 @@ def vet(ra, dec, dm, ap):
         r = requests.get(url, params={"-source": cat, "-c": f"{ra} {dec}", "-c.rm": rad_arcmin, "-out": cols, "-out.max": 200}, timeout=120)
         lines = [l for l in r.text.splitlines() if l and not l.startswith("#")]
         if len(lines) < 3: return []
-        return [l.split("\t") for l in lines[3:] if l.strip() and not l.startswith("-")]
+        return [l.split("\t") for l in lines[3:] if l.strip() and not l.startswith("-") and l.strip() not in ("_r","arcmin")]
     try:
         g = viz("VII/237/pgc", 20, "PGC,logD25")
         big = [x[0].strip() for x in g if len(x) > 1 and x[1].strip() and float(x[1]) > 1.0]
