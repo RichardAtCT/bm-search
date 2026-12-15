@@ -45,3 +45,14 @@ The first 120 field peaks gave 3 passes (2.5%). One was a single Gaia star where
 apertures had zero (p = 1/301 by construction). PASS now also requires N_grp >= 4.
 One field pass (77.47, -26.56; DM 16, 46 vs 11 co-moving) lies 3.4 deg from NGC 1904 (M79, DM ~15.6) and is
 probably its extratidal debris; passes within 5 deg of a Harris globular cluster at a similar distance are flagged, not dropped.
+
+## Amendment 2 (2026-12-15 ~16:40 UTC): data bug fix, no rule change
+Gaia cone queries were silently truncated by the TAP services: the ESA archive's synchronous endpoint returned
+exactly 50,000 rows and the GAVO `gaia.dr4lite` mirror defaults to MAXREC = 20,000. 769 cached cones were
+truncated; they fed 767 candidate tests (25 old passes among them), 2 known-system tests and 0 field controls.
+All were deleted and re-run with MAXREC = 400,000 (any result reaching MAXREC now counts as a failure). Dense
+cones that hit the mirror's ~20 s synchronous time limit are split into 7 half-radius circles (recursively), with
+duplicates removed; on a test field this returns the identical 11,235 sources as the single query.
+Re-run known systems: Rubin-GC1 now passes (p 0.007), Sagittarius II still passes. Known pass: 27/62.
+Order of the remaining Gaia tests: |b| > 25 first, then compact apertures (< 12') at |b| < 25, then 12' at |b| < 25.
+Field-control false-pass rate by latitude: 2/29 at |b| < 20, 2/13 at 20-25, 0/16 at 25-30, 3/242 at |b| > 30.

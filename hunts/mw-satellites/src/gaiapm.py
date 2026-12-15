@@ -6,6 +6,7 @@ of the inner count within a PM circle vs the field expectation scaled by area.""
 import os, io, json, time, requests, numpy as np, pandas as pd
 from scipy import stats
 from mfilter import tangent
+MAXREC = 400000   # GAVO default MAXREC is 20,000 rows and truncates silently
 TAP = "https://dc.g-vo.org/tap/sync"  # GAVO gaia.dr4lite mirror (ESA archive was slow on 2026-12-15)
 CACHE = os.environ.get("MWS_GAIA", "/tmp/mws/data/raw/gaia")
 os.makedirs(CACHE, exist_ok=True)
@@ -21,16 +22,41 @@ def gaia_cone(ra, dec, rad_deg, gmax=21.0, dm=None):
     q = f"""SELECT source_id, ra, dec, pmra, pmdec, pmra_error, pmdec_error, parallax, parallax_error,
     phot_g_mean_mag, phot_bp_mean_mag - phot_rp_mean_mag AS bp_rp, ruwe FROM gaia.dr4lite
     WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{rad_deg})) AND pmra IS NOT NULL AND phot_g_mean_mag < {gmax}""" + extra
-    for i in range(8):
-        try:
-            r = requests.post(TAP, data=dict(QUERY=q, LANG="ADQL", REQUEST="doQuery", FORMAT="csv"), timeout=(15, 150))
-            if r.status_code == 200 and not r.text.startswith("<"):
-                d = pd.read_csv(io.StringIO(r.text)); d.to_parquet(key)
-                json.dump(dict(query=q, utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), open(key + ".json", "w"))
-                return d
-        except requests.RequestException: pass
-        time.sleep(10 + 10*i)
-    raise RuntimeError("gaia query failed")
+    def run(qq, tries):
+        for i in range(tries):
+            try:
+                r = requests.post(TAP, data=dict(QUERY=qq, LANG="ADQL", REQUEST="doQuery", FORMAT="csv", MAXREC=MAXREC), timeout=(15, 150))
+                if r.status_code == 200 and not r.text.startswith("<"):
+                    x = pd.read_csv(io.StringIO(r.text))
+                    if len(x) >= MAXREC: return None   # truncated: treat as failure so the cone is tiled
+                    return x
+            except requests.RequestException: pass
+            time.sleep(5 + 5*i)
+        return None
+    d = run(q, 1); qs = [q]
+    if d is None:   # dense field: the mirror's sync limit (~20 s) is exceeded; tile the disc with 7 circles of half radius, recursively
+        base = q.split("WHERE 1=CONTAINS")[0]; rest = q.split(f"CIRCLE('ICRS',{ra},{dec},{rad_deg}))", 1)[1]
+        qs = []
+        def tile(ra0, dec0, r0, depth):
+            qq = base + f"WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra0:.6f},{dec0:.6f},{r0:.6f}))" + rest
+            x = run(qq, 2) if depth > 0 else None
+            if x is not None: qs.append(qq); return [x]
+            if depth >= 3: raise RuntimeError("gaia query failed")
+            out = []; rc = r0/2; dd = r0*np.sqrt(3)/2
+            for k in range(7):
+                if k == 0: a, b = ra0, dec0
+                else:
+                    th = np.radians(60*k); b = dec0 + dd*np.sin(th); a = ra0 + dd*np.cos(th)/np.cos(np.radians(b))
+                out += tile(a, b, rc, depth + 1)
+            return out
+        parts = pd.concat(tile(ra, dec, rad_deg, 0), ignore_index=True).drop_duplicates("source_id")
+        from astropy.coordinates import SkyCoord; import astropy.units as u
+        sep = SkyCoord(parts.ra.values*u.deg, parts.dec.values*u.deg).separation(SkyCoord(ra*u.deg, dec*u.deg)).deg
+        d = parts[sep < rad_deg].reset_index(drop=True)
+    if d is None: raise RuntimeError("gaia query failed")
+    d.to_parquet(key)
+    json.dump(dict(query=qs if len(qs) > 1 else q, utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), open(key + ".json", "w"))
+    return d
 
 def match(ls, ga, tol_arcsec=1.0):
     from scipy.spatial import cKDTree
