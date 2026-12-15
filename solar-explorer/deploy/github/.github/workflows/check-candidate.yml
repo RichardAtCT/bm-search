@@ -1,0 +1,31 @@
+# Checks each candidate issue against every known orbit and comments the result.
+name: Check candidate
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  issues: write
+  contents: read
+concurrency: { group: "check-${{ github.event.issue.number }}", cancel-in-progress: true }
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'candidate')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install numpy==2.1.3
+      - name: Orbit data (cached per day)
+        uses: actions/cache@v4
+        with: { path: site/data, key: "orbits-${{ github.run_id }}", restore-keys: "orbits-" }
+      - run: bash tools/fetch_mpc.sh
+      - name: Check
+        run: node tools/check_issue.js "$GITHUB_EVENT_PATH" site/data out
+      - name: Comment and label
+        env: { GH_TOKEN: "${{ github.token }}", N: "${{ github.event.issue.number }}" }
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$N/comments" -F body=@out/comment.md >/dev/null
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$N/labels" --input out/labels.json >/dev/null
