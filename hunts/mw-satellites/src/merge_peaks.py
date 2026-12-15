@@ -8,6 +8,7 @@ def xyz(ra, dec):
     ra, dec = np.radians(ra), np.radians(dec); return np.c_[np.cos(dec)*np.cos(ra), np.cos(dec)*np.sin(ra), np.sin(dec)]
 def merge(P, link_deg=0.05):
     if len(P) == 0: return P
+    P = P.reset_index(drop=True)
     X = xyz(P.ra.values, P.dec.values); t = cKDTree(X)
     pairs = t.query_pairs(2*np.sin(np.radians(link_deg)/2), output_type="ndarray")
     from scipy.sparse import coo_matrix

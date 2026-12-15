@@ -6,19 +6,24 @@ of the inner count within a PM circle vs the field expectation scaled by area.""
 import os, io, json, time, requests, numpy as np, pandas as pd
 from scipy import stats
 from mfilter import tangent
-TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
+TAP = "https://dc.g-vo.org/tap/sync"  # GAVO gaia.dr4lite mirror (ESA archive was slow on 2026-12-15)
 CACHE = os.environ.get("MWS_GAIA", "/tmp/mws/data/raw/gaia")
 os.makedirs(CACHE, exist_ok=True)
 
-def gaia_cone(ra, dec, rad_deg, gmax=21.0):
-    key = f"{CACHE}/dr4_{ra:.4f}_{dec:+.4f}_{rad_deg:.3f}.parquet"
+def gaia_cone(ra, dec, rad_deg, gmax=21.0, dm=None):
+    extra = ""
+    if dm is not None:
+        D = 10**((dm - 10)/5); rp = reflex_pm(ra, dec, D); R = 400/(4.74*D)
+        extra = (f" AND ruwe < 1.4 AND parallax - {1/D:.5f} < 3*parallax_error"
+                 f" AND SQRT(POWER(pmra-({rp[0]:.3f}),2)+POWER(pmdec-({rp[1]:.3f}),2)) < {R:.3f} + 3*SQRT(POWER(pmra_error,2)+POWER(pmdec_error,2))")
+    key = f"{CACHE}/dr4_{ra:.4f}_{dec:+.4f}_{rad_deg:.3f}" + (f"_dm{dm:.2f}" if dm is not None else "") + ".parquet"
     if os.path.exists(key): return pd.read_parquet(key)
     q = f"""SELECT source_id, ra, dec, pmra, pmdec, pmra_error, pmdec_error, parallax, parallax_error,
-    phot_g_mean_mag, bp_rp, ruwe FROM gaiadr4.gaia_source
-    WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{rad_deg})) AND pmra IS NOT NULL AND phot_g_mean_mag < {gmax}"""
+    phot_g_mean_mag, phot_bp_mean_mag - phot_rp_mean_mag AS bp_rp, ruwe FROM gaia.dr4lite
+    WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{rad_deg})) AND pmra IS NOT NULL AND phot_g_mean_mag < {gmax}""" + extra
     for i in range(8):
         try:
-            r = requests.post(TAP, data=dict(QUERY=q, LANG="ADQL", REQUEST="doQuery", FORMAT="csv"), timeout=300)
+            r = requests.post(TAP, data=dict(QUERY=q, LANG="ADQL", REQUEST="doQuery", FORMAT="csv"), timeout=(15, 150))
             if r.status_code == 200 and not r.text.startswith("<"):
                 d = pd.read_csv(io.StringIO(r.text)); d.to_parquet(key)
                 json.dump(dict(query=q, utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())), open(key + ".json", "w"))

@@ -33,7 +33,7 @@ def snr_model(mag, snr):
     med = np.array([np.median(snr[ok][i == j]) if (i == j).sum() > 10 else np.nan for j in range(1, len(b))])
     c = 0.5*(b[1:] + b[:-1]); k = np.isfinite(med)
     return lambda x: np.exp(np.interp(x, c[k], np.log(med[k])))
-def inject_and_measure(stars, ra0, dec0, dm, Mv, rh_pc, rng, glim=23.5, aps=(1.5, 3.0, 6.0)):
+def inject_and_measure(stars, ra0, dec0, dm, Mv, rh_pc, rng, glim=23.5, aps=(1.5, 3.0, 6.0, 12.0)):
     g_abs, r_abs = sample_pop(Mv, rng)
     g = g_abs + dm; r = r_abs + dm
     sg_m = snr_model(stars.g.values, stars.snr_g.values); sr_m = snr_model(stars.r.values, stars.snr_r.values)

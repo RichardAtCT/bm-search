@@ -16,6 +16,6 @@ for _, t in T.iterrows():
     s = sep(t.ra, t.dec, O.ra.values, O.dec.values); k = np.nonzero(s < rad)[0]
     if len(k): b = O.iloc[k[np.argmax(O.sig.values[k])]]; rows.append(dict(key=t.key, cls=t.cls, dm_true=t.distance_modulus, M_V=t.M_V, rhalf=t.rhalf, sig=b.sig, dm=b.dm, ap=b.ap, sep_arcmin=s[k].min()*60))
     else: rows.append(dict(key=t.key, cls=t.cls, dm_true=t.distance_modulus, M_V=t.M_V, rhalf=t.rhalf, sig=np.nan))
-R = pd.DataFrame(rows); R["rec"] = R.sig >= thr
+R = pd.DataFrame(rows, columns=["key","cls","dm_true","M_V","rhalf","sig","dm","ap","sep_arcmin"]); R["rec"] = R.sig >= thr
 R.to_csv(f"{OUT}/truth_recovery.csv", index=False)
 print(R.sort_values("M_V").to_string()); print(f"recovered {R.rec.sum()}/{len(R)} at sig>={thr}")

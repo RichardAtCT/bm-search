@@ -10,12 +10,12 @@ from mfilter import tangent, untangent, Grid, coverage_map, significance_map
 
 RAW = os.environ.get("MWS_RAW", "/tmp/mws/data/raw/ls11")
 OUT = os.environ.get("MWS_OUT", "/tmp/mws/out")
-CFG = dict(glim=23.5, gbright=16.0, dms=list(np.arange(16.0, 23.01, 0.5)), aps_arcmin=[1.5, 3.0, 6.0],
+CFG = dict(glim=23.5, gbright=16.0, dms=list(np.arange(16.0, 23.01, 0.5)), aps_arcmin=[1.5, 3.0, 6.0, 12.0],
            pix_deg=0.01, sig_keep=4.0, maskbits=2 | 2048 | 4096 | 8192, w0=0.1, k=2.0)
 ISO = None
 
 SWEEPS = os.environ.get("MWS_SWEEPS", "/tmp/mws/data/sweeps")
-AVAIL = set(x[:-5] for x in open("/tmp/mws/sweeps_south.txt").read().split())
+AVAIL = set(x[:-5] for x in open("/tmp/mws/sweeps_needed.txt").read().split())
 FOOT = set(int(x) for x in open(os.environ.get("MWS_FOOT", "/tmp/mws/pix32_south.txt")).read().split())
 
 def sweep_name(r1, d1):

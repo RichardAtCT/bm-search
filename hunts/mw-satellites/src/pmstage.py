@@ -4,12 +4,12 @@ Columns needed: ra, dec, dm, ap (arcmin), sig."""
 import sys, os, glob, numpy as np, pandas as pd, healpy as hp, time
 sys.path.insert(0, os.path.dirname(__file__))
 from iso import FastIso; from gaiapm import gaia_cone, match, aperture_test
-from search import sweep_name, SWEEPS
+from search import sweep_name, SWEEPS, AVAIL
 F = FastIso()
 _cache = {}
 def sweep(n):
     if n not in _cache:
-        if len(_cache) > 40: _cache.clear()
+        if len(_cache) > 12: _cache.clear()
         f = f"{SWEEPS}/{n}.parquet"; _cache[n] = pd.read_parquet(f) if os.path.exists(f) else None
     return _cache[n]
 def ls_cone(ra, dec, rad):
@@ -18,6 +18,7 @@ def ls_cone(ra, dec, rad):
         for dd in np.linspace(-rad, rad, 5):
             r = (ra + dr/np.cos(np.radians(dec))) % 360; d = np.clip(dec + dd, -89.9, 89.9)
             names.add(sweep_name(int(np.floor(r/5)*5) % 360, int(np.floor(d/5)*5)))
+    if any(n in AVAIL and not os.path.exists(f"{SWEEPS}/{n}.parquet") for n in names): return None
     fr = [s for s in (sweep(n) for n in names) if s is not None]
     if not fr: return None
     d = pd.concat(fr); c = np.cos(np.radians(dec))
@@ -29,7 +30,7 @@ def run_one(ra, dec, dm, ap, gmax=21.8, seed=0):
     if ls is None or len(ls) < 50: return None
     gr = (ls.g - ls.r).values; sg = 1.0857*np.hypot(1/ls.snr_g.values, 1/ls.snr_r.values)
     m = F.select(ls.g.values, gr, sg, dm) & (ls.g.values < gmax)
-    ga = gaia_cone(round(ra, 4), round(dec, 4), 0.8)
+    ga = gaia_cone(round(ra, 4), round(dec, 4), 0.8, dm=dm)
     M = match(ls[m], ga)
     res = aperture_test(M, ra, dec, dm, r_ap, seed=seed)
     res.update(r_ap_arcmin=r_ap*60, n_iso=int(m.sum()))
@@ -41,6 +42,12 @@ if __name__ == "__main__":
     done = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame()
     rows = done.to_dict("records")
     have = set(zip(done.ra.round(5), done.dec.round(5))) if len(done) else set()
+    for f in os.environ.get("MWS_DONE", "").split(","):
+        if f and os.path.exists(f):
+            x = pd.read_csv(f); have |= set(zip(x.ra.round(5), x.dec.round(5)))
+    sh = os.environ.get("MWS_SHARD")
+    if sh:
+        k, n = map(int, sh.split("/")); O = O.iloc[k::n]
     for i, o in O.iterrows():
         if (round(o.ra, 5), round(o.dec, 5)) in have: continue
         t = time.time()
