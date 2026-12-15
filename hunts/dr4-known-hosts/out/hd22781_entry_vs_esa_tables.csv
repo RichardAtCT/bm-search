@@ -1,0 +1,11 @@
+planet,gaia_dr4_source_id,esa_table,n_rows,in_rv_combined,esa_period_d,esa_inclination_deg,esa_m2_lower_MJ,entry_inclination_deg,entry_m2_MJ
+HD 22781 b,217334764042444288,rv_constrained_single_systems,1,True,528.07,111.6,15.35,109.28,14.73
+HD 163607 c,1418519292895059840,rv_constrained_single_systems,1,False,1271.8,49.2,2.69,50.42,2.86
+HD 42012 b,3452333199728743936,rv_constrained_single_systems,1,False,857.44,141.2,0.98,130.39,2.08
+HD 331093 b,2033246455795280896,rv_constrained_single_systems,1,False,635.86,128.9,2.04,128.72,1.94
+HD 45350 b,955758320761687680,rv_constrained_single_systems,1,True,964.28,105.9,4.31,150.27,3.53
+HD 27969 b,228532602782156288,rv_constrained_single_systems,1,False,652.53,87.8,5.01,80.28,4.87
+HD 4208 b,2343647384368388608,rv_constrained_single_systems,1,True,832.78,134.4,1.3,151.18,1.68
+HD 20782 b,5060104351007433472,rv_constrained_single_systems,1,True,597.09,81.8,3.52,30.46,3.1
+HD 210277 b,2619706544757416192,rv_constrained_single_systems,1,True,442.18,109.2,2.33,124.38,1.56
+HD 92788 b,3802549437248150656,rv_constrained_multiple_systems,1,False,,,5.72,128.09,4.8

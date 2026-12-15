@@ -1,0 +1,63 @@
+object,gaia_dr4_source_id,group,P_d,e,a0_mas,inc_deg,m2_MJ_50,stat_dlnL,frac_controls_ge,prior_work,note,msini_MJ,m2_MJ_16,m2_MJ_84,m2_MJ_95cap,result
+TOI-1260,1053809778428567680,"A: ESA candidate outer companion of transit host, independent refit",1584.8,0.56,0.134,89.4,3.0,65.7,0.025,gaia_exoplanet_candidates (ESA); Dai+2026 arXiv:2612.10883,archival HARPS-N RVs (Georgieva+2021) show +26 to +36 m/s/yr trend; DR4 orbit predicts |slope| ~32 (5-147),,,,,
+K2-284,3413793491812093824,"A: ESA candidate outer companion of transit host, independent refit",1683.1,0.19,0.22,90.3,6.6,69.7,0.037,gaia_exoplanet_candidates (ESA),,,,,,
+TIC 390586021,6181420703109363712,"A: ESA candidate outer companion of transit host, independent refit",827.6,0.54,0.172,94.5,9.1,54.6,0.0,gaia_exoplanet_candidates (ESA); Dai+2026 arXiv:2612.10883,,,,,,
+TOI-1533,1998672961158273024,"A: ESA candidate outer companion of transit host, independent refit",2290.4,0.0,0.321,89.4,9.1,127.3,0.025,gaia_exoplanet_candidates (ESA),TRES drift ~200 m/s over 2 yr (Mantovan+2026) consistent with predicted K~148 m/s,,,,,
+TOI-3693,404433018447476096,"A: ESA candidate outer companion of transit host, independent refit",708.3,0.2,0.035,83.0,3.8,13.0,0.013,gaia_exoplanet_candidates (ESA),weak; blind periodogram prefers 163 d,,,,,
+TOI-5614,1682986856243884032,"A: ESA candidate outer companion of transit host, independent refit",899.0,0.64,0.07,147.0,7.0,19.0,0.0,gaia_exoplanet_candidates (ESA); Dai+2026 arXiv:2612.10883,,,,,,
+TOI-1416,1491634483976350720,"A: ESA candidate outer companion of transit host, independent refit",12.5,0.36,0.037,77.8,17.5,7.7,0.037,gaia_exoplanet_candidates (ESA),not recovered (dlnL 7.7); ESA GEC paper already calls the 12.5 d orbit spurious,,,,,
+WASP-68,6860535606196306304,"A: ESA candidate outer companion of transit host, independent refit",2683.4,0.79,0.268,55.4,22.6,45.1,0.05,gaia_exoplanet_candidates (ESA),wide stellar companion may confuse astrometry,,,,,
+TOI-756,6129327525817451648,"A: ESA candidate outer companion of transit host, independent refit",1389.3,0.55,0.194,112.5,4.6,40.0,0.05,gaia_exoplanet_candidates (ESA),this is TOI-756 d (ESA GEC); planet c capped <5.2 MJ (95%) with d included,,,,,
+TOI-5217,2031448238910494208,"A: ESA candidate outer companion of transit host, independent refit",1208.9,0.4,0.053,92.6,17.6,16.4,0.037,gaia_exoplanet_candidates (ESA),,,,,,
+TIC 279401253 c,5110565749968529024,"B: RV planet not in ESA known-system tables, RV-constrained fit",155.3,0.254,,81.9,8.29,0.1,,,,8.0,8.02,9.26,10.46,95% upper limit
+7 CMa b,2939555954757140736,"B: RV planet not in ESA known-system tables, RV-constrained fit",735.1,0.06,,71.2,1.91,-0.4,,,,1.85,1.86,2.11,2.34,95% upper limit
+HD 127195 c,6091942515572349312,"B: RV planet not in ESA known-system tables, RV-constrained fit",836.99,0.05,,115.0,0.7,0.4,,,,0.65,0.66,0.88,1.09,95% upper limit
+HD 35759 b,287622247440034688,"B: RV planet not in ESA known-system tables, RV-constrained fit",82.47,0.389,,152.2,5.39,7.7,,,period-specific: 0/37 same-star scrambles and 0/25 G-matched controls reach it; NEW hint,3.77,3.97,8.11,9.94,true-mass measurement
+GJ 687 c,1637645127018395776,"B: RV planet not in ESA known-system tables, RV-constrained fit",727.56,0.4,,46.9,0.06,2.7,,,,0.05,0.05,0.07,0.09,95% upper limit
+TYC 4998-437-1 b,6330529666839726592,"B: RV planet not in ESA known-system tables, RV-constrained fit",558.67,0.557,,141.6,34.39,21.7,,,NSS orbit + nss_masses 37.6 MJ (validation),22.8,30.27,38.78,41.91,true-mass measurement
+gam Psc b,2658974606111913600,"B: RV planet not in ESA known-system tables, RV-constrained fit",555.1,0.204,,156.1,1.51,1.0,,,,1.34,1.35,2.16,3.14,95% upper limit
+HD 5388 b,4981024829037160320,"B: RV planet not in ESA known-system tables, RV-constrained fit",772.5,0.41,,66.3,2.14,14.0,,,true mass already known (pre-DR4); NSS orbit at 57.9 d,2.0,2.04,2.3,2.42,95% upper limit
+HD 112987 b,1686015735900416128,"B: RV planet not in ESA known-system tables, RV-constrained fit",554.96,0.13,,107.5,8.8,3.2,,,,8.54,8.56,9.52,10.25,95% upper limit
+G 192-15 c,970354749937140736,"B: RV planet not in ESA known-system tables, RV-constrained fit",1219.0,0.676,,125.0,0.05,3.7,,,,0.05,0.05,0.06,0.06,95% upper limit
+HIP 105707 b,1853704144046204032,"B: RV planet not in ESA known-system tables, RV-constrained fit",668.76,0.563,,130.8,26.41,86.9,,,NSS orbit + nss_masses 26.7 MJ (validation),20.33,25.13,28.04,28.82,true-mass measurement
+HIP 63242 b,5858576597131420288,"B: RV planet not in ESA known-system tables, RV-constrained fit",124.6,0.23,,71.8,9.48,-0.4,,,,9.2,9.23,10.38,11.44,95% upper limit
+HD 125136 b,5797485811232714112,"B: RV planet not in ESA known-system tables, RV-constrained fit",849.77,0.05,,76.6,2.34,0.7,,,,2.26,2.27,2.57,2.84,95% upper limit
+rho CrB b,1323427759184545536,"B: RV planet not in ESA known-system tables, RV-constrained fit",39.85,0.046,,152.2,1.27,0.8,,,,1.13,1.15,1.79,2.54,95% upper limit
+TOI-4465 b,4521842556801236352,"B: RV planet not in ESA known-system tables, RV-constrained fit",101.94,0.24,,128.5,6.76,6.8,,,marginal (4% of controls),5.92,6.04,8.12,9.02,95% upper limit
+HIP 10090 b,5019882016637404672,"B: RV planet not in ESA known-system tables, RV-constrained fit",2960.0,0.115,,109.4,1.69,6.4,,,"not period-specific, trend",1.61,1.62,1.93,2.18,95% upper limit
+GJ 163 d,4780294722094459904,"B: RV planet not in ESA known-system tables, RV-constrained fit",603.95,0.373,,47.7,0.1,0.8,,,,0.09,0.09,0.13,0.16,95% upper limit
+BD+37 3172 b,2096350069476310016,"B: RV planet not in ESA known-system tables, RV-constrained fit",1887.76,0.59,,151.0,19.95,14.4,,,"not period-specific (same-star null), rejected",10.68,15.99,23.94,26.48,95% upper limit
+eps Ind A b,6412595290592307840,"B: RV planet not in ESA known-system tables, RV-constrained fit",25450.0,0.25,,159.2,8.79,20.2,,,long-period; signal not period-specific (trend),3.54,6.83,10.01,10.86,95% upper limit
+7 CMa c,2939555954757140736,"B: RV planet not in ESA known-system tables, RV-constrained fit",996.0,0.08,,133.1,0.99,2.6,,,,0.89,0.9,1.29,1.61,95% upper limit
+HIP 111909 c,6517272336609082880,"B: RV planet not in ESA known-system tables, RV-constrained fit",893.63,0.0,,108.8,0.82,0.6,,,,0.77,0.78,0.97,1.14,95% upper limit
+TOI-756 c,6129327525817451648,"B: RV planet not in ESA known-system tables, RV-constrained fit",149.4,0.445,,156.1,5.45,5.9,,,NSS orbit belongs to TOI-756 d; c capped <5.2 MJ with d included,4.07,4.2,8.44,10.78,95% upper limit
+HD 16760 b,334156706263100416,"B: RV planet not in ESA known-system tables, RV-constrained fit",466.08,0.079,,5.7,163.76,31.7,,,"NSS orbit, face-on stellar companion (known)",14.9,163.76,163.76,163.76,95% upper limit
+HIP 18606 b,3245123980001812864,"B: RV planet not in ESA known-system tables, RV-constrained fit",674.94,0.0,,77.2,0.83,0.4,,,,0.79,0.79,0.96,1.12,95% upper limit
+TIC 52059926 b,4692151513459769088,"B: RV planet not in ESA known-system tables, RV-constrained fit",175.53,0.51,,87.7,17.0,9.0,,,transiting: best inclination 88 deg matches transit (validation); 8% of controls reach it,16.8,16.82,17.7,18.47,true-mass measurement
+HD 12484 b,2517585931994600448,"B: RV planet not in ESA known-system tables, RV-constrained fit",58.83,0.07,,74.9,3.19,0.2,,,,2.98,3.0,3.86,4.72,95% upper limit
+HD 192310 c,6847167606385195648,"B: RV planet not in ESA known-system tables, RV-constrained fit",525.8,0.32,,34.5,0.08,1.1,,,,0.07,0.07,0.11,0.14,95% upper limit
+HD 178911 B b,2044341077844180736,"B: RV planet not in ESA known-system tables, RV-constrained fit",71.48,0.11,,111.8,8.44,13.4,,,NSS orbit + nss_masses 7.9 MJ (validation),8.07,8.12,9.22,9.86,true-mass measurement
+Kepler-93 c,2052747119115620352,"B: RV planet not in ESA known-system tables, RV-constrained fit",1460.0,0.0,,90.6,3.16,-24.1,,,"period unknown, constrained fit inconsistent",3.15,3.15,3.17,3.19,95% upper limit
+HIP 111909 b,6517272336609082880,"B: RV planet not in ESA known-system tables, RV-constrained fit",487.08,0.0,,134.7,1.28,1.8,,,,1.17,1.18,1.67,2.06,95% upper limit
+GJ 1151 c,786834302080370304,"B: RV planet not in ESA known-system tables, RV-constrained fit",389.7,0.0,,75.4,0.04,0.6,,,,0.03,0.03,0.04,0.05,95% upper limit
+Ross 458,3737308025029348608,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",4000.0,0.4,49.972,118.3,,261.3,,,known M0.5+M7 binary (AB),,,,,passes pre-registered threshold
+Kapteyn,4810594479418041856,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",2810.0,0.4,3.204,90.1,,218.8,,,"perspective acceleration: expected 1.100, fitted 1.100 mas/yr^2",,,,,passes pre-registered threshold
+Barnard's star,4472832822427129472,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",2037.5,0.7,3.368,93.8,,113.9,,,"perspective acceleration: expected 1.28, fitted 1.34 mas/yr^2",,,,,post-hoc lead only
+HD 87646,623313901997103360,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",645.7,0.4,8.509,149.3,,103.0,,,known close stellar companion (22 au) + 57 MJ brown dwarf c (Ma+2016); RUWE missing in DR4,,,,,post-hoc lead only
+GJ 900 A,2646280705713202816,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",2154.4,0.4,0.283,94.8,,80.1,,,known hierarchical triple; RUWE missing in DR4,,,,,post-hoc lead only
+2MASS J21252752-8138278,6348514275458685824,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",2141.2,0.7,2.79,88.6,,47.9,,,RUWE 5.75; imaging-planet host,,,,,post-hoc lead only
+Teegarden's Star,35226776302030976,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",2787.1,0.7,0.813,107.3,,42.0,,,"perspective acceleration: expected 0.185, fitted 0.186 mas/yr^2",,,,,post-hoc lead only
+TOI-5532,5900705244680192,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",2790.1,0.4,1.081,91.3,,38.3,,,long-period curvature (P at grid edge); no literature trend found,,,,,post-hoc lead only
+WASP-131,6173451477191225984,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",91.5,0.7,0.484,134.2,,33.2,,,"SPHERE companion at 0.19"" (arXiv:2001.08224); ipd_gof_harmonic 0.85",,,,,post-hoc lead only
+TOI-1443,2289567870599358080,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",91.8,0.7,0.209,85.2,,28.7,,,"P near 91 d (quarter-year, scan-law alias risk)",,,,,post-hoc lead only
+HD 213885,6407428994690988928,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",1747.3,0.7,0.227,93.7,,27.5,,,M-dwarf pair at 23.6 and 55 au (exoplanet.eu),,,,,post-hoc lead only
+TOI-1130,6715688452614516736,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",927.0,0.7,0.129,99.1,,27.4,,,"outer companion already in Dai+2026 (arXiv:2612.10883, DR4 joint fit); our blind orbit P~955 d, a0 0.13 mas predicts |dRV/dt| 109 (30-243) m/s/yr vs Korth+2023 181+-8",,,,,post-hoc lead only
+WASP-2,1748596020745038208,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",134.9,0.7,0.563,82.8,,25.9,,,"known M-dwarf companion at 0.7""",,,,,post-hoc lead only
+TOI-3585,1947514613564280704,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",322.7,0.7,0.085,96.2,,22.7,,,weak,,,,,post-hoc lead only
+TOI-2589,5566108398204103424,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",79.4,0.7,0.168,100.9,,16.2,,,"ipd_frac_multi_peak 23, gof_harm 0.75",,,,,post-hoc lead only
+WASP-85 A,3909745223886018432,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",37.7,0.7,0.225,100.5,,14.8,,,"visual binary A-B 1.5""; ipd_gof_harmonic 3.5",,,,,post-hoc lead only
+TOI-564,5710154317045164416,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",31.5,0.7,0.136,90.0,,14.0,,,weak,,,,,post-hoc lead only
+WASP-130,6112606840179716096,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",78.1,0.7,0.124,68.9,,12.9,,,weak,,,,,post-hoc lead only
+TOI-5143,3815937674944455168,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",37.7,0.7,0.404,108.5,,11.1,,,"ipd_frac_multi_peak 70, ipd_gof_harmonic 2.7: blend",,,,,post-hoc lead only
+HIP 39017,3068540350999693952,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",106.7,0.0,0.11,83.2,,10.9,,,host of imaged companion; weak,,,,,post-hoc lead only
+TOI-1855,1247603719346488704,"C: blind search, host above post-hoc stat>10 (not significant vs controls)",182.8,0.7,0.246,95.7,,10.7,,,P near half-year alias,,,,,post-hoc lead only
