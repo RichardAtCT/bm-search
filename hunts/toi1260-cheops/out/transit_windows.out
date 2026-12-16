@@ -1,0 +1,30 @@
+HARPS-N window JD 2458863-2459014
+Orbital omega_as_given pred slope m/s/yr median -32.0 16-84 -75.4..-12.8  frac>0 0.03
+Orbital omega+180 pred slope m/s/yr median 32.0 16-84 12.8..75.4  frac>0 0.97
+  evidence weight omega_as_given 0.0008
+  evidence weight omega+180 0.3070
+   transit n=1: median 2021-08-14  68%: 2022-01-10 .. 2022-06-24 (width 314 d)
+   transit n=2: median 2025-10-19  68%: 2026-07-11 .. 2027-04-28 (width 556 d)
+   transit n=3: median 2029-12-14  68%: 2031-01-09 .. 2032-03-07 (width 814 d)
+   occultation n=0: median 2020-12-23  68%: 2021-03-08 .. 2021-06-09 (width 168 d)
+   occultation n=1: median 2025-03-16  68%: 2025-09-03 .. 2026-03-20 (width 369 d)
+   occultation n=2: median 2029-05-18  68%: 2030-03-07 .. 2031-01-25 (width 617 d)
+  P(transit | DR4 i posterior, Gaussian) = 0.034 (weighted 0.036)
+  geometric prior (random i) at conjunction = 0.0026
+  central transit duration h median 11.2 16-84 8.4..13.8
+  conjunction distance AU median 1.30; a AU 2.33
+OrbitalAlternative omega_as_given pred slope m/s/yr median -31.7 16-84 -82.1..-11.1  frac>0 0.05
+OrbitalAlternative omega+180 pred slope m/s/yr median 31.7 16-84 11.1..82.1  frac>0 0.95
+  evidence weight omega_as_given 0.0030
+  evidence weight omega+180 0.2792
+   transit n=0: median 2017-03-11  68%: 2017-08-16 .. 2018-01-24 (width 319 d)
+   transit n=1: median 2021-08-18  68%: 2022-01-19 .. 2022-07-10 (width 326 d)
+   transit n=2: median 2025-10-27  68%: 2026-06-29 .. 2027-03-19 (width 507 d)
+   transit n=3: median 2029-12-08  68%: 2030-12-09 .. 2031-12-24 (width 746 d)
+   occultation n=0: median 2020-12-25  68%: 2021-03-18 .. 2021-07-02 (width 189 d)
+   occultation n=1: median 2025-03-15  68%: 2025-08-28 .. 2026-02-26 (width 348 d)
+   occultation n=2: median 2029-04-17  68%: 2030-02-08 .. 2030-12-06 (width 597 d)
+  P(transit | DR4 i posterior, Gaussian) = 0.035 (weighted 0.036)
+  geometric prior (random i) at conjunction = 0.0026
+  central transit duration h median 11.4 16-84 8.8..13.8
+  conjunction distance AU median 1.34; a AU 2.32

@@ -1,0 +1,12 @@
+fraction of (transiting) draws excluded by TESS 2-min data: 0.153
+next transit after today, conditioned on TESS non-detection: ['2027-01-25', '2027-05-07', '2029-12-09', '2031-01-18', '2031-06-15']
+ next transit in 2026-12-16..2027-06-30: 0.20
+ next transit in 2027-07-01..2027-12-31: 0.09
+ next transit in 2028-01-01..2030-12-31: 0.53
+ central 50% interval width: 1124 days
+ central 90% interval width: 1601 days
+ best 8-day window catches 0.011 of next-transit mass
+ best 30-day window catches 0.037 of next-transit mass
+ S119 ~2027-05-16..2027-06-12 catches 0.022
+ S120 ~2027-06-13..2027-07-10 catches 0.021
+ S126 ~2027-11-24..2027-12-21 catches 0.010
