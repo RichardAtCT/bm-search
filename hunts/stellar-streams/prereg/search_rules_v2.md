@@ -4,6 +4,9 @@ Skydex hunt `new-stellar-streams`. Richard Atkinson (independent researcher), an
 (Anthropic) as a coding and analysis assistant. Drafted and tuned on the development region 2026-12-20.
 **Status: DRAFT, not frozen. Freezing needs Richard's approval. Any change after freezing goes in `CHANGELOG.md`.**
 
+Note: while waiting for approval, step A (control filters only, held-out sky) is being computed but not looked at;
+it does not use the on-isochrone filter or the targeted tracks.
+
 ## Why a second search
 
 The frozen v1 search (`search_rules.md`, result `results/summary.md`) was null: no unknown stream brighter than
@@ -33,7 +36,7 @@ to ~20 kpc) is the main overlapping work: a match to any Wayfinding candidate is
 ## Data
 
 As v1, plus:
-- Stars: `TYPE == PSF`, S/N > 3 in g and r, no BRIGHT/GALAXY/CLUSTER bit, 17 < g₀ < **G_FAINT** (TBD on dev: 23.2 or 23.5).
+- Stars: `TYPE == PSF`, S/N > 3 in g and r, no BRIGHT/GALAXY/CLUSTER bit, 17 < g₀ < 23.5 (v1: 23.2).
 - Gaia DR4 (`gaiadr4.gaia_source`, ESA archive, G < 21), matched to DR11 stars within 1″. Queries cached in
   `data/raw/gaia_dr4/` with query text, service and timestamp (`src/gaia_dr4_fetch.py`).
 - Footprint, masks, regions, DM grid (16.0–18.5 step 0.5), isochrone (MIST v1.2 [Fe/H] = −2, 12.6 Gyr), controls
@@ -71,13 +74,30 @@ As v1: step A runs only the two control filters on the held-out footprint; Z_thr
 
 ## Development-region results (tuning)
 
-TBD: control-derived threshold, known-stream recovery and injection completeness for v1 hard cuts vs v2 on the
-same data; choice of G_FAINT.
+Same DR11 + Gaia data, same footprint (one randoms file), same finder geometry; each statistic gets its own
+control-derived threshold (≤ 2 unknown, non-Sagittarius control groups above it in the dev region):
+
+| | v1 hard cuts (g₀ < 23.5) | v2 weighted + Gaia DR4 |
+|---|---|---|
+| Control-derived dev threshold | 10.54 | 5.68 |
+| Known streams recovered (of 17 in footprint) | 5 (AAU, Cetus-Palca/Palca, Murrumbidgee, Orinoco) | 7 (AAU, Cetus-New/Phoenix, Elqui, Murrumbidgee, Orinoco, Ravi ext.) |
+| Unknown on-groups above threshold with contrast ≥ 2 | 0 | 2 outside the Sgr zone (Z 8.30 near Tucana III, 6.52 near Ravi's end), 3 in the Sgr zone |
+| Injections, 50% completeness (same 400 fake streams) | μ_V ≈ 32.3 (97% at 31.5–32, 67% at 32–32.5, 37% at 32.5–33, 6% at 33–33.5) | μ_V ≈ 34.1 (94–98% at 32–33.5, 65% at 33.5–34, 44% at 34–34.5) |
+
+Completeness is flat with distance (86–93% for μ_V < 34 at DM 16.25–17, 17–17.75, 17.75–18.75) and changes little
+if the threshold is raised to 7.5 (50% near μ_V ≈ 33.9). G_FAINT = 23.5 was kept (23.2 was not separately tested;
+the weights already down-weight noisy faint stars and the template carries their depth patterns).
+The two unknown dev groups are development-region leads only; they are listed in `results/v2/dev_w_on_groups.csv`.
 
 ## Completeness
 
 ≥ 400 injections on the development region at the frozen settings (as v1), plus the v1 hard-cut statistic on the
 same injections for a direct comparison, reported as recovered fraction vs μ_V and DM.
+
+## Serpens-24 and CorBor-Serpens readout
+
+Both tracks lie in held-out sky. Reported: the largest v2 on-isochrone group Z (and its control Z) that matches
+≥ 40% of each published track within 1.5°, with no new prediction. v1's targeted fits are not repeated here.
 
 ## Candidate vetting and reporting
 
