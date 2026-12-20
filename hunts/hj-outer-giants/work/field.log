@@ -1,0 +1,21 @@
+0 cached 0
+100 85 86
+200 1 193
+268 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 402
+273 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 430
+300 4 443
+400 47 596
+500 2375 774
+600 634 1034
+630 fail Job timeout/aborted. 1370
+678 fail Job timeout/aborted. 1601
+700 3049 1601
+754 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1712
+781 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1902
+800 8661 1915
+900 721 2160
+1000 776 2555
+1100 3161 2764
+1200 5840 2952
+1300 2064 3204
+1400 263 3318

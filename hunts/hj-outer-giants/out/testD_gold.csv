@@ -1,0 +1,12 @@
+host,sid,esa_sig,our_dlnL_acc,our_dlnL_jerk,M_min_5au_mj,M_min_10au_mj,dr4_within5,literature
+TOI-4201,2997312063605005056,15.384532,40.8,45.8,19.21,76.85,0,"NESSI speckle clean; RV trend -0.8+-5 m/s/yr (Gan+2023, 2307.06880)"
+TOI-1842,3719927426253118848,10.133785,31.0,32.8,11.52,46.08,0,"Marginal positive RV drift already reported (Wittenmyer+2022, 2112.00198); Zorro speckle clean"
+Qatar-9,1048109222955337600,7.3087425,11.4,12.3,6.5,25.99,0,No imaging/trend statement found in discovery paper (1903.09258)
+TOI-4492,1857593254122163712,6.458656,9.7,13.9,2.26,9.03,0,"NESSI, SAI speckle, PHARO AO clean (2607.19756); WDS TDT2388 Aa,Ab 0.5"" single 1991 Tycho measure, unconfirmed"
+HATS-22,3483606402800185728,5.953415,17.7,17.7,6.45,25.81,0,No trend in discovery paper (1607.00688)
+WASP-46,6462994429708755072,5.4414663,11.6,11.9,6.92,27.7,0,"CORALIE: 800-1500 d RV signal, attributed to activity (2610.25152)"
+HATS-63,4891362198412001408,5.4137497,10.2,10.6,14.12,56.49,0,No trend in discovery paper (1809.01048); 658 pc: M_min(5AU)=14 MJ
+TOI-6016,428360006379022592,5.3502793,8.8,9.2,4.38,17.5,1,AO/speckle in discovery paper (2501.04383)
+TOI-1268,1675923009431370880,5.274293,13.7,16.8,1.98,7.9,0,"Alopeke speckle + PHARO AO clean (2201.12836, 2201.13341)"
+TOI-2842,3046327742219111808,5.2552943,7.7,14.2,7.88,31.51,0,"TFOP speckle, no companion (2210.15473)"
+TOI-3693,404433018447476096,,2.4,7.0,,,1,TFOP speckle (2205.09728)

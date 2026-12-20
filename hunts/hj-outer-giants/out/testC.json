@@ -1,0 +1,46 @@
+{
+ "n_pairs": {
+  "HJ": 302,
+  "SP": 425
+ },
+ "thr99": 183.1505020197757,
+ "p99/HJ": {
+  "n": 302,
+  "hosts_above": 0,
+  "ctrl_above": 4,
+  "p_host_more": 1.0,
+  "p_host_less": 0.06187862683255932
+ },
+ "p99/SP": {
+  "n": 425,
+  "hosts_above": 0,
+  "ctrl_above": 4,
+  "p_host_more": 1.0,
+  "p_host_less": 0.06205856462843292
+ },
+ "p99/HJ_vs_SP_hosts": {
+  "hj": "0/302",
+  "sp": "0/425",
+  "p_hj_more": 1.0
+ },
+ "thr95": 99.84643386712308,
+ "p95/HJ": {
+  "n": 302,
+  "hosts_above": 0,
+  "ctrl_above": 19,
+  "p_host_more": 1.0,
+  "p_host_less": 1.4241963501750853e-06
+ },
+ "p95/SP": {
+  "n": 425,
+  "hosts_above": 1,
+  "ctrl_above": 18,
+  "p_host_more": 0.9999984472232054,
+  "p_host_less": 3.2360326221103145e-05
+ },
+ "p95/HJ_vs_SP_hosts": {
+  "hj": "0/302",
+  "sp": "1/425",
+  "p_hj_more": 1.0
+ }
+}
