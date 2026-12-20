@@ -23,21 +23,26 @@ dt = np.dtype({"names": names, "formats": formats})
 assert dt.itemsize == rowlen, (dt.itemsize, rowlen)
 npix = hp.nside2npix(NSIDE)
 acc = {k: np.zeros(npix) for k in ["n_all", "n_ok", "dg", "dr", "ebv", "sg", "sr"]}
-chunk = 200000 * rowlen
-r = requests.get(url, headers={"Range": f"bytes={data_start}-{data_start + nrow*rowlen - 1}"}, stream=True, timeout=(30, 600))
+
 buf = b""; done = 0
-for piece in r.iter_content(chunk_size=8 * 1024 * 1024):
-    buf += piece
-    n = len(buf) // rowlen
-    if n < 200000 and done + n < nrow: continue
-    a = np.frombuffer(buf[:n*rowlen], dtype=dt); buf = buf[n*rowlen:]; done += n
-    p = hp.ang2pix(NSIDE, a["RA"], a["DEC"], lonlat=True, nest=True)
-    ok = ((a["MASKBITS"] & ((1 << 1) | (1 << 12) | (1 << 13))) == 0) & (a["NOBS_G"] > 0) & (a["NOBS_R"] > 0)
-    np.add.at(acc["n_all"], p, 1); np.add.at(acc["n_ok"], p[ok], 1)
-    with np.errstate(all="ignore"):
-        dg = np.where(a["PSFDEPTH_G"] > 0, 22.5 - 2.5*np.log10(5/np.sqrt(a["PSFDEPTH_G"])), 0)
-        dr = np.where(a["PSFDEPTH_R"] > 0, 22.5 - 2.5*np.log10(5/np.sqrt(a["PSFDEPTH_R"])), 0)
-    np.add.at(acc["dg"], p[ok], dg[ok]); np.add.at(acc["dr"], p[ok], dr[ok]); np.add.at(acc["ebv"], p[ok], a["EBV"][ok]); np.add.at(acc["sg"], p[ok], a["PSFSIZE_G"][ok]); np.add.at(acc["sr"], p[ok], a["PSFSIZE_R"][ok])
-    print(done, nrow, flush=True)
+while done < nrow:   # reconnect from the first unprocessed row if the connection breaks
+    try:
+        r = requests.get(url, headers={"Range": f"bytes={data_start + done*rowlen}-{data_start + nrow*rowlen - 1}"}, stream=True, timeout=(30, 600))
+        buf = b""
+        for piece in r.iter_content(chunk_size=8 * 1024 * 1024):
+            buf += piece
+            n = len(buf) // rowlen
+            if n < 200000 and done + n < nrow: continue
+            a = np.frombuffer(buf[:n*rowlen], dtype=dt); buf = buf[n*rowlen:]; done += n
+            p = hp.ang2pix(NSIDE, a["RA"], a["DEC"], lonlat=True, nest=True)
+            ok = ((a["MASKBITS"] & ((1 << 1) | (1 << 12) | (1 << 13))) == 0) & (a["NOBS_G"] > 0) & (a["NOBS_R"] > 0)
+            np.add.at(acc["n_all"], p, 1); np.add.at(acc["n_ok"], p[ok], 1)
+            with np.errstate(all="ignore"):
+                dg = np.where(a["PSFDEPTH_G"] > 0, 22.5 - 2.5*np.log10(5/np.sqrt(a["PSFDEPTH_G"])), 0)
+                dr = np.where(a["PSFDEPTH_R"] > 0, 22.5 - 2.5*np.log10(5/np.sqrt(a["PSFDEPTH_R"])), 0)
+            np.add.at(acc["dg"], p[ok], dg[ok]); np.add.at(acc["dr"], p[ok], dr[ok]); np.add.at(acc["ebv"], p[ok], a["EBV"][ok]); np.add.at(acc["sg"], p[ok], a["PSFSIZE_G"][ok]); np.add.at(acc["sr"], p[ok], a["PSFSIZE_R"][ok])
+            print(done, nrow, flush=True)
+    except Exception as e:
+        print("reconnect after", done, repr(e)[:120], flush=True); import time; time.sleep(20)
 np.savez(out, **acc)
 print("DONE", done)

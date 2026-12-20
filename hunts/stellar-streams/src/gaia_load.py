@@ -25,6 +25,10 @@ def match(ra, dec, g, tol_arcsec=1.0):
     Gaia pixels (stars there are treated as unmatched; the caller decides whether that is acceptable)."""
     pix16 = np.unique(hp.ang2pix(16, ra, dec, lonlat=True, nest=True))
     G, missing = load_pixels(pix16)
+    if missing:   # pixels never fetched because they hold no sky at |b| > 28 are harmless (footprint is |b| > 30)
+        from astropy.coordinates import SkyCoord; import astropy.units as u
+        p = hp.ang2pix(16, ra, dec, lonlat=True, nest=True); hi = np.abs(SkyCoord(ra*u.deg, dec*u.deg).galactic.b.deg) > 29.5
+        missing = [m for m in missing if np.any(hi & (p == m))]
     res = {c: np.full(len(ra), np.nan) for c in COLS[2:]}
     if len(G) == 0: return res, missing
     vg = hp.ang2vec(G.ra.values, G.dec.values, lonlat=True); vs = hp.ang2vec(ra, dec, lonlat=True)

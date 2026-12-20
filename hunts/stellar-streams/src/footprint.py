@@ -1,7 +1,7 @@
 """Footprint, masks and regions on nside-512 nest pixels."""
 import numpy as np, healpy as hp, pandas as pd, os
 NSIDE = 512
-MAPS = "/tmp/streams/data/maps/maps_n512.npz"
+MAPS = os.environ.get("STREAMS_MAPS", "/tmp/streams/data/maps/maps_n512.npz")   # v2: data/maps/v2/maps_v2.npz
 MASKS = "/tmp/streams/config/masks.csv"   # name, ra, dec, radius_deg
 B_MIN = 30.0
 

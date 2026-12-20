@@ -57,7 +57,7 @@ class Weights:
         z = np.load(f); self.S = {k: z[k] for k in VARIANTS}
         if need_B:
             z = np.load(TAB + "B_v.npz"); self.B = z["B"]; self.cap = float(z["cap"])
-            self.v = {k: z["v_" + k] for k in z.files if k.startswith("v_")}
+            self.v = {k[2:]: z[k] for k in z.files if k.startswith("v_")}
     def raw(self, k, g, gr, s, dm, B=None):
         B = self.B if B is None else B
         iM = np.clip(np.round((g - dm - M0) / DMB - 0.5).astype(int), 0, NM - 1)

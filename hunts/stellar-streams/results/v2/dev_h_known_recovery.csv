@@ -1,0 +1,18 @@
+name,src,L_in,dm_med,recovered,best_Z
+AAU-ATLAS,galstreams,22.8,16.64,True,16.45
+Cetus-New,galstreams,42.0,16.23,False,9.89
+Cetus-Palca,galstreams,16.8,17.69,True,11.3
+Elqui,galstreams,10.9,18.5,False,6.29
+Indus,galstreams,18.1,16.1,False,5.43
+Molonglo,galstreams,7.3,16.51,False,7.72
+Murrumbidgee,galstreams,31.2,16.51,True,11.1
+Orinoco,galstreams,19.9,16.57,True,11.1
+Orphan-Chenab,galstreams,16.0,17.51,False,6.13
+Palca,galstreams,33.7,17.8,True,11.3
+Phoenix,galstreams,11.8,16.22,False,9.89
+Ravi,galstreams,14.3,16.8,False,5.13
+Sagittarius,galstreams,47.9,16.75,False,7.86
+Turbio,galstreams,15.0,16.1,False,5.05
+Mfolozi,Wayfinding2026,22.1,16.0,False,9.47
+Ravi ext.,Wayfinding2026,16.0,16.62,False,8.17
+Bandon,Wayfinding2026,6.0,15.84,False,
