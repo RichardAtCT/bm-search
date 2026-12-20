@@ -112,10 +112,16 @@ def group_size(pmra, pmdec, era, edec, s_masyr):
     chi2 = dx**2/vx + dy**2/vy
     return int((chi2 < 4.61).sum(axis=1).max())
 
-def aperture_test(stars, ra, dec, dm, r_ap_deg, n_rand=300, seed=0, plx_sys=0.0):
-    """stars: isochrone-selected DR11 stars matched to Gaia DR4 within ~0.8 deg of (ra,dec).
+def aperture_test(stars, ra, dec, dm, r_ap_deg, n_rand=300, seed=0, plx_sys=0.0, data_radius_deg=None):
+    """stars: isochrone-selected DR11 stars matched to Gaia DR4 within data_radius_deg of (ra,dec).
     Selection: RUWE<1.4, parallax - 1/D < 3 sigma, |mu - mu_reflex| < 400 km/s/(4.74 D) + 3 sigma_mu.
-    Returns N_sel, N_grp and their comparison-aperture p-values."""
+    Returns N_sel, N_grp and their comparison-aperture p-values.
+
+    data_radius_deg: radius of the Gaia cone the stars come from. Comparison apertures are drawn so
+    that they lie wholly inside it (centre radius <= data_radius_deg - r_ap_deg). Without it (the
+    original behaviour), apertures centred out to 0.75 deg with r_ap up to 0.2 deg reached 0.95 deg,
+    beyond the 0.8 deg cone: about 40% of them were partly empty, which lowered the comparison
+    counts and made p-values too small (review 2026-12-20)."""
     D = 10**((dm - 10)/5)
     rpm = reflex_pm(ra, dec, D)
     emu = np.hypot(stars.pmra_error, stars.pmdec_error)
@@ -130,7 +136,10 @@ def aperture_test(stars, ra, dec, dm, r_ap_deg, n_rand=300, seed=0, plx_sys=0.0)
         return int(k.sum()), group_size(pa[k], pd_[k], ea[k], ed[k], sm)
     n_sel, n_grp = counts(0, 0)
     rng = np.random.default_rng(seed)
-    rr = np.sqrt(rng.uniform(0.25**2, 0.75**2, n_rand)); th = rng.uniform(0, 2*np.pi, n_rand)
+    r_hi = 0.75 if data_radius_deg is None else min(0.75, data_radius_deg - r_ap_deg)
+    if r_hi <= 0.25:
+        raise ValueError(f"aperture {r_ap_deg:.3f} deg too large for a {data_radius_deg} deg cone")
+    rr = np.sqrt(rng.uniform(0.25**2, r_hi**2, n_rand)); th = rng.uniform(0, 2*np.pi, n_rand)
     R = np.array([counts(r*np.cos(t), r*np.sin(t)) for r, t in zip(rr, th)])
     p_sel = (1 + (R[:, 0] >= n_sel).sum())/(n_rand + 1); p_grp = (1 + (R[:, 1] >= n_grp).sum())/(n_rand + 1)
     # median PM of the largest group

@@ -26,13 +26,14 @@ def ls_cone(ra, dec, rad):
     return d[(d.maskbits & (2 | 2048 | 4096 | 8192)) == 0]
 def run_one(ra, dec, dm, ap, gmax=21.8, seed=0):
     r_ap = float(np.clip(2*ap, 3, 12))/60
-    ls = ls_cone(ra, dec, 0.8)
+    R_DATA = 0.8   # Gaia cone radius (deg); comparison apertures must lie inside it
+    ls = ls_cone(ra, dec, R_DATA)
     if ls is None or len(ls) < 50: return None
     gr = (ls.g - ls.r).values; sg = 1.0857*np.hypot(1/ls.snr_g.values, 1/ls.snr_r.values)
     m = F.select(ls.g.values, gr, sg, dm) & (ls.g.values < gmax)
-    ga = gaia_cone(round(ra, 4), round(dec, 4), 0.8, dm=dm)
+    ga = gaia_cone(round(ra, 4), round(dec, 4), R_DATA, dm=dm)
     M = match(ls[m], ga)
-    res = aperture_test(M, ra, dec, dm, r_ap, seed=seed)
+    res = aperture_test(M, ra, dec, dm, r_ap, seed=seed, data_radius_deg=R_DATA)
     res.update(r_ap_arcmin=r_ap*60, n_iso=int(m.sum()))
     return res
 if __name__ == "__main__":
