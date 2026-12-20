@@ -7,4 +7,4 @@ Work for the Skydex hunt `gaia-dr4-known-exoplanet-astrometry`. Draft entry: `ou
 - `prereg/blind_search.md` and `CHANGELOG.md`: the blind-search pre-registration and its one logged change.
 - `out/`: census_hosts.csv (4,355 hosts), catalog.csv (62 objects), blind_table.csv, and the other result tables.
 
-Results in brief: no new companion passes the pre-registered blind threshold. The ESA TOI-1260 outer-companion candidate is supported by the trend in archival HARPS-N RVs. HD 35759 b has a ~5 MJ true-mass hint. 95% mass limits are given for 21 more RV planets. These are leads, not discoveries.
+Results in brief: no new companion passes the pre-registered blind threshold. The ESA TOI-1260 outer-companion candidate is reproduced; the archival HARPS-N RVs are consistent with it but, once stellar activity is modelled (`scripts/toi1260_rv_gp.py`), do not show a significant trend (review 2026-12-20). HD 35759 b has a ~5 MJ true-mass hint. 95% mass limits are given for 21 more RV planets. These are leads, not discoveries.
