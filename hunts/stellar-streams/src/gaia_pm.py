@@ -15,19 +15,19 @@ from build_maps import MASK
 URL = "https://dc.g-vo.org/tap/sync"; MAXREC = 200000
 CACHE = "/tmp/streams/data/raw/gaia"
 
-def tap(adql):
+def tap(adql, url=URL):
     h = hashlib.sha1(adql.encode()).hexdigest()[:16]; f = f"{CACHE}/{h}.parquet"
     if os.path.exists(f): return pd.read_parquet(f)
     for i in range(5):
         try:
-            r = requests.post(URL, data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", MAXREC=MAXREC, QUERY=adql), timeout=(15, 150))
+            r = requests.post(url, data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", MAXREC=MAXREC, QUERY=adql), timeout=(15, 150))
             if r.status_code == 200 and not r.text.startswith("<"): break
         except requests.RequestException: pass
         time.sleep(5*(i+1))
     else: raise RuntimeError("TAP failed")
     d = pd.read_csv(io.StringIO(r.text))
     if len(d) >= MAXREC: raise RuntimeError("row cap reached: truncated")
-    d.to_parquet(f); json.dump(dict(adql=adql, time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), rows=len(d)), open(f + ".json", "w"))
+    d.to_parquet(f); json.dump(dict(url=url, adql=adql, time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), rows=len(d)), open(f + ".json", "w"))
     return d
 
 def offset_track(ra1, dec1, ra2, dec2, phi2, step=1.0):

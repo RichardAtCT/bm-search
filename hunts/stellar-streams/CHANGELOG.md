@@ -6,3 +6,8 @@
   unaffected (its result was computed before the fix and is identical in logic).
 - `src/robust_track.py` (new, not preregistered): fit-range and background-order robustness checks for the
   targeted tests. Reported separately from the preregistered statistic.
+- 2026-12-20 `src/pm_track.py`, `src/pm_nulls.py`, `src/pm_diag.py` (new, not preregistered, exploratory): Gaia DR4
+  proper-motion cleaning of the DR11 stars along the Serpens-24 and CorBor-Serpens tracks, asked for after the
+  frozen run ("dig deeper"). Gaia queries go to the ESA archive (gaiadr4.gaia_source) because the GAVO mirror
+  timed out on 1.5 deg cones; `gaia_pm.tap` now takes the service URL and records it in the cache metadata.
+  Nothing in the frozen search or its threshold changed.
