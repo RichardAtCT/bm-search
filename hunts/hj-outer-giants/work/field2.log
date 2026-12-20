@@ -1,0 +1,87 @@
+0 cached 0
+100 cached 0
+200 cached 0
+268 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 85
+273 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 94
+300 cached 94
+400 cached 94
+500 cached 94
+600 cached 94
+630 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 166
+678 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 166
+700 cached 166
+754 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 166
+781 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 214
+800 cached 214
+900 cached 214
+1000 cached 214
+1100 cached 214
+1200 cached 214
+1300 cached 214
+1400 cached 214
+1474 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 223
+1477 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 261
+1478 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 261
+1479 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 270
+1481 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 292
+1493 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 360
+1497 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 370
+1500 4589 370
+1505 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 399
+1544 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 504
+1550 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 531
+1557 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 560
+1561 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 578
+1563 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 588
+1576 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 632
+1595 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 686
+1600 121 686
+1623 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 786
+1635 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 828
+1638 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 838
+1643 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 872
+1644 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 880
+1698 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1058
+1699 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1058
+1700 4488 1058
+1701 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1061
+1724 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1158
+1765 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1267
+1773 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1301
+1780 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1326
+1800 2819 1384
+1806 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1429
+1814 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1457
+1817 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1468
+1837 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1546
+1847 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1584
+1848 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1586
+1857 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1629
+1875 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1715
+1892 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1766
+1900 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1782
+1905 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1808
+1918 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1884
+1930 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1906
+1942 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1961
+1945 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1969
+1947 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1981
+1949 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 1998
+1970 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 2073
+1974 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 2082
+2000 125 2136
+2012 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 2201
+2072 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 2354
+2073 fail 503 Server Error: 503 for url: https://gea.esac.esa.int/tap-server/tap/sync 2355
+2100 1527 2370
+2200 2 2500
+2300 136 2599
+2400 2 2968
+2500 22 2968
+2600 12 2983
+2700 171 3085
+2800 72 3224
+2806 fail Job timeout/aborted. 3564
+2837 fail Job timeout/aborted. 3627
+2900 460 3627
+3000 4 3632
