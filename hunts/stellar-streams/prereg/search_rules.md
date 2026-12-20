@@ -2,8 +2,10 @@
 
 Skydex hunt `new-stellar-streams`. Richard Atkinson (independent researcher), analysis run with Claude
 (Anthropic) as a coding and analysis assistant. Drafted and tuned on the development region 2026-12-20.
-**Status: DRAFT — becomes binding when committed with the line "FROZEN" below, before any held-out sky
-or either targeted stream is examined.**
+**Status: FROZEN 2026-12-20 12:05Z (approved by Richard). Any later change goes in `CHANGELOG.md` with the reason.**
+
+Note: before the freeze, step A (control filters only, held-out sky) was started; it does not involve the
+on-isochrone filter or the targeted tracks.
 
 ## Question
 
@@ -73,6 +75,9 @@ Known streams (galstreams with ≥ 5° inside the footprint at DM 15.75–18.75,
 for development and held-out sky. Injections: ≥ 400 synthetic streams (L 8°/16°, Gaussian σ 0.1/0.25/0.5°,
 DM 16.25–18.75, μ_V 32–36.5 mag arcsec⁻² averaged over the FWHM band, MIST + Kroupa IMF, photometric errors
 from local depth) in the development region; completeness vs μ_V and DM at the frozen Z_thr.
+
+Development-region injection result (400 trials, Z_thr = 8.1; `results/inj_dev_v3.csv`): recovered fraction
+0.43–0.82 at μ_V 32–33 (rising with DM), 0.04–0.09 at 33–34, ≤ 0.04 fainter. 50% completeness is near μ_V ≈ 33.
 
 ## Candidate vetting (every candidate, reported whatever it shows)
 
