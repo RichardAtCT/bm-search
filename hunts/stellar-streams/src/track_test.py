@@ -14,6 +14,7 @@ NSIDE = 512
 def track_frame(tra, tdec, step=0.05):
     """Densified track polyline as unit vectors with cumulative arc length."""
     v = hp.ang2vec(tra, tdec, lonlat=True)
+    keep = np.r_[True, np.sum(v[1:]*v[:-1], 1) < np.cos(np.radians(1e-4))]; v = v[keep]
     pts = [v[0]]
     for a, b in zip(v[:-1], v[1:]):
         om = np.arccos(np.clip(a @ b, -1, 1)); n = max(1, int(np.degrees(om)/step))
