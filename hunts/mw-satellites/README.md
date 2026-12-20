@@ -53,3 +53,13 @@ Pass `MAXREC` explicitly and treat a result that reaches it as a failure.
 ## Prior art
 Wechsler (2026, arXiv:2612.17300) ran a DR11 matched filter and a Gaia DR4 test of 160 candidates. This search
 tests every peak, publishes every p-value, and adds field controls and injections.
+
+## Review note (2026-12-20): comparison apertures past the Gaia cone edge
+Comparison apertures were drawn with centres out to 0.75° and radii up to 12′, so many reached past the
+0.8° Gaia cone and were partly empty. That biases p-values low for the 6′ and 12′ apertures. A null
+simulation (`src/test_aperture_edge.py`, uniform field, 400 trials) gives, for 12′ apertures, mean p_sel
+0.43 before and 0.53 after the fix and P(p_sel ≤ 0.05) 0.070 → 0.062; 3′ apertures are unaffected.
+`aperture_test(..., data_radius_deg=0.8)` now keeps every comparison aperture inside the cone, and
+`pmstage.py` passes it. The published numbers were not re-run (the reduced sweeps are no longer on disk).
+Field controls were run with the same code, so the null-versus-control comparison is not biased by this;
+the absolute pass counts for 12′ apertures (103 wide passes) are probably slightly high.
