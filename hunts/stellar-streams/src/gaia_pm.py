@@ -14,16 +14,17 @@ from iso import FastIso
 from build_maps import MASK
 URL = "https://dc.g-vo.org/tap/sync"; MAXREC = 200000
 CACHE = "/tmp/streams/data/raw/gaia"
+ESA = "https://gea.esac.esa.int/tap-server/tap/sync"
 
 def tap(adql, url=URL):
     h = hashlib.sha1(adql.encode()).hexdigest()[:16]; f = f"{CACHE}/{h}.parquet"
     if os.path.exists(f): return pd.read_parquet(f)
-    for i in range(5):
+    for i in range(10):
         try:
             r = requests.post(url, data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", MAXREC=MAXREC, QUERY=adql), timeout=(15, 150))
             if r.status_code == 200 and not r.text.startswith("<"): break
         except requests.RequestException: pass
-        time.sleep(5*(i+1))
+        time.sleep(min(60, 5*(i+1)))
     else: raise RuntimeError("TAP failed")
     d = pd.read_csv(io.StringIO(r.text))
     if len(d) >= MAXREC: raise RuntimeError("row cap reached: truncated")
@@ -40,7 +41,7 @@ def cone_stars(ra, dec, r=0.6):
     q = (f"SELECT source_id, ra, dec, phot_g_mean_mag, parallax, parallax_error, pmra, pmdec, pmra_error, pmdec_error, ruwe "
          f"FROM gaia.dr4lite WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra:.4f}, {dec:.4f}, {r})) "
          f"AND phot_g_mean_mag < 20.7")
-    return tap(q)
+    return tap(q.replace("gaia.dr4lite", "gaiadr4.gaia_source"), ESA) if os.environ.get("GAIA_ESA") else tap(q)
 
 def track_sample(ra1, dec1, ra2, dec2, phi2, dm):
     ras, decs = offset_track(ra1, dec1, ra2, dec2, phi2)

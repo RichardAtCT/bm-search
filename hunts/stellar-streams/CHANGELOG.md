@@ -11,3 +11,7 @@
   frozen run ("dig deeper"). Gaia queries go to the ESA archive (gaiadr4.gaia_source) because the GAVO mirror
   timed out on 1.5 deg cones; `gaia_pm.tap` now takes the service URL and records it in the cache metadata.
   Nothing in the frozen search or its threshold changed.
+- 2026-12-20 `src/nearmiss_pm.py`, `src/m72_check.py` (new, exploratory, not preregistered): Gaia DR4 PM coherence
+  test (`gaia_pm.test`, unchanged statistic) on the 34 unknown held-out groups with Z >= 7 and on 14 of the 34
+  top control-variant groups (stopped early because the Gaia archives were slow; 14 is enough for a reference).
+  `gaia_pm.cone_stars` can use the ESA archive (env GAIA_ESA); `tap` retries 10 times. Frozen results unchanged.
