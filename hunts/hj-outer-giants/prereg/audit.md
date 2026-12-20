@@ -1,6 +1,6 @@
 # Pre-registration: audit of the hot-Jupiter "3x acceleration excess" (Skydex hunt hot-jupiter-outer-giant-companions)
 
-Status: DRAFT, not frozen. Written 2026-12-20 before any host-versus-field comparison was computed.
+Status: FROZEN 2026-12-20 10:36 UTC (Richard approved "Freeze as drafted"). Written before any host-versus-field comparison was computed.
 Freezing needs Richard's approval; after the freeze every change goes in `CHANGELOG.md` with its reason.
 
 ## What is being audited
