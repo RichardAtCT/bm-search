@@ -372,3 +372,13 @@ J044322.24-083802.0 (Gaia DR4 plx 25.0 +/- 2.4 mas). h01-h12 are now spent.
 Operational: h07's Gaia tiles filled with tools/gaia_split_fill.py (same rows, original query
 text); oldest 6 GB of the spent fields' unTimely cache deleted for disk space (re-downloadable);
 survey cuts.parquet files deleted (regenerable). Details: out/v5_heldout/summary.md.
+
+## 2026-12-20: archive results at a row cap count as truncated (independent review)
+
+`common.tap_query` only caught truncation when the service set query_status OVERFLOW. The
+MW-satellite hunt found ESA's Gaia sync endpoint and the GAVO mirror cut results silently at
+50,000 and 20,000 rows. `check_row_cap` now refuses (and does not cache) any result with
+>= maxrec rows or exactly 2,000 / 20,000 / 50,000 / 100,000 / 3,000,000 rows. No selection cut
+changes. Existing caches were not re-checked here (data/ is not in git): run
+`python -c "import glob,pandas as pd; [print(f) for f in glob.glob('data/raw/**/*.parquet', recursive=True) if len(pd.read_parquet(f)) in (2000,20000,50000,100000,3000000)]"`
+on the machine that holds data/raw to confirm none of the v4/v5 tiles hit a cap.

@@ -211,7 +211,23 @@ def tap_query(url: str, adql: str, *, sync_ok: bool = True, maxrec: int = 2_000_
     # a truncated result must never be cached as if complete
     if str(getattr(res, "query_status", "")).upper() == "OVERFLOW":
         raise RuntimeError(f"TAP result truncated (OVERFLOW) for: {adql[:200]}... Use smaller tiles.")
-    return tidy_tap_frame(res.to_table().to_pandas())
+    df = tidy_tap_frame(res.to_table().to_pandas())
+    check_row_cap(df, maxrec, adql)
+    return df
+
+
+# Row counts at which TAP services are known to cut results without an OVERFLOW status
+# (found 2026-12-15 in the MW-satellite hunt: ESA Gaia sync 50,000; GAVO default MAXREC 20,000;
+# ESA anonymous sync 2,000 on older endpoints).
+SILENT_ROW_CAPS = (2_000, 20_000, 50_000, 100_000, 3_000_000)
+
+
+def check_row_cap(df: pd.DataFrame, maxrec: int, adql: str = "") -> None:
+    """Raise if a result is at maxrec or exactly at a known silent server cap: treat it as truncated."""
+    n = len(df)
+    if n >= maxrec or n in SILENT_ROW_CAPS:
+        raise RuntimeError(f"TAP result has {n} rows, a row cap: probably truncated, not cached. "
+                           f"Use smaller tiles. Query: {adql[:200]}...")
 
 
 def tidy_tap_frame(df: pd.DataFrame) -> pd.DataFrame:
