@@ -6,5 +6,5 @@ f=${DLDIR:-/tmp/streams/data/dl}/$s
 for i in 1 2 3 4 5; do
   curl -s --fail --max-time 2400 -C - -o $f $U && break; sleep $((10*i))
 done
-python3 /tmp/streams/src/reduce_sweep.py $f $out || echo "REDUCE FAIL $s"
+python3 -I /tmp/streams/src/reduce_sweep.py $f $out || echo "REDUCE FAIL $s"
 rm -f $f
