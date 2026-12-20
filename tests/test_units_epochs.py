@@ -121,3 +121,14 @@ def test_bright_neighbour_halo_excludes_own_match():
     assert out["bright_nb_sep_arcsec"].iat[0] == pytest.approx(6.0, abs=0.05)
     assert out["bright_nb_ratio"].iat[0] < 1.0
     assert out["gaia_match"].iat[1] and np.isnan(out["bright_nb_ratio"].iat[1])
+
+
+def test_tap_row_cap_is_treated_as_truncation():
+    """A result exactly at a server's silent row cap (e.g. ESA sync 50,000) must not be cached as complete."""
+    import pandas as pd
+    C.check_row_cap(pd.DataFrame({"a": range(49_999)}), 2_000_000)
+    for n in (50_000, 20_000):
+        with pytest.raises(RuntimeError):
+            C.check_row_cap(pd.DataFrame({"a": range(n)}), 2_000_000)
+    with pytest.raises(RuntimeError):
+        C.check_row_cap(pd.DataFrame({"a": range(10)}), 10)
