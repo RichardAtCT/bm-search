@@ -19,6 +19,9 @@ from popsynth import SSP
 from inject import positions, gc_frame
 OUT, NT, SEED, ZTHR = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4])
 MODE = os.environ.get("MODE", "w")
+# post-freeze diagnostic (CHANGELOG 2026-12-21): CTRL_ALL_DM=1 scans the control filters at every DM, as the
+# evaluation's contrast veto does (max control Z over all DMs), instead of only the DM nearest the injection
+CTRL_ALL_DM = bool(int(os.environ.get("CTRL_ALL_DM", "0")))
 MU_LO, MU_HI = float(os.environ.get("MU_LO", 32.0)), float(os.environ.get("MU_HI", 36.5))
 PARAMS = dict(widths=(0.25, 0.6), lengths=(8.0, 16.0), zmin=4.0)
 F = load("/tmp/streams/data/maps/v2/maps_v2.npz"); reg = region_mask("dev") & F["usable"]
@@ -57,16 +60,17 @@ def trial(i):
     tv = hp.ang2vec(*gc_points(r1, d1, r2, d2, 0.25), lonlat=True)
     res = dict(trial=i, ra1=r1, dec1=d1, ra2=r2, dec2=d2, L=L, sigma=sig, dm=dm, muV=mu, n_stars=nstar, n_det=len(g))
     best = {}
-    for k in ["on", "red1", "red2"]:
-        key = f"{k}_{dmg:.1f}"
+    jobs = [("on", dmg)] + [(k, dd) for k in ("red1", "red2") for dd in (DMS if CTRL_ALL_DM else [dmg])]
+    for k, dd_ in jobs:
+        key = f"{k}_{dd_:.1f}"
         if MODE == "w":
-            w = W.w(k, g, gr, s, dmg); tt = np.where(anyon, 0.0, W.v_of(key, g))
+            w = W.w(k, g, gr, s, dd_); tt = np.where(anyon, 0.0, W.v_of(key, g))
             base = [F[x + key][P.pix].astype(float) for x in ("W_", "W2_", "T_", "T2_")]
             inj = [add(base[0], w), add(base[1], w*w), add(base[2], tt), add(base[3], tt*tt)]
             pre = [b * Uf for b in base]
             run = lambda m: scan_w(P, *m, U, **PARAMS)
         else:
-            h = W.sel[k].select(g, gr, s, dmg).astype(float)
+            h = W.sel[k].select(g, gr, s, dd_).astype(float)
             base = [F["H_" + key][P.pix].astype(float), F["Hcomp"][P.pix].astype(float)]
             inj = [add(base[0], h), add(base[1], (~anyon).astype(float))]; pre = [b * Uf for b in base]
             run = lambda m: scan(P, m[0], m[1], U, template=True, **PARAMS)
@@ -78,7 +82,7 @@ def trial(i):
                 for j in np.argsort(-sg["Z"])[:200]:
                     sv = hp.ang2vec(*gc_points(a1[j], b1[j], a2[j], b2[j], 0.5), lonlat=True)
                     if np.mean(np.max(sv @ tv.T, 1) > np.cos(np.radians(1.0))) >= 0.4: zb = max(zb, float(sg["Z"][j]))
-            best[(k, tag)] = zb
+            best[(k, tag)] = max(best.get((k, tag), -99), zb)
     res.update(Z_on=best[("on", "inj")], Z_pre=best[("on", "pre")], Z_red=max(best[("red1", "inj")], best[("red2", "inj")]))
     res["recovered"] = (res["Z_on"] >= ZTHR) and (res["Z_on"] - max(res["Z_red"], 0) >= 2.0) and (res["Z_pre"] < ZTHR)
     return res

@@ -11,3 +11,12 @@
   frozen run ("dig deeper"). Gaia queries go to the ESA archive (gaiadr4.gaia_source) because the GAVO mirror
   timed out on 1.5 deg cones; `gaia_pm.tap` now takes the service URL and records it in the cache metadata.
   Nothing in the frozen search or its threshold changed.
+
+# v2 changes after the freeze (2026-12-21 06:34Z)
+
+- Step A was started before the freeze but its output was never read; the run was interrupted and redone after
+  the freeze from scratch.
+- `src/inject_run_v2.py`: new option `CTRL_ALL_DM=1` (post-freeze diagnostic, not preregistered). The frozen
+  injection test scanned the control filters only at the DM nearest the injection, while the evaluation's contrast
+  veto takes the largest control Z over all DMs. The diagnostic reruns 300 dev injections with controls at all DMs to
+  measure how much completeness this costs. The frozen completeness numbers are reported unchanged beside it.
