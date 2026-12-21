@@ -2,10 +2,10 @@
 
 Skydex hunt `new-stellar-streams`. Richard Atkinson (independent researcher), analysis run with Claude
 (Anthropic) as a coding and analysis assistant. Drafted and tuned on the development region 2026-12-20.
-**Status: DRAFT, not frozen. Freezing needs Richard's approval. Any change after freezing goes in `CHANGELOG.md`.**
+**Status: FROZEN 2026-12-21 06:34Z (approved by Richard). Any later change goes in `CHANGELOG.md` with the reason.**
 
-Note: while waiting for approval, step A (control filters only, held-out sky) is being computed but not looked at;
-it does not use the on-isochrone filter or the targeted tracks.
+Note: before the freeze, step A (control filters only, held-out sky) was started but its output was never read; the
+run was interrupted and is redone after the freeze.
 
 ## Why a second search
 
