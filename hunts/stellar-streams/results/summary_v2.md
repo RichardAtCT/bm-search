@@ -15,7 +15,7 @@ committed (f147203) before the on-isochrone held-out run.
 | Known recovered (development) | 7 of 17 (v1 statistic on the same data: 5) |
 | Wayfinding / Euclid DR1 candidates in footprint | none recovered (best Z 4.6–5.8); all are fainter than the reach below |
 | Injection completeness (dev, frozen settings, veto at the injection's DM) | 50% near μ_V ≈ 34.0 mag arcsec⁻²: 100/98/94/89% at 31.5–33.5, 56% at 33.5–34, 25% at 34–34.5. v1 statistic on the same 400 streams: 50% near 32.3. |
-| Injection completeness (veto over all DMs, as the evaluation applies it) | INJ_ALL |
+| Injection completeness (veto over all DMs, as the evaluation applies it) | Unchanged: 100/97/92/84% at 31.5–33.5, 56% at 33.5–34, 24% at 34–34.5 (300 streams, `inj_dev_w_allctrl.csv`; post-freeze diagnostic) |
 
 ## Serpens-24 and CorBor-Serpens (preregistered readout)
 
@@ -32,7 +32,11 @@ footprint are recovered.
 On development sky the weighted filter with Gaia DR4 cleaning reaches about 1.7 mag arcsec⁻² fainter than v1's hard
 cuts on the same data and recovers Elqui (50 kpc), Phoenix and Ravi ext. that v1 missed. On held-out sky it found no
 unknown stream outside Sagittarius. The contrast veto is now the main cost: a real stream also lights up the red
-control filters at another distance modulus (colour shift ≈ distance shift), which removed 300S/Gaia-10 and Tri-Pis.
+control filters, which removed 300S/Gaia-10 and Tri-Pis. The all-DM veto diagnostic shows this does not happen for
+injected streams that match the filter's isochrone ([Fe/H] = −2, 12.6 Gyr): their completeness is unchanged. So the
+loss hits real streams whose populations differ from the template (300S is more metal-rich, [Fe/H] ≈ −1.4), whose
+sequence is redder and spills into the red controls. The completeness figures above therefore apply to metal-poor
+streams; streams near [Fe/H] ≈ −1.5 can be vetoed even when bright.
 
 Files: `results/v2/` (groups, controls, threshold, known recovery, injections, evaluation log).
 Post-freeze changes: `../CHANGELOG.md`.

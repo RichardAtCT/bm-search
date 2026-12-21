@@ -20,3 +20,4 @@
   injection test scanned the control filters only at the DM nearest the injection, while the evaluation's contrast
   veto takes the largest control Z over all DMs. The diagnostic reruns 300 dev injections with controls at all DMs to
   measure how much completeness this costs. The frozen completeness numbers are reported unchanged beside it.
+  Result: completeness unchanged (50% near muV 34.0); the matching v1-statistic diagnostic run was stopped as not needed.
