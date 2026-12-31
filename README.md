@@ -63,3 +63,11 @@ None yet on real data. See `CHANGELOG.md` for decisions and open questions.
 ## Licence
 
 Code: MIT (see `LICENSE`). Archive data belong to their providers (IRSA/CatWISE2020, ESA Gaia, 2MASS, Pan-STARRS1) and are not redistributed beyond derived tables.
+
+## SPHEREx typing of the candidates
+
+`src/spherex/` pulls SPHEREx DR1 + QR3 cutouts, extracts spectra and types them. Results: `out/spherex/summary.md`.
+Run in order: `build_sample.py`, `neighbours.py`, `astrometry.py`, `fetch.py` (about 50 min), an ePSF fetch (`fetch_epsf.py`),
+`photometry.py`, `templates.py`, `type_targets.py`, `companion_fakes.py`, `report.py`.
+Needs the SPIFF templates (Zenodo 19051216, `spiff_templates_hybrid_csv.zip`) and `spherex_bins.csv` from the SPIFF repository
+in `data/raw/spherex/spiff/`, and the UltracoolSheet v2.1.0 main CSV in `data/raw/spherex/`.
