@@ -54,6 +54,7 @@ def load_templates(kind="field"):
             continue
         d = pd.read_csv(p, skipinitialspace=True)
         d.columns = d.columns.str.strip()
+        d = d.apply(pd.to_numeric, errors="coerce").dropna(subset=["WAVELENGTH_MICRONS", "FLUX_FLAMBDA"])
         fl = np.interp(BINS, d.WAVELENGTH_MICRONS, d.FLUX_FLAMBDA, left=np.nan)
         fnu = fl * BINS ** 2
         key = {"M": 0, "L": 10, "T": 20}[m[1]] + int(m[2]) if m else name

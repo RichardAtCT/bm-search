@@ -5,6 +5,7 @@ __pycache__/
 data/
 demo/
 out/*.png
+!out/spherex/*.png
 prefetch_*/
 logs/
 out/s[0-9][0-9]/cutouts/

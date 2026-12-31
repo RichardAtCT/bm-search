@@ -1,0 +1,53 @@
+role,name,w2_mag,w2_spherex,n_images,snr_channel,type_num,type,red_chi2,published_grid_type,published_grid_chi2,nearest_neighbour_arcsec,blended,usable,reason,spt_lit,verdict,verdict_note
+candidate,CWISE J044322.24-083802.0,13.477,13.516,343,17.248,13.185,L3,0.674,L3,0.42,5.475,True,True,,,L3,neighbour within one pixel
+candidate,CWISE J143102.58+742901.5,13.772,13.729,452,24.141,12.52,L2.5,0.473,L2.5,0.648,21.769,False,True,,,L2.5,
+candidate,CWISE J084315.59+464031.1,13.857,13.866,413,19.091,12.094,L2,0.971,L1.5,1.121,26.296,False,True,,,L2,
+candidate,CWISE J121046.59-333200.2,15.037,14.951,348,10.853,8.02,M8,0.424,M9,1.005,9.459,False,True,,,M8,
+candidate,CWISE J070945.50+500037.3,14.761,14.722,381,11.765,8.991,M9,0.785,M8.5,0.842,7.915,False,True,,,M9,
+candidate,CWISE J121943.77-345057.4,15.068,14.974,341,9.254,7.671,M7.5,0.561,M9,1.104,11.836,False,True,,,M7.5,
+candidate,CWISE J075335.06+463733.7,15.098,15.116,331,10.572,7.532,M7.5,0.671,M8.5,1.154,8.806,False,True,,,M7.5,
+candidate,CWISE J015049.22+352723.4,14.719,14.659,344,15.204,7.163,M7,0.654,M8.5,2.617,13.83,False,True,,,M7,
+candidate,CWISE J201250.36-342236.6,15.254,15.275,420,8.139,6.923,M7,0.6,M8.5,1.546,5.859,True,True,,,M7,neighbour within one pixel
+candidate,CWISE J134856.52-271241.5,14.01,14.246,381,10.35,16.959,L7,7.812,L8,5.985,14.515,False,False,poor fit (chi2 7.8),,young-looking late L,no normal template fits; published L7 gamma does. Published spectrum: L6 gamma
+candidate,CWISE J101503.49-081115.9,14.862,14.712,255,7.784,11.92,L2,0.728,L1.5,0.856,33.585,False,True,,,L2,
+candidate,CWISE J135925.09-044643.8,14.189,14.268,326,10.932,14.451,L4.5,1.212,L5,0.722,22.792,False,True,,,L4.5,
+candidate,CWISE J024936.98-363005.9,15.018,15.185,387,8.852,8.098,M8,4.557,M9,3.652,8.535,False,False,poor fit (chi2 4.6),,galaxy,Legacy Surveys image: small elliptical galaxy; spectrum has a redshifted galaxy shape
+candidate,CWISE J020853.16-683105.9,14.248,14.199,544,16.512,14.561,L4.5,0.501,L4.5,0.689,51.538,False,True,,,L4.5,
+candidate,CWISE J135117.05-101508.8,13.779,13.734,330,17.683,12.462,L2.5,1.022,L2.5,1.036,12.555,False,True,,,L2.5,
+candidate,CWISE J233712.68-310721.4,15.021,14.975,407,9.647,12.86,L3,0.743,L2.5,0.742,15.506,False,True,,,L3,
+candidate,CWISE J211230.13-074009.1,14.903,14.903,382,6.887,12.215,L2,1.072,L3,0.983,6.027,True,True,,,L2,neighbour within one pixel
+candidate,CWISE J104536.09-043210.8,14.53,14.453,241,9.538,12.782,L3,0.781,L3,0.66,14.831,False,True,,,L3,
+candidate,CWISE J230504.27-045616.4,14.9,14.94,368,6.236,13.312,L3.5,0.671,L3.5,0.611,6.181,True,True,,,L3.5,neighbour within one pixel
+candidate,CWISE J210051.97-100341.4,15.148,15.007,414,8.998,10.534,L0.5,0.544,L1,0.559,12.485,False,True,,,L0.5,
+candidate,CWISE J114814.86+510209.9,14.805,14.747,383,11.122,12.644,L2.5,0.751,L2.5,0.794,18.908,False,True,,,L2.5,
+candidate,CWISE J221147.41-242957.7,14.973,14.884,395,9.952,12.123,L2,0.61,L2,0.719,22.021,False,True,,,L2,
+candidate,CWISE J142742.26-044849.8,14.737,14.647,329,11.248,10.674,L0.5,0.751,L1,0.673,12.777,False,True,,,L0.5,
+candidate,CWISE J233616.74-083929.3,15.093,14.982,390,8.243,12.033,L2,0.598,L1.5,0.742,12.249,False,True,,,L2,
+candidate,CWISE J220809.28-214711.1,15.052,14.942,401,7.132,12.128,L2,0.695,L2,0.747,10.055,False,True,,,L2,
+candidate,CWISE J150115.92+424957.7,14.616,14.559,402,11.239,10.681,L0.5,0.802,L1,0.908,4.133,True,True,,,L0.5,neighbour within one pixel
+candidate,CWISE J210538.89-291607.0,14.694,14.602,393,12.122,11.514,L1.5,0.718,L1.5,0.758,17.228,False,True,,,L1.5,
+candidate,CWISE J195327.03-312334.3,15.223,15.185,395,7.994,10.343,L0.5,1.483,L1,1.334,6.911,False,True,,,L0.5,
+candidate,CWISE J202606.56-285135.2,15.385,15.416,377,7.686,8.339,M8.5,0.855,M8,0.783,10.328,False,True,,,M8.5,
+candidate,CWISE J005222.86+305111.8,15.907,18.068,309,0.732,15.316,L5.5,0.972,L7,0.92,21.434,False,False,S/N 0.7 per channel; flux differs from W2 by +2.16 mag,,too faint,"seen only beyond 3.9 um (4.9 sigma at 4.2-4.95 um), as a T dwarf would be; no type"
+candidate,CWISE J122344.86-343742.4,12.425,13.29,34,3.686,11.935,L2,0.091,T2.5,0.051,10.689,False,False,S/N 3.7 per channel; flux differs from W2 by +0.86 mag,,galaxy,Legacy Surveys image: lies on the disc of a large spiral galaxy
+candidate,CWISE J123122.26-314851.0,14.525,14.404,402,12.659,12.913,L3,0.716,L3,0.802,21.215,False,True,,,L3,
+candidate,CWISE J054146.94-403602.0,13.453,13.478,496,18.156,14.887,L5,0.798,L5,0.59,5.516,True,True,,,L5,neighbour within one pixel
+candidate,CWISE J081859.57+392839.8,15.393,15.288,379,7.436,9.354,M9.5,0.596,M9,0.655,17.386,False,True,,,M9.5,
+candidate,CWISE J081143.29+351337.1,15.31,15.307,350,7.987,8.378,M8.5,0.651,M8.5,0.799,14.73,False,True,,,M8.5,
+candidate,CWISE J180731.39+402933.2,14.542,14.568,436,10.096,11.815,L2,1.062,L1.5,1.034,3.496,True,True,,,L2,neighbour within one pixel
+candidate,CWISE J181919.07+415204.1,14.988,14.919,482,12.688,9.357,M9.5,1.985,M8,1.72,7.638,False,True,,,M9.5,
+candidate,CWISE J175449.08+405626.1,14.577,14.479,475,12.877,12.911,L3,0.654,L3,0.48,11.554,False,True,,,L3,
+candidate,CWISE J040353.61-012201.1,15.491,15.471,367,8.723,7.624,M7.5,0.836,M8,1.121,8.779,False,True,,,M7.5,
+candidate,CWISE J074725.66+530104.8,15.358,15.335,350,5.702,9.256,M9.5,0.734,M8.5,0.691,5.832,True,True,,,M9.5,neighbour within one pixel
+candidate,CWISE J051247.18-084727.5,15.167,15.083,420,9.181,10.506,L0.5,1.679,L1,1.555,12.915,False,True,,,L0.5,
+companion_t1,Gaia DR4 3758803305552601088,,12.487,110,2.789,9.107,M9,1.559,M9,1.541,4.876,True,False,S/N 2.8 per channel,L4,not measurable,"fake at same separation: M8 came back as M7, flux x1.05; S/N 2.8 per channel"
+companion_t1,CWISE J233017.69-083849.0,14.067,14.144,163,3.398,14.825,L5,0.79,L5,0.553,14.229,False,False,S/N 3.4 per channel,"late L (M_J 13.8, J-K 1.91)",L5 (tentative),"fake at same separation: L4 came back as L5, flux x1.02; S/N 3.4 per channel"
+companion_t1,Gaia DR4 828682333108939008,,13.644,337,6.378,12.779,L3,0.944,L3,0.883,4.033,True,True,,L2,L3,"fake at same separation: L4 came back as L5.5, flux x0.81"
+companion_t1,CWISE J195727.62-763903.2,15.031,14.97,388,5.286,15.284,L5.5,0.567,L6.5,0.599,14.519,False,True,,"L4-L5 (M_J 13.0, J-K 1.41)",L5.5,"fake at same separation: L4 came back as L5.5, flux x0.95"
+companion_t2,Gaia DR4 1650434611912005632,,13.214,472,4.967,11.69,L1.5,1.305,L1,1.408,5.906,True,False,S/N 5.0 per channel,M9 / M9 (M_J),not measurable,"fake at same separation: L1 came back as L1.5, flux x0.18; S/N 5.0 per channel"
+companion_t2,Gaia DR4 1045107934168312192,,14.951,128,0.792,11.071,L1,1.164,L1,1.178,9.001,False,False,S/N 0.8 per channel,L0 / L1 (M_J),not measurable,"fake at same separation: L1 came back as L1, flux x-0.02; S/N 0.8 per channel"
+companion_t2,Gaia DR4 7115661298680064,,14.154,315,3.652,11.181,L1,1.06,L1,0.944,5.548,True,False,S/N 3.7 per channel,M9 / L0 (M_J),L1 (tentative),"fake at same separation: L1 came back as L2, flux x0.95; S/N 3.7 per channel"
+companion_t2,Gaia DR4 299700966784391552,,14.294,315,2.237,10.256,L0.5,2.175,M9,2.213,3.435,True,False,S/N 2.2 per channel; poor fit (chi2 2.2),M9,not measurable,"fake at same separation: L1 came back as L1, flux x0.0; S/N 2.2 per channel; poor fit (chi2 2.2)"
+companion_t2,Gaia DR4 6541642840039252992,,12.986,176,6.586,6.555,M6.5,0.932,M9.5,0.886,3.844,True,True,,M8,not measurable,"fake at same separation: M8 came back as L2.5, flux x-0.25"
+companion_t2,Gaia DR4 4753443514271469568,,14.616,182,3.887,11.826,L2,0.647,L1,0.523,16.19,False,False,S/N 3.9 per channel,M9 / L0 (M_J),L2 (tentative),"fake at same separation: L1 came back as L3, flux x0.99; S/N 3.9 per channel"
+companion_t2,Gaia DR4 1144720762773183744,,14.396,327,9.412,8.481,M8.5,0.781,M9,1.181,9.027,False,True,,M8 / M9 (M_J),M8.5,"fake at same separation: M8 came back as M8, flux x0.97"
